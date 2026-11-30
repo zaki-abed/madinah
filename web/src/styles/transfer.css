@@ -1,0 +1,75 @@
+/* منقولة من لوحة Transfer.dc.html كما هي، داخل طبقة board.
+   حُذفت قاعدة .acc القديمة غير المستعملة في اللوحات لأنها تكسر محاذاة الزر .btn.acc. */
+@layer board {
+.pg-transfer {
+.card{background:#fff;border:1px solid #E1E6EE;border-radius:20px}
+.sub{color:#4A5A70}
+.cap{font-size:12px;line-height:18px;color:#4A5A70}
+.amt{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.en{font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;direction:ltr;unicode-bidi:isolate}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:10px;font:inherit;font-size:14px;font-weight:600;border:1px solid #D3DAE5;background:#fff;color:#142B4A;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#F5F7FA;color:#142B4A}
+.btn.pri{background:#142B4A;border-color:#142B4A;color:#fff}
+.btn.pri:hover{background:#0B1626;color:#fff}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.ok{background:#E2F4EC;color:#136A43}.warn{background:#FDF0D5;color:#7A5200}.bad{background:#FBE7E5;color:#A3291D}.info{background:#E6EEF7;color:#1F3F66}.neutral{background:#EEF1F5;color:#3A4A60}.teal{background:#DDF5F2;color:#0A5F56}
+.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#4A5A70}
+.f input,.f select,.f textarea{font:inherit;font-size:15px;font-weight:400;color:#142B4A;height:44px;border:1px solid #D3DAE5;border-radius:10px;padding:0 14px;background:#fff;box-sizing:border-box;width:100%}
+.f textarea{height:80px;padding:10px 14px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid #16B8A6;outline-offset:1px;border-color:#16B8A6}
+.hint{font-size:12px;font-weight:400;color:#4A5A70}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.seg{display:inline-flex;flex-wrap:wrap;background:#EEF1F5;border-radius:12px;padding:4px;gap:4px}
+.seg button{font:inherit;font-size:14px;border:0;border-radius:9px;min-height:36px;padding:0 20px;background:transparent;color:#3A4A60;cursor:pointer}
+.seg button.on{background:#fff;color:#142B4A;font-weight:600;box-shadow:0 1px 2px rgba(20,43,74,.08)}
+.dot{width:32px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:15px}
+.ostrip{display:flex;flex-wrap:wrap;align-items:stretch;background:#fff;border:1px solid #D9E0EA;border-radius:14px;overflow:hidden}
+.ostrip .c{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:12px 18px;border-inline-start:1px solid #EDF1F5}
+.ostrip .c:first-child{border-inline-start:0}
+.ostrip .k{font-size:12px;line-height:18px;color:#4A5A70;font-weight:600}
+.ostrip .v{display:flex;align-items:center;gap:8px;font-size:20px;line-height:28px;font-weight:600}
+.ostrip .go{margin-inline-start:auto;display:flex;align-items:center;padding:0 18px;font-size:13px;font-weight:600;text-decoration:none}
+.calc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#fff;border:1px dashed #C9D2DF;border-radius:12px;padding:10px 14px;font-size:14px}
+.note{border-radius:12px;padding:12px 14px;font-size:14px}
+.ro{background:#F5F7FA!important;cursor:default}
+.err{background:#FBE7E5;color:#A3291D;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}
+.fs{border:1px solid #E1E6EE;border-radius:16px;background:#fff;margin:0;padding:20px;display:flex;flex-direction:column;gap:16px}
+.fs.in{--c:#16B8A6;border-color:#CDEBDD;background:#FBFEFC}
+.fs.out{--c:#D9826F;border-color:#F3D3CF;background:#FFFCFB}
+.fs legend{padding:0 8px}
+.rb{display:flex;flex-direction:column;gap:12px;padding:18px 20px;border-radius:16px;background:#fff;border:1px solid #E1E6EE;border-top:3px solid var(--c)}
+.rbh{margin:0;font-size:16px;line-height:26px;font-weight:700;color:#142B4A}
+.srow{flex-wrap:wrap;align-items:baseline;border-bottom:1px solid #EDF1F5;font-size:14px;padding:9px 0}
+.srow>.sub{flex:1 1 auto}
+.srow .sv{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-inline-start:auto;white-space:nowrap}
+.srow .sv .amt{font-size:13px}
+.topsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:stretch}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.pair .grid3{grid-template-columns:2fr 1fr;gap:12px}
+.pair .grid3>:first-child{grid-column:1/-1}
+.pair .seg button{padding:0 10px;font-size:13px}
+.pair .ostrip .v{font-size:17px}
+@media (max-width:1100px){.pair{grid-template-columns:1fr}}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.res .rb{padding:16px 18px}
+.res .row{flex-wrap:wrap;align-items:baseline;font-size:13px!important;gap:4px 10px}
+.res .row>:first-child{flex:1 1 auto}
+.res .row>:last-child{margin-inline-start:auto;white-space:nowrap}
+.res .row .amt{font-size:13px}
+.res:empty{display:none}
+@media (max-width:1100px){.res{grid-template-columns:1fr}}
+.ost{display:flex;flex-wrap:wrap;background:#fff;border:1px solid #E1E6EE;border-radius:14px;overflow:hidden}
+.oc{flex:1 1 160px;min-width:0;display:flex;flex-direction:column;gap:2px;padding:10px 16px 12px;border-top:3px solid var(--c)}
+.oc+.oc{border-inline-start:1px solid #EDF1F5}
+.oc .dot{display:inline-block;width:8px;height:8px;border-radius:999px;background:var(--c);margin-inline-end:6px;vertical-align:middle;position:static;flex:none}
+.oc b.amt{font-size:20px;line-height:30px;font-weight:600;text-align:start}
+.olnk{font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}
+.oc.dc{flex:1 1 100px;padding:8px 12px 10px}
+.oc.dc b.amt{font-size:16px;line-height:24px}
+.pcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.pcol .rb{padding:16px 18px}
+.sbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.sbs .srow{font-size:13px}
+}
+}

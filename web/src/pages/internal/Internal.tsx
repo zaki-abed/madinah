@@ -109,7 +109,7 @@ export function Internal() {
       await load();
       setDone(`تم النقل ${result.number}: ${fmt(amountValue)} من «${result.source}»، ووصل ${fmt(net)} إلى «${result.destination}».`);
     } catch (caught) {
-      const list = caught instanceof ApiError ? [caught.message] : [errorMessage(caught)];
+      const list = caught instanceof ApiError && caught.errors?.length ? caught.errors : [errorMessage(caught)];
       setServerErrors(list);
     } finally {
       setBusy(false);
