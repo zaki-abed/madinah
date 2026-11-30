@@ -11,7 +11,9 @@
     "test": "vitest run",
     "db:setup": "tsx src/scripts/db-setup.ts",
     "db:migrate": "tsx src/scripts/migrate.ts",
-    "create-admin": "tsx src/scripts/create-admin.ts"
+    "create-admin": "tsx src/scripts/create-admin.ts",
+    "db:seed-demo": "tsx src/scripts/seed-demo.ts",
+    "db:reset-dev": "tsx src/scripts/reset-dev.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

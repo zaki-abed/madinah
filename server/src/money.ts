@@ -47,3 +47,9 @@ export function sharePercent(part: string, total: string): number {
   if (t <= 0n || p <= 0n) return 0;
   return Number((p * 200n + t) / (t * 2n));
 }
+
+/** مقارنة مبلغين عشريين نصيين بلا float: سالب إذا a < b، صفر إذا تساويا، موجب إذا a > b. */
+export function compareAmounts(a: string, b: string): number {
+  const diff = toUnits(a) - toUnits(b);
+  return diff < 0n ? -1 : diff > 0n ? 1 : 0;
+}

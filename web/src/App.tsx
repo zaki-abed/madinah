@@ -6,6 +6,7 @@ import { ACCOUNT_PAGES, AccountPages } from './pages/account-pages/AccountPages'
 import { Accounts } from './pages/accounts/Accounts';
 import { AddAccount } from './pages/add-account/AddAccount';
 import { Vault } from './pages/accounts/Vault';
+import { Internal } from './pages/internal/Internal';
 import { Login } from './pages/Login';
 import { Providers } from './pages/providers/Providers';
 import { Team } from './pages/team/Team';
@@ -33,7 +34,7 @@ export function App() {
         <Route path="/providers" element={<Providers />} />
         <Route path="/team" element={<Team />} />
         <Route path="/vaults/:key" element={<Vault />} />
-        <Route path="/internal-transfer" element={<Placeholder title="نقل داخلي" />} />
+        <Route path="/internal-transfer" element={<Internal />} />
         {navItems.map((item) =>
           item.kind === 'link' && !['/accounts', '/team', ...Object.keys(ACCOUNT_PAGES)].includes(item.to) ? (
             <Route key={item.to} path={item.to} element={<Placeholder title={item.label} />} />
