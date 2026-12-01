@@ -3,6 +3,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import { registerAccountPages } from './account-pages.js';
 import { registerAccounts } from './accounts.js';
 import { registerAuth } from './auth.js';
+import { registerCustomers } from './customers.js';
 import { businessRuleMessage, type Pool } from './db.js';
 import { registerTeam } from './team.js';
 import { registerTransfers } from './transfers.js';
@@ -47,6 +48,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   registerAccountPages(app, options.pool);
   registerTeam(app, options.pool, options.cookieSecure);
   registerTransfers(app, options.pool);
+  registerCustomers(app, options.pool);
 
   app.get('/api/health', async () => {
     await options.pool.query('SELECT 1');

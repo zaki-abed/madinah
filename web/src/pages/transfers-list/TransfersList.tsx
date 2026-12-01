@@ -11,6 +11,8 @@ import { TransfersListView } from './TransfersListView';
 // المكتب والزبون المسجّل والدين في المرحلة الرابعة: كل الأطراف هنا زبائن عابرون.
 
 interface Side {
+  /** معرّف الزبون المسجّل، أو null للزبون العابر. */
+  customerId: string | null;
   name: string | null;
   phone: string | null;
   amount: string;
@@ -115,8 +117,10 @@ export function TransfersList() {
   const list = all.filter((r) => {
     if (filter !== 'all' && r.kind !== filter) return false;
     if (!showCancelled && r.cancelReason !== null) return false;
-    // كل أطراف الحوالات الآن زبائن عابرون، والنقل الداخلي بلا طرف
-    if (party === '@walk' && r.kind !== 'tr') return false;
+    // طرف الحوالة زبون مسجّل أو عابر (المكاتب في 4د)، والنقل الداخلي بلا طرف
+    const sides = r.kind === 'tr' ? [r.in, r.out].filter((side) => side !== null) : [];
+    if (party === '@walk' && !sides.some((side) => !side.customerId)) return false;
+    if (party === '@customer' && !sides.some((side) => !!side.customerId)) return false;
     if (plat && r.in?.provider !== plat && r.out?.provider !== plat) return false;
     if (cur && r.in?.currency !== cur && r.out?.currency !== cur) return false;
     if (text) {
@@ -149,8 +153,10 @@ export function TransfersList() {
     return {
       id: r.number, type: isInt ? 'نقل داخلي' : 'حوالة', tcls: isInt ? 'tp in' : 'tp tr',
       date: showDate(r.date), time: r.time, by: r.by ?? '—',
-      fName: isInt ? 'حساب المكتب' : (r.in?.name ?? '—'), fKind: isInt ? r.in?.currency : 'زبون عابر', fLink: false, fNoLink: true, fHref: '#',
-      tName: isInt ? 'حساب المكتب' : (r.out?.name ?? '—'), tKind: isInt ? r.out?.currency : 'زبون عابر', tLink: false, tNoLink: true, tHref: '#',
+      fName: isInt ? 'حساب المكتب' : (r.in?.name ?? '—'), fKind: isInt ? r.in?.currency : r.in?.customerId ? 'زبون مسجّل' : 'زبون عابر',
+      fLink: !isInt && !!r.in?.customerId, fNoLink: isInt || !r.in?.customerId, fHref: `/clients/${r.in?.customerId ?? ''}`,
+      tName: isInt ? 'حساب المكتب' : (r.out?.name ?? '—'), tKind: isInt ? r.out?.currency : r.out?.customerId ? 'زبون مسجّل' : 'زبون عابر',
+      tLink: !isInt && !!r.out?.customerId, tNoLink: isInt || !r.out?.customerId, tHref: `/clients/${r.out?.customerId ?? ''}`,
       hasDebt: false, debt: '',
       inAmt: r.in ? `${m2(r.in.amount)} ${r.in.currency}` : '—', inAcc: r.in?.account ?? '',
       outAmt: r.out ? `${m2(r.out.amount)} ${r.out.currency}` : '—', outAcc: r.out?.account ?? '',

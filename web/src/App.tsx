@@ -5,6 +5,8 @@ import { navItems } from './layout/nav';
 import { ACCOUNT_PAGES, AccountPages } from './pages/account-pages/AccountPages';
 import { Accounts } from './pages/accounts/Accounts';
 import { AddAccount } from './pages/add-account/AddAccount';
+import { Customer } from './pages/customer/Customer';
+import { Clients } from './pages/customers/Clients';
 import { Vault } from './pages/accounts/Vault';
 import { Internal } from './pages/internal/Internal';
 import { Login } from './pages/Login';
@@ -39,8 +41,10 @@ export function App() {
         <Route path="/internal-transfer" element={<Internal />} />
         <Route path="/transfers" element={<TransfersList />} />
         <Route path="/transfers/new" element={<Transfer />} />
+        <Route path="/clients" element={<Clients />} />
+        <Route path="/clients/:id" element={<Customer />} />
         {navItems.map((item) =>
-          item.kind === 'link' && !['/accounts', '/team', '/transfers', ...Object.keys(ACCOUNT_PAGES)].includes(item.to) ? (
+          item.kind === 'link' && !['/accounts', '/team', '/transfers', '/clients', ...Object.keys(ACCOUNT_PAGES)].includes(item.to) ? (
             <Route key={item.to} path={item.to} element={<Placeholder title={item.label} />} />
           ) : null,
         )}

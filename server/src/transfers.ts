@@ -21,6 +21,8 @@ const internalBody = z.object({
 });
 
 const party = z.object({
+  /** زبون مسجّل: اسمه وجواله يؤخذان من ملفه. بدونه: زبون عابر بالاسم المكتوب. */
+  customerId: uuid.optional(),
   name: z.string().trim().max(120).default(''),
   phone: z.string().trim().max(40).nullish(),
   accountId: uuid.optional(),
@@ -45,6 +47,8 @@ const cancelBody = z.object({ reason: z.string().trim().max(500).default('') });
 
 /** طرف العملية في السجل: «استلمنا من» أو «سلّمنا إلى». */
 interface OperationSide {
+  /** معرّف الزبون المسجّل، أو null للزبون العابر. */
+  customerId: string | null;
   name: string | null;
   phone: string | null;
   amount: string;
@@ -61,6 +65,7 @@ interface MoveRow {
   currency: string;
   name: string | null;
   phone: string | null;
+  customerId: string | null;
   source: string | null;
   sourceProvider: string | null;
   destination: string | null;
@@ -83,7 +88,7 @@ async function loadOperations(pool: Pool, from: string, to: string) {
             (SELECT json_agg(json_build_object(
                       'type', t.type, 'amount', t.amount::text, 'net', (t.amount - t.commission)::text,
                       'commission', t.commission::text, 'currency', t.currency,
-                      'name', t.party_name, 'phone', t.party_phone,
+                      'name', t.party_name, 'phone', t.party_phone, 'customerId', t.customer_id,
                       'source', sp.name || ' – ' || sa.name, 'sourceProvider', sp.name,
                       'destination', dp.name || ' – ' || da.name, 'destinationProvider', dp.name) ORDER BY t.id)
              FROM transfers t
@@ -108,14 +113,14 @@ async function loadOperations(pool: Pool, from: string, to: string) {
     const outgoing = list.find((move) => move.type === 'OUT');
     // النقل الداخلي حركة واحدة: خرج المبلغ من المصدر، ووصل الصافي (بعد الخصم) إلى الوجهة.
     const received: OperationSide | null = internal
-      ? { name: null, phone: null, amount: internal.net, currency: internal.currency, account: internal.destination!, provider: internal.destinationProvider! }
+      ? { customerId: null, name: null, phone: null, amount: internal.net, currency: internal.currency, account: internal.destination!, provider: internal.destinationProvider! }
       : incoming
-        ? { name: incoming.name, phone: incoming.phone, amount: incoming.amount, currency: incoming.currency, account: incoming.destination!, provider: incoming.destinationProvider! }
+        ? { customerId: incoming.customerId, name: incoming.name, phone: incoming.phone, amount: incoming.amount, currency: incoming.currency, account: incoming.destination!, provider: incoming.destinationProvider! }
         : null;
     const delivered: OperationSide | null = internal
-      ? { name: null, phone: null, amount: internal.amount, currency: internal.currency, account: internal.source!, provider: internal.sourceProvider! }
+      ? { customerId: null, name: null, phone: null, amount: internal.amount, currency: internal.currency, account: internal.source!, provider: internal.sourceProvider! }
       : outgoing
-        ? { name: outgoing.name, phone: outgoing.phone, amount: outgoing.amount, currency: outgoing.currency, account: outgoing.source!, provider: outgoing.sourceProvider! }
+        ? { customerId: outgoing.customerId, name: outgoing.name, phone: outgoing.phone, amount: outgoing.amount, currency: outgoing.currency, account: outgoing.source!, provider: outgoing.sourceProvider! }
         : null;
     return {
       ...row,
@@ -229,7 +234,7 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
   });
 
   // ───────────── حوالة جديدة (لوحة Transfer.dc.html) ─────────────
-  // المرحلة الثالثة: الطرفان زبونان عابران. المكتب والزبون المسجّل والدين في المرحلة الرابعة.
+  // كل طرف زبون عابر (بالاسم) أو زبون مسجّل (4أ). الدين وسداده في 4ب، والمكتب في 4د.
   app.post('/api/transfers', { preHandler: requireAuth }, async (request, reply) => {
     const parsed = transferBody.safeParse(request.body ?? {});
     if (!parsed.success) return fail(reply, 400, 'INVALID_INPUT', 'البيانات المدخلة غير صالحة.');
@@ -246,7 +251,25 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
         const inAccount = found.rows.find((row) => row.id === body.from.accountId);
         const outAccount = found.rows.find((row) => row.id === body.to.accountId);
 
+        // الزبون المسجّل: اسمه وجواله من ملفه. الموقوف لا تُسجَّل عليه حركة جديدة.
+        const customerIds = [body.from.customerId, body.to.customerId].filter(Boolean);
+        const customers = customerIds.length
+          ? (await client.query<{ id: string; name: string; phone: string; active: boolean }>(
+              'SELECT id, full_name AS name, phone, is_active AS active FROM customers WHERE id = ANY ($1)',
+              [customerIds],
+            )).rows
+          : [];
         const errors: string[] = [];
+        for (const [label, side] of [['استلمنا من', body.from], ['سلّمنا إلى', body.to]] as const) {
+          if (!side.customerId) continue;
+          const customer = customers.find((row) => row.id === side.customerId);
+          if (!customer) errors.push(`${label}: الزبون غير موجود في قائمة الزبائن.`);
+          else if (!customer.active) errors.push(`${label}: الزبون «${customer.name}» موقوف، فلا تُسجَّل عليه حركة جديدة.`);
+          else {
+            side.name = customer.name;
+            side.phone = customer.phone;
+          }
+        }
         // استلمنا من
         if (!body.from.name) errors.push('استلمنا من: اسم الزبون إلزامي، حتى لو كان عابراً.');
         if (!inAccount) errors.push('استلمنا من: اختر الحساب الذي دخل عليه المبلغ.');
@@ -280,13 +303,13 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
            RETURNING id, number`,
           [at, profit, profit ? (hasUsdt ? 'USDT' : 'USD') : null, body.notes || null],
         );
-        const insert = (type: 'IN' | 'OUT', amount: string, account: AccountRow, party: { name: string; phone?: string | null }) =>
+        const insert = (type: 'IN' | 'OUT', amount: string, account: AccountRow, party: { name: string; phone?: string | null; customerId?: string }) =>
           client.query(
             `INSERT INTO transfers (group_id, type, amount, currency, party_name, party_phone,
-                                    source_account_currency_id, destination_account_currency_id, transfer_at)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE(($9::timestamp AT TIME ZONE 'Asia/Jerusalem'), now()))`,
+                                    source_account_currency_id, destination_account_currency_id, transfer_at, customer_id)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE(($9::timestamp AT TIME ZONE 'Asia/Jerusalem'), now()), $10)`,
             [group.rows[0]!.id, type, amount, account.currency, party.name, party.phone || null,
-             type === 'OUT' ? account.id : null, type === 'IN' ? account.id : null, at],
+             type === 'OUT' ? account.id : null, type === 'IN' ? account.id : null, at, party.customerId ?? null],
           );
         // الدخول أولاً، فيُحتسب في رصيد التسليم إن كان الحساب نفسه
         await insert('IN', inAmount!, inAccount!, body.from);
