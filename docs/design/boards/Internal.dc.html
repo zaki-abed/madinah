@@ -238,6 +238,12 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
         <div style="display:flex;gap:8px;align-items:center;font-size:13px;color:#7A5200"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>الخصم لا يُسجَّل كربح للمكتب، ويبقى مرتبطاً بعملية النقل.</div>
       </section>
 
+      <div style="display:flex;flex-direction:column;gap:6px;max-width:280px">
+        <label class="lbl" for="when">تاريخ ووقت العملية</label>
+        <input id="when" class="inp amt" type="text" value="01/12/2026 · 08:45 ص" style="text-align:right">
+        <span class="cap">يُسمح بتاريخ سابق لتسجيل عملية نُسيت، ولا يُسمح بتاريخ في المستقبل أو قبل تاريخ الرصيد الافتتاحي لأيٍّ من الحسابين.</span>
+      </div>
+
       <div style="display:flex;flex-direction:column;gap:6px">
         <label class="lbl" for="notes">ملاحظات العملية <span class="cap" style="font-weight:400">(اختياري)</span></label>
         <textarea id="notes" class="inp" style="height:84px;padding:10px 14px;resize:vertical" placeholder="أي تفاصيل خاصة بعملية النقل"></textarea>
