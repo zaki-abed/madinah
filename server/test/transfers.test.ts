@@ -88,7 +88,7 @@ describe('الحوالة: دخول وخروج برقم واحد', () => {
 
   it('الأرقام لا تتكرر وتتزايد، وللنقل الداخلي تسلسل مستقل', async () => {
     const a = await account('USD', '100');
-    const b = await account('USD', '0', 'البنك العربي');
+    const b = await account('USD', '0', 'PalPay');
     const first = await operation('TRANSFER', [{ type: 'IN', amount: '1', currency: 'USD', destination: a.id, party: 'س' }]);
     const second = await operation('TRANSFER', [{ type: 'IN', amount: '1', currency: 'USD', destination: a.id, party: 'س' }]);
     const internal = await operation('INTERNAL_TRANSFER', [{ type: 'INTERNAL', amount: '5', currency: 'USD', source: a.id, destination: b.id }]);
@@ -117,7 +117,7 @@ describe('الحوالة: دخول وخروج برقم واحد', () => {
 
 describe('النقل الداخلي', () => {
   it('−المبلغ من المصدر، +(المبلغ − الخصم) للوجهة', async () => {
-    const source = await account('USD', '2500', 'PayPal');
+    const source = await account('USD', '2500', 'Maalchat');
     const destination = await account('USD', '14500');
     const op = await operation('INTERNAL_TRANSFER', [
       { type: 'INTERNAL', amount: '1000', currency: 'USD', commission: '20', source: source.id, destination: destination.id },
@@ -131,7 +131,7 @@ describe('النقل الداخلي', () => {
   it('بنفس العملة فقط، وبين حسابين مختلفين، والخصم أقل من المبلغ', async () => {
     const usd = await account('USD', '100');
     const ils = await account('ILS', '100');
-    const other = await account('USD', '0', 'البنك العربي');
+    const other = await account('USD', '0', 'PalPay');
     await expectDbError(operation('INTERNAL_TRANSFER', [{ type: 'INTERNAL', amount: '10', currency: 'USD', source: usd.id, destination: ils.id }]), 'MD007');
     await expectDbError(operation('INTERNAL_TRANSFER', [{ type: 'INTERNAL', amount: '10', currency: 'USD', source: usd.id, destination: usd.id }]), '23514');
     await expectDbError(operation('INTERNAL_TRANSFER', [{ type: 'INTERNAL', amount: '10', currency: 'USD', commission: '10', source: usd.id, destination: other.id }]), '23514');
@@ -142,7 +142,7 @@ describe('النقل الداخلي', () => {
 describe('ما ترفضه القاعدة', () => {
   it('الخروج بأكثر من رصيد الحساب، في الحوالة والنقل الداخلي', async () => {
     const usd = await account('USD', '1000');
-    const other = await account('USD', '0', 'البنك العربي');
+    const other = await account('USD', '0', 'PalPay');
     await expect(operation('TRANSFER', [{ type: 'OUT', amount: '1000.01', currency: 'USD', source: usd.id, party: 'س' }])).rejects.toMatchObject({
       code: 'MD021',
       message: 'المبلغ أكبر من رصيد حساب المصدر (1,000.00 USD).',
@@ -265,7 +265,7 @@ describe('الإلغاء بدل الحذف', () => {
 
   it('إلغاء نقل داخلي يعيد الرصيدين', async () => {
     const source = await account('USD', '500');
-    const destination = await account('USD', '0', 'البنك العربي');
+    const destination = await account('USD', '0', 'PalPay');
     const op = await operation('INTERNAL_TRANSFER', [{ type: 'INTERNAL', amount: '100', currency: 'USD', commission: '3', source: source.id, destination: destination.id }]);
     await cancel(op.id, 'حساب خاطئ');
     expect(await balanceOf(db, source.id)).toBe('500.0000');
@@ -284,27 +284,27 @@ describe('واجهة النقل الداخلي', () => {
   });
 
   it('نقل مع خصم، والرقم يعود للواجهة', async () => {
-    const source = await account('USD', '2500', 'PayPal');
+    const source = await account('USD', '2500', 'Maalchat');
     const destination = await account('USD', '0');
-    const response = await post({ sourceId: source.id, destinationId: destination.id, amount: '1,000.00', discount: '20', notes: 'سحب PayPal' });
+    const response = await post({ sourceId: source.id, destinationId: destination.id, amount: '1,000.00', discount: '20', notes: 'سحب من المحفظة' });
     expect(response.statusCode).toBe(201);
     expect(response.json()).toMatchObject({ currency: 'USD' });
     expect(response.json().number).toMatch(/^NT-\d{4}$/);
     expect(await balanceOf(db, source.id)).toBe('1500.0000');
     expect(await balanceOf(db, destination.id)).toBe('980.0000');
     const saved = await db.app.query<{ notes: string; created_by: string }>('SELECT notes, created_by FROM operation_groups WHERE id = $1', [response.json().id]);
-    expect(saved.rows[0]).toEqual({ notes: 'سحب PayPal', created_by: userId });
+    expect(saved.rows[0]).toEqual({ notes: 'سحب من المحفظة', created_by: userId });
   });
 
   it('الأخطاء بنصوص التصميم، وكلها معاً', async () => {
     const source = await account('USD', '500');
-    const destination = await account('USD', '0', 'البنك العربي');
+    const destination = await account('USD', '0', 'PalPay');
     const ils = await account('ILS', '0');
     const errors = async (payload: object) => (await post({ sourceId: source.id, destinationId: destination.id, ...payload })).json().error.errors as string[];
     expect(await errors({ amount: '', discount: '-1' })).toEqual(['أدخل مبلغاً صحيحاً أكبر من صفر.', 'قيمة الخصم يجب أن تكون صفراً أو أكثر.']);
     expect(await errors({ amount: '600' })).toEqual(['المبلغ أكبر من رصيد حساب المصدر (500.00 USD).']);
     expect(await errors({ amount: '100', discount: '100' })).toEqual(['الخصم يجب أن يكون أقل من المبلغ قبل الخصم.']);
-    expect(await errors({ amount: '100', destinationId: source.id })).toEqual(['لا يوجد حساب وجهة آخر بهذه العملة.']);
+    expect(await errors({ amount: '100', destinationId: source.id })).toEqual(['لا يوجد حساب يمكن النقل إليه من هذا الحساب.']);
     expect(await errors({ amount: '100', destinationId: ils.id })).toEqual(['النقل الداخلي بنفس العملة فقط.']);
     expect(await balanceOf(db, source.id)).toBe('500.0000');
     expect((await app.inject({ method: 'POST', url: '/api/internal-transfers', payload: {} })).statusCode).toBe(401);

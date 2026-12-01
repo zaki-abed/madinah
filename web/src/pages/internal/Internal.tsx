@@ -6,7 +6,8 @@ import '../../styles/internal.css';
 import { errorMessage } from '../accounts/data';
 import { InternalView } from './InternalView';
 
-// شاشة «نقل داخلي» (لوحة Internal.dc.html): من حساب للمكتب إلى حساب آخر، بنفس العملة فقط.
+// شاشة «نقل داخلي» (لوحة Internal.dc.html): من حساب للمكتب إلى حساب آخر، بنفس العملة فقط،
+// وعلى المسارات المسموحة بين الجهات فقط (قرار 01/12/2026): الوجهة تعرض الحسابات المسموحة للمصدر المختار.
 // المنطق منقول من منطق اللوحة بنفس الأسماء. القواعد المالية تفرضها القاعدة، وهنا التحقق نفسه للعرض الفوري.
 
 interface TransferAccount {
@@ -15,7 +16,10 @@ interface TransferAccount {
   title: string;
   balance: string;
   openingDate: string;
+  providerId: string;
 }
+/** مسار نقل داخلي مسموح: من جهة ← إلى جهة (جدول internal_transfer_routes). */
+interface Route { from: string; to: string }
 
 const CURRENCIES = ['USD', 'ILS', 'JOD', 'EUR', 'EGP', 'USDT'];
 const AMOUNT = /^\d{1,14}(\.\d{1,4})?$/;
@@ -34,6 +38,7 @@ const showDate = (iso: string) => iso.split('-').reverse().join('/');
 
 export function Internal() {
   const [accounts, setAccounts] = useState<TransferAccount[] | null>(null);
+  const [routes, setRoutes] = useState<Route[]>([]);
   const [number, setNumber] = useState('');
   const [cur, setCur] = useState('USD');
   const [src, setSrc] = useState('');
@@ -49,12 +54,16 @@ export function Internal() {
 
   const load = useCallback(async () => {
     try {
-      const data = await api<{ accounts: TransferAccount[]; nextNumbers: { internal: string } }>('GET', '/api/transfer-accounts');
+      const data = await api<{ accounts: TransferAccount[]; routes: Route[]; nextNumbers: { internal: string } }>('GET', '/api/transfer-accounts');
       setAccounts(data.accounts);
+      setRoutes(data.routes);
       setNumber(data.nextNumbers.internal);
-      // أول عملة فيها حسابان على الأقل، حتى يمكن النقل
+      // أول عملة فيها حسابان بينهما مسار مسموح، حتى يمكن النقل
       setCur((current) => {
-        const usable = (c: string) => data.accounts.filter((a) => a.currency === c).length >= 2;
+        const usable = (c: string) => {
+          const same = data.accounts.filter((a) => a.currency === c);
+          return same.some((a) => same.some((b) => b.id !== a.id && data.routes.some((r) => r.from === a.providerId && r.to === b.providerId)));
+        };
         return usable(current) ? current : (CURRENCIES.find(usable) ?? current);
       });
     } catch (caught) {
@@ -69,7 +78,8 @@ export function Internal() {
 
   const list = (accounts ?? []).filter((a) => a.currency === cur);
   const source = list.find((a) => a.id === src) ?? list[0];
-  const dstList = list.filter((a) => a.id !== source?.id);
+  const allowed = (from: TransferAccount, to: TransferAccount) => routes.some((r) => r.from === from.providerId && r.to === to.providerId);
+  const dstList = source ? list.filter((a) => a.id !== source.id && allowed(source, a)) : [];
   const destination = dstList.find((a) => a.id === dst) ?? dstList[0];
   const fmt = (value: string | null | undefined) => `${formatAmount(value ?? '0').replace('−', '-')} ${cur}`;
 
@@ -92,7 +102,7 @@ export function Internal() {
     errors.push({ t: 'الخصم يجب أن يكون أقل من المبلغ قبل الخصم.' });
     discBad = true;
   }
-  if (!destination) errors.push({ t: 'لا يوجد حساب وجهة آخر بهذه العملة.' });
+  if (!destination) errors.push({ t: 'لا يوجد حساب يمكن النقل إليه من هذا الحساب.' });
   // التاريخ: نفس رسائل القاعدة، للعرض الفوري
   if (!at) errors.push({ t: 'أدخل تاريخ ووقت العملية.' });
   else if (at > nowLocal()) errors.push({ t: 'تاريخ العملية لا يكون في المستقبل.' });
@@ -135,7 +145,7 @@ export function Internal() {
 
   // قبل كتابة المبلغ لا تظهر أخطاء المبلغ (ويبقى الزر معطّلاً)، وتظهر أخطاء الوجهة والتاريخ
   const shownErrors = amount.trim() === '' && !serverErrors.length
-    ? errors.filter((e) => e.t.startsWith('لا يوجد حساب وجهة') || e.t.includes('تاريخ'))
+    ? errors.filter((e) => e.t.startsWith('لا يوجد حساب يمكن النقل إليه') || e.t.includes('تاريخ'))
     : errors;
 
   const vm: any = {
@@ -157,7 +167,7 @@ export function Internal() {
     onSrc: (e: { target: { value: string } }) => { setSrc(e.target.value); touch(); },
     onDst: (e: { target: { value: string } }) => { setDst(e.target.value); touch(); },
     onNotes: (e: { target: { value: string } }) => setNotes(e.target.value),
-    srcList: list.map((a) => ({ id: a.id, name: a.title })), dstList: dstList.map((a) => ({ id: a.id, name: a.title })),
+    srcList: list.map((a) => ({ id: a.id, name: a.title })), dstList: dstList.length ? dstList.map((a) => ({ id: a.id, name: a.title })) : [{ id: '', name: '—' }],
     srcId: source?.id ?? '', dstId: destination?.id ?? '',
     srcName: source?.title ?? '—', dstName: destination?.title ?? '—',
     srcBal: source ? fmt(source.balance) : '—', dstBal: destination ? fmt(destination.balance) : '—',

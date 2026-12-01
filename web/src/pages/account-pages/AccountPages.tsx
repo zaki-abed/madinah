@@ -9,7 +9,7 @@ import '../../styles/account-pages.css';
 import { errorMessage } from '../accounts/data';
 import { AccountPagesView } from './AccountPagesView';
 
-// صفحات الأنواع الخمس (البنوك، المحافظ المصرية، المحافظ الفلسطينية، Cash Plus، منصات USDT).
+// صفحات الأنواع الأربع (البنوك، المحافظ المصرية، المحافظ الفلسطينية، منصات USDT ومعها Cash Plus).
 // البنية واحدة في لوحاتها، فهي صفحة واحدة عامة منقولة من لوحة BankAccounts.dc.html،
 // وتختلف في العنوان والوصف وشريط المجاميع. المنطق بنفس أسماء منطق اللوحة.
 
@@ -222,7 +222,7 @@ export function AccountPages({ config }: { config: PageConfig }) {
   return <AccountPagesView vm={vm} />;
 }
 
-/** الصفحات الخمس بعناوينها ونصوصها من لوحاتها. */
+/** الصفحات الأربع بعناوينها ونصوصها من لوحاتها. */
 export const ACCOUNT_PAGES: Record<string, PageConfig> = {
   '/banks': {
     page: 'banks', title: 'البنوك', sub: 'بيانات كل حساب جاهزة للنسخ والمشاركة · رصيد كل عملة وكشفها',
@@ -234,16 +234,12 @@ export const ACCOUNT_PAGES: Record<string, PageConfig> = {
     totals: { label: 'ملخص الجنيه', currencies: { EGP: 'مجموع الجنيه في المحافظ' } },
   },
   '/palestinian-wallets': {
-    page: 'palestinian-wallets', title: 'المحافظ الفلسطينية', sub: 'JAWWAL Pay وPalPay وMaalchat · بيانات كل محفظة جاهزة للنسخ، مع رصيدها بالشيكل والدولار وحدودها وكشفها',
+    page: 'palestinian-wallets', title: 'المحافظ الفلسطينية', sub: 'JAWWAL Pay وPalPay وMaalchat · بيانات كل محفظة جاهزة للنسخ، مع رصيدها بكل عملة وحدودها وكشفها',
     tabsLabel: 'المحافظ', emptyText: 'لا توجد محافظ فلسطينية بعد.',
-    totals: { label: 'مجموع المحافظ', currencies: { ILS: 'مجموع الشيكل في المحافظ', USD: 'مجموع الدولار في المحافظ' } },
-  },
-  '/cash-plus': {
-    page: 'cash-plus', title: 'Cash Plus', sub: 'منصات الدفع والتحويل · بيانات الحساب جاهزة للنسخ، مع رصيد كل عملة وكشفها',
-    tabsLabel: 'حسابات Cash Plus', emptyText: 'لا توجد حسابات في Cash Plus بعد.',
+    totals: { label: 'مجموع المحافظ', currencies: { ILS: 'مجموع الشيكل في المحافظ', USD: 'مجموع الدولار في المحافظ', JOD: 'مجموع الدينار في المحافظ' } },
   },
   '/usdt-platforms': {
-    page: 'usdt-platforms', title: 'منصات USDT', sub: 'Binance وBybit وKraken · بيانات كل حساب وعناوين الإيداع جاهزة للنسخ، مع رصيده وكشفه',
+    page: 'usdt-platforms', title: 'منصات USDT', sub: 'Binance وBybit وKraken وCash Plus · بيانات كل حساب وعناوين الإيداع جاهزة للنسخ، مع رصيده وكشفه',
     tabsLabel: 'حسابات المنصات', emptyText: 'لا توجد حسابات في منصات USDT بعد.',
     totals: { label: 'ملخص USDT', currencies: { USDT: 'مجموع USDT في المنصات' } },
   },

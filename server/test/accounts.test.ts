@@ -92,7 +92,7 @@ describe('الجهات والأنواع', () => {
     );
     expect(result.rowCount).toBe(14);
     expect(result.rows.flatMap((r) => r.currencies)).not.toContain('GBP');
-    expect(result.rows.find((r) => r.name === 'Cash Plus')!.currencies).toEqual(['USD', 'JOD', 'EUR']);
+    expect(result.rows.find((r) => r.name === 'Cash Plus')!.currencies).toEqual(['USDT']);
   });
 
   it('PayPal جهة واحدة فقط', async () => {
@@ -298,27 +298,43 @@ describe('الخزائن', () => {
     const big = await createAccount(db, userId, { provider: 'JAWWAL Pay', currency: 'ILS', initialBalance: '300' });
     await addMovement(db, userId, big.id, '-50');
 
-    const detail = (await api('GET', '/api/vaults/ils')).json() as {
+    type Detail = {
       name: string; currency: string; total: string;
       accounts: { id: string; balance: string; share: number; lastAmount: string | null; type: string }[];
       moves: { amount: string; account: string }[];
     };
+    const sum = async () =>
+      (await db.app.query<{ total: string }>(
+        "SELECT sum(balance)::numeric(18,4)::text AS total FROM v_account_currency_balances WHERE vault_key = 'ILS'",
+      )).rows[0]!.total;
+    // ملفات اختبار أخرى تضيف حسابات شيكل في الوقت نفسه: تُعاد القراءة حتى يثبت المجموع حول الطلب.
+    let detail!: Detail;
+    let expected = '';
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const before = await sum();
+      detail = (await api('GET', '/api/vaults/ils')).json() as Detail;
+      expected = await sum();
+      if (before === expected) break;
+    }
     expect(detail.name).toBe('خزنة الشيكل');
     expect(detail.currency).toBe('ILS');
-
-    const expected = await db.app.query<{ total: string }>(
-      "SELECT sum(balance)::numeric(18,4)::text AS total FROM v_account_currency_balances WHERE vault_key = 'ILS'",
-    );
-    expect(detail.total).toBe(expected.rows[0]!.total);
+    expect(detail.total).toBe(expected);
 
     const row = detail.accounts.find((a) => a.id === big.id)!;
     expect(row).toMatchObject({ balance: '250.0000', lastAmount: '-50.0000', type: 'PS_WALLET' });
     expect(detail.accounts.reduce((sum, a) => sum + a.share, 0)).toBeGreaterThan(95);
-    expect(detail.moves[0]).toMatchObject({ amount: '-50.0000' });
+    expect(detail.moves.some((m) => m.amount === '-50.0000')).toBe(true);
 
-    const list = (await api('GET', '/api/accounts')).json().vaults as { key: string; total: string; name: string; top: unknown[] }[];
+    type Vaults = { key: string; total: string; name: string; top: unknown[] }[];
+    let list!: Vaults;
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const before = await sum();
+      list = (await api('GET', '/api/accounts')).json().vaults as Vaults;
+      expected = await sum();
+      if (before === expected) break;
+    }
     const ils = list.find((v) => v.key === 'ILS')!;
-    expect(ils.total).toBe(expected.rows[0]!.total);
+    expect(ils.total).toBe(expected);
     expect(ils.top.length).toBeLessThanOrEqual(4);
     expect(list.map((v) => v.key)).toContain('PAYPAL');
     expect((await api('GET', '/api/vaults/cash')).statusCode).toBe(404);

@@ -161,7 +161,7 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
     const [accounts, next] = await Promise.all([
       pool.query(
         `SELECT b.account_currency_id AS id, b.currency, p.name || ' – ' || a.name AS title, b.balance::text AS balance,
-                to_char(b.opening_date, 'YYYY-MM-DD') AS "openingDate", p.type AS "providerType"
+                to_char(b.opening_date, 'YYYY-MM-DD') AS "openingDate", p.type AS "providerType", p.id AS "providerId"
          FROM v_account_currency_balances b
          JOIN accounts a ON a.id = b.account_id
          JOIN providers p ON p.id = a.provider_id
@@ -174,8 +174,13 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
                 (SELECT CASE WHEN is_called THEN last_value + 1 ELSE last_value END FROM internal_number_seq)::text AS internal`,
       ),
     ]);
+    // مسارات النقل الداخلي المسموحة (من جهة ← إلى جهة)، لتعرض الشاشة الوجهات المسموحة فقط
+    const routes = await pool.query<{ from: string; to: string }>(
+      'SELECT from_provider_id AS "from", to_provider_id AS "to" FROM internal_transfer_routes',
+    );
     return {
       accounts: accounts.rows,
+      routes: routes.rows,
       nextNumbers: {
         transfer: `TR-${next.rows[0]!.transfer}`,
         internal: `NT-${next.rows[0]!.internal.padStart(4, '0')}`,
@@ -330,8 +335,9 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
     const body = parsed.data;
     try {
       return await withTransaction(pool, request.user!.id, async (client) => {
-        const found = await client.query<AccountRow>(
-          `SELECT b.account_currency_id AS id, b.currency, p.name || ' – ' || a.name AS title, b.balance::text AS balance
+        const found = await client.query<AccountRow & { providerId: string; provider: string }>(
+          `SELECT b.account_currency_id AS id, b.currency, p.name || ' – ' || a.name AS title, b.balance::text AS balance,
+                  p.id AS "providerId", p.name AS provider
            FROM v_account_currency_balances b
            JOIN accounts a ON a.id = b.account_id JOIN providers p ON p.id = a.provider_id
            WHERE b.account_currency_id = ANY ($1)`,
@@ -351,8 +357,16 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
         }
         if (discountText === null || compareAmounts(discountText, '0') < 0) errors.push('قيمة الخصم يجب أن تكون صفراً أو أكثر.');
         else if (amount !== null && compareAmounts(discountText, amount) >= 0) errors.push('الخصم يجب أن يكون أقل من المبلغ قبل الخصم.');
-        if (!destination || destination.id === source.id) errors.push('لا يوجد حساب وجهة آخر بهذه العملة.');
+        if (!destination || destination.id === source.id) errors.push('لا يوجد حساب يمكن النقل إليه من هذا الحساب.');
         else if (destination.currency !== source.currency) errors.push('النقل الداخلي بنفس العملة فقط.');
+        else {
+          // المسار (من جهة ← إلى جهة) من جدول المسارات. القاعدة تفرضه أيضاً (MD026).
+          const route = await client.query(
+            'SELECT 1 FROM internal_transfer_routes WHERE from_provider_id = $1 AND to_provider_id = $2',
+            [source.providerId, destination.providerId],
+          );
+          if (!route.rowCount) errors.push(`النقل الداخلي من «${source.provider}» إلى «${destination.provider}» غير مسموح.`);
+        }
         if (errors.length) throw new InputError(errors);
 
         const at = body.at ?? null;

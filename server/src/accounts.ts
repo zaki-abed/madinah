@@ -55,7 +55,7 @@ const TYPE_CURRENCIES: Record<AccountType, string[]> = {
   PAYPAL: ['USD', 'EUR', 'ILS', 'JOD'],
   USDT_PLATFORM: ['USDT'],
   EG_WALLET: ['EGP'],
-  PS_WALLET: ['ILS', 'USD'],
+  PS_WALLET: ['ILS', 'USD', 'JOD'],
   CARD_APP: [],
 };
 
