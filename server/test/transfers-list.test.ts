@@ -183,3 +183,144 @@ describe('آخر الحركات في الخزنة', () => {
     expect(move).toMatchObject({ by: 'هبة', currency: 'JOD' });
   });
 });
+
+describe('الإلغاء لا يجعل رصيد حساب سالباً (قرار 01/12/2026)', () => {
+  const pair = async () => ({ wallet: await account('USD', '0'), other: await account('ILS', '5000') });
+  const incoming = (wallet: { id: string }, other: { id: string }, amount: string) =>
+    transfer({ from: { name: 'أ', accountId: wallet.id, amount }, to: { name: 'أ', accountId: other.id, amount: '10' } });
+  const outgoing = (wallet: { id: string }, other: { id: string }, amount: string) =>
+    transfer({ from: { name: 'ب', accountId: other.id, amount: '10' }, to: { name: 'ب', accountId: wallet.id, amount } });
+
+  it('دخول ثم خروج بنفس المبلغ: إلغاء الدخول مرفوض برسالته، ولا يتغير شيء', async () => {
+    const { wallet, other } = await pair();
+    const first = await incoming(wallet, other, '500');
+    await outgoing(wallet, other, '500');
+    expect(await balanceOf(db, wallet.id)).toBe('0.0000');
+
+    const response = await cancel(first.id, { reason: 'خطأ' });
+    expect(response.statusCode).toBe(422);
+    const title = (await list('?range=today')).rows.find((r) => r.id === first.id).in.account;
+    expect(response.json().error.message).toBe(
+      `لا يمكن إلغاء هذه العملية لأنها تجعل رصيد «${title}» سالباً (−500.00 USD). سجّل أولاً الحركة الناقصة أو الحوالة الصحيحة، أو ألغِ العمليات التي خرجت من هذا الرصيد.`,
+    );
+    expect(await balanceOf(db, wallet.id)).toBe('0.0000');
+    expect(await balanceOf(db, other.id)).toBe('5000.0000');
+    const row = (await list('?range=today')).rows.find((r) => r.id === first.id);
+    expect(row.cancelReason).toBeNull();
+    const kept = await db.app.query('SELECT 1 FROM transfers WHERE group_id = $1 AND cancelled_at IS NULL', [first.id]);
+    expect(kept.rowCount).toBe(2);
+  });
+
+  it('إلغاء الخروج ثم الدخول مسموح', async () => {
+    const { wallet, other } = await pair();
+    const first = await incoming(wallet, other, '500');
+    const second = await outgoing(wallet, other, '500');
+    expect((await cancel(second.id, { reason: 'خطأ' })).statusCode).toBe(200);
+    expect(await balanceOf(db, wallet.id)).toBe('500.0000');
+    expect((await cancel(first.id, { reason: 'خطأ' })).statusCode).toBe(200);
+    expect(await balanceOf(db, wallet.id)).toBe('0.0000');
+    expect(await balanceOf(db, other.id)).toBe('5000.0000');
+  });
+
+  it('تسجيل الحوالة الصحيحة أولاً ثم إلغاء الغلط مسموح', async () => {
+    const { wallet, other } = await pair();
+    const wrong = await incoming(wallet, other, '500');
+    await outgoing(wallet, other, '500');
+    expect((await cancel(wrong.id, { reason: 'مبلغ خاطئ' })).statusCode).toBe(422);
+    await incoming(wallet, other, '520');
+    expect((await cancel(wrong.id, { reason: 'مبلغ خاطئ' })).statusCode).toBe(200);
+    expect(await balanceOf(db, wallet.id)).toBe('20.0000');
+  });
+
+  it('حوالة دخلت وخرجت من الحساب نفسه تُلغى: الفحص على العملية كلها', async () => {
+    const wallet = await account('USD', '0');
+    const op = await transfer({ from: { name: 'أ', accountId: wallet.id, amount: '500' }, to: { name: 'ب', accountId: wallet.id, amount: '500' } });
+    expect((await cancel(op.id, { reason: 'خطأ' })).statusCode).toBe(200);
+    expect(await balanceOf(db, wallet.id)).toBe('0.0000');
+  });
+
+  it('القاعدة نفسها ترفض، حتى بدون الخادم (MD023)', async () => {
+    const { wallet, other } = await pair();
+    const first = await incoming(wallet, other, '500');
+    await outgoing(wallet, other, '300');
+    const { withTransaction } = await import('../src/db.js');
+    await expect(
+      withTransaction(db.app, userId, (client) =>
+        client.query("UPDATE operation_groups SET cancelled_at = now(), cancel_reason = 'خطأ' WHERE id = $1", [first.id]),
+      ),
+    ).rejects.toMatchObject({ code: 'MD023' });
+    expect(await balanceOf(db, wallet.id)).toBe('200.0000');
+  });
+
+  it('النقل الداخلي: لا يُلغى إذا صُرف ما وصل إلى الوجهة', async () => {
+    const source = await account('USD', '1000');
+    const destination = await account('USD', '0');
+    const other = await account('ILS', '5000');
+    const made = await app.inject({
+      method: 'POST', url: '/api/internal-transfers', cookies,
+      payload: { sourceId: source.id, destinationId: destination.id, amount: '300' },
+    });
+    const spent = await outgoing(destination, other, '300');
+    expect((await cancel(made.json().id, { reason: 'خطأ' })).statusCode).toBe(422);
+    expect((await cancel(spent.id, { reason: 'خطأ' })).statusCode).toBe(200);
+    expect((await cancel(made.json().id, { reason: 'خطأ' })).statusCode).toBe(200);
+    expect(await balanceOf(db, source.id)).toBe('1000.0000');
+  });
+});
+
+describe('تاريخ النقل الداخلي (قرار 01/12/2026)', () => {
+  const internal = (payload: object) => app.inject({ method: 'POST', url: '/api/internal-transfers', cookies, payload });
+  const setup = async () => {
+    const source = await account('USD', '1000');
+    const destination = await account('USD', '0');
+    await db.owner.query('UPDATE account_currencies SET opening_date = current_date - 30 WHERE id = $1', [source.id]);
+    await db.owner.query('UPDATE account_currencies SET opening_date = current_date - 10 WHERE id = $1', [destination.id]);
+    return { sourceId: source.id, destinationId: destination.id, amount: '100' };
+  };
+
+  it('تاريخ سابق مسموح ويُحفظ على العملية وحركتها وقيودها', async () => {
+    const body = await setup();
+    const at = jerusalem(5);
+    const response = await internal({ ...body, at });
+    expect(response.statusCode).toBe(201);
+    const row = (await list(`?range=custom&from=${at.slice(0, 10)}&to=${at.slice(0, 10)}`)).rows.find((r) => r.id === response.json().id);
+    expect(row).toMatchObject({ kind: 'int', date: at.slice(0, 10), time: at.slice(11) });
+    const entries = await db.app.query<{ day: string }>(
+      `SELECT DISTINCT to_char(l.entry_at AT TIME ZONE 'Asia/Jerusalem', 'YYYY-MM-DD') AS day
+       FROM ledger_entries l JOIN transfers t ON t.id = l.source_id WHERE t.group_id = $1`,
+      [response.json().id],
+    );
+    expect(entries.rows).toEqual([{ day: at.slice(0, 10) }]);
+  });
+
+  it('بدون تاريخ: الآن', async () => {
+    const response = await internal(await setup());
+    expect(response.statusCode).toBe(201);
+    expect((await list('?range=today')).rows.some((r) => r.id === response.json().id)).toBe(true);
+  });
+
+  it('المستقبل مرفوض', async () => {
+    const body = await setup();
+    const response = await internal({ ...body, at: jerusalem(-2) });
+    expect(response.statusCode).toBe(422);
+    expect(response.json().error.message).toBe('تاريخ العملية لا يكون في المستقبل.');
+    expect(await balanceOf(db, body.sourceId)).toBe('1000.0000');
+  });
+
+  it('قبل الرصيد الافتتاحي لأيٍّ من الحسابين مرفوض', async () => {
+    const body = await setup();
+    // بعد افتتاح المصدر (30 يوماً) وقبل افتتاح الوجهة (10 أيام)
+    const beforeDestination = await internal({ ...body, at: jerusalem(20) });
+    expect(beforeDestination.statusCode).toBe(422);
+    expect(beforeDestination.json().error.message).toContain('قبل تاريخ الرصيد الافتتاحي للحساب');
+    const beforeBoth = await internal({ ...body, at: jerusalem(40) });
+    expect(beforeBoth.statusCode).toBe(422);
+    expect(await balanceOf(db, body.sourceId)).toBe('1000.0000');
+    expect(await balanceOf(db, body.destinationId)).toBe('0.0000');
+  });
+
+  it('صيغة تاريخ غير صالحة مرفوضة', async () => {
+    const response = await internal({ ...(await setup()), at: '01/12/2026' });
+    expect(response.statusCode).toBe(400);
+  });
+});

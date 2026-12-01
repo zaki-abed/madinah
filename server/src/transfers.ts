@@ -15,6 +15,8 @@ const internalBody = z.object({
   destinationId: uuid.optional(),
   amount: amountInput,
   discount: amountInput,
+  /** تاريخ ووقت العملية بتوقيت القدس: YYYY-MM-DDTHH:MM. بدونه: الآن. */
+  at: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).optional(),
   notes: z.string().trim().max(1000).nullish(),
 });
 
@@ -330,14 +332,17 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
         else if (destination.currency !== source.currency) errors.push('النقل الداخلي بنفس العملة فقط.');
         if (errors.length) throw new InputError(errors);
 
+        const at = body.at ?? null;
         const group = await client.query<{ id: string; number: string }>(
-          "INSERT INTO operation_groups (kind, notes) VALUES ('INTERNAL_TRANSFER', $1) RETURNING id, number",
-          [body.notes || null],
+          `INSERT INTO operation_groups (kind, notes, operation_at)
+           VALUES ('INTERNAL_TRANSFER', $1, COALESCE(($2::timestamp AT TIME ZONE 'Asia/Jerusalem'), now())) RETURNING id, number`,
+          [body.notes || null, at],
         );
+        // التاريخ: المستقبل وما قبل الرصيد الافتتاحي لأيٍّ من الحسابين ترفضه القاعدة (MD022)
         await client.query(
-          `INSERT INTO transfers (group_id, type, amount, currency, commission, source_account_currency_id, destination_account_currency_id)
-           VALUES ($1, 'INTERNAL', $2, $3, $4, $5, $6)`,
-          [group.rows[0]!.id, amount, source.currency, discountText, source.id, destination!.id],
+          `INSERT INTO transfers (group_id, type, amount, currency, commission, source_account_currency_id, destination_account_currency_id, transfer_at)
+           VALUES ($1, 'INTERNAL', $2, $3, $4, $5, $6, COALESCE(($7::timestamp AT TIME ZONE 'Asia/Jerusalem'), now()))`,
+          [group.rows[0]!.id, amount, source.currency, discountText, source.id, destination!.id, at],
         );
         reply.code(201);
         return { id: group.rows[0]!.id, number: group.rows[0]!.number, source: source.title, destination: destination!.title, currency: source.currency };
