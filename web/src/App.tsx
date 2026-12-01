@@ -48,6 +48,9 @@ export function App() {
             <Route key={item.to} path={item.to} element={<Placeholder title={item.label} />} />
           ) : null,
         )}
+        {/* PayPal والبطاقات في بند «قريباً» من القائمة حتى المرحلة الخامسة. الروابط إليهما من صفحات الحسابات تبقى تعمل. */}
+        <Route path="/paypal" element={<Placeholder title="PayPal" />} />
+        <Route path="/cards" element={<Placeholder title="البطاقات والربط" />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
