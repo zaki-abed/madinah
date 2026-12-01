@@ -1,5 +1,7 @@
 /** خطأ من الخادم برسالة عربية جاهزة للعرض. */
 export class ApiError extends Error {
+  /** كل رسائل الخطأ إن أعاد الخادم أكثر من واحدة. */
+  errors?: string[];
   constructor(
     message: string,
     readonly status: number,
@@ -30,12 +32,15 @@ export async function api<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: s
   }
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    const error = (data as { error?: { code?: string; message?: string } } | null)?.error;
-    throw new ApiError(
+    const error = (data as { error?: { code?: string; message?: string; errors?: string[] } } | null)?.error;
+    const failure = new ApiError(
       error?.message ?? 'حدث خطأ غير متوقع. تُعاد المحاولة لاحقاً.',
       response.status,
       error?.code ?? 'UNKNOWN',
     );
+    // بعض المسارات تعيد كل الأخطاء معاً (نموذج الحوالة، النقل الداخلي)
+    if (Array.isArray(error?.errors)) failure.errors = error.errors;
+    throw failure;
   }
   return data as T;
 }

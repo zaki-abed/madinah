@@ -1,0 +1,228 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { Fragment } from 'react';
+import { Link } from 'react-router-dom';
+
+/** العرض منقول من لوحة Transfer.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
+export function TransferView({ vm }: { vm: any }) {
+  const { number, at, atMax, onAt, notes, onNotes, save, busy, done, errors, commFmt, convFmt, curList, curMismatch, cust, custDebtCells, debtAfter, debtBefore, debtError, debtFinal, debtFinalCur, debtIsEgp, debtRate, diffFmt, fHint, fHintStyle, fIsWalk, fMatches, fNoMatch, fOffBal, fOffBalStyle, fOffCur, fOffLine, fOffPct, fOffPctNote, fOffSideText, fOnPhone, fOnQ, fOpen, fPhone, fQ, fShow, fTag, fTagCls, fUseWalk, fWalkText, fromAcc, fromAmt, fromAmtFmt, fromAmtHint, fromAmtLbl, fromCur, fromCustomer, fromIsCustomer, fromIsParty, fromOff, fromParty, fromWalk, grossFmt, groups, hasComm, hasDebt, hasDiff, hasRate, isNone, isPart, isRepay, kNormal, kRepay, moves, needRate, netFmt, noComm, noDeliver, noDeliverText, noRate, offAfter, offAfterPill, offAfterSide, offAfterStyle, offBefore, offBoxName, offCurX, offErr, offLines, offNames, offRate, offRateFmt, omBal, omIn, onDebtRate, onFromAcc, onFromAmt, onFromOff, onOffRate, onProfit, onToAcc, onToAmt, onToOff, onTotal, onTotalCur, ouAll, ouBal, ouPart, profit, profitDest, profitError, profitUnit, profitWhy, rFull, rNone, rPart, rateLbl, remainFmt, repAfter, repBefore, repError, setFromCustomer, setFromParty, setFull, setKNormal, setKRepay, setNone, setOmBal, setOmIn, setOuAll, setOuBal, setOuPart, setPart, setToCustomer, setToParty, showDeliver, showFromBal, showKind, showNone, showOffBox, showOffIn, showProfit, showRecv, showRecvQ, showToStrip, showTotal, sumRows, tHint, tHintStyle, tIsWalk, tMatches, tNoMatch, tOffBal, tOffBalStyle, tOffLine, tOffSideText, tOnPhone, tOnQ, tOpen, tPhone, tQ, tShow, tTag, tTagCls, tUseWalk, tWalkText, toAcc, toAmtEd, toAmtFmt, toAmtHint, toAmtRo, toAmtShown, toCur, toCustomer, toIsCustomer, toIsParty, toOff, toParty, total, totalCur, totalFmt } = vm;
+  return (
+    <div className="pg-transfer" style={{ display: 'contents' }}>
+<main className="main">
+  <nav aria-label="مسار الصفحة" style={{ fontSize: '14px' }} className="sub"><Link to="/transfers" style={{ textDecoration: 'none', fontWeight: '600' }}>الحوالات</Link> <span aria-hidden="true">‹</span> حوالة جديدة</nav>
+  <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px', justifyContent: 'space-between' }}>
+    <div>
+      <h1 style={{ margin: '0', fontSize: '32px', lineHeight: '44px', fontWeight: '700' }}>حوالة جديدة</h1>
+      <p className="sub" style={{ margin: '4px 0 0' }}>كل حوالة حركتان مربوطتان برقم واحد: دخول إلى حساب، وخروج من حساب.</p>
+    </div>
+    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+      <span className="cap">رقم الحوالة</span><span className="en" style={{ fontSize: '14px', fontWeight: '600', padding: '5px 12px', borderRadius: '8px', background: '#EEF1F5', color: '#142B4A' }}>{number}</span>
+    </div>
+  </header>
+
+  <div>
+    <form className="card" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'flex-end' }}>
+        <label className="f" style={{ flex: '0 1 220px' }}>تاريخ ووقت العملية<input type="datetime-local" value={at} max={atMax} onChange={onAt} className="amt" style={{ textAlign: 'right' }} /></label>
+      </div>
+
+      <div className="pair">
+      <fieldset className="fs in">
+        <legend style={{ padding: '0 8px', display: 'flex', alignItems: 'center', gap: '10px' }}><span className="dot" style={{ background: '#E2F4EC', color: '#136A43' }} aria-hidden="true">+</span><span style={{ fontSize: '18px', fontWeight: '700', color: '#136A43' }}>استلمنا من</span><span className="hint">أموال دخلت حسابات المكتب</span></legend>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'flex-start' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}><span style={{ fontSize: '13px', fontWeight: '600', color: '#4A5A70' }}>الطرف</span><div className="seg" role="group" aria-label="نوع الطرف المستلَم منه"><button type="button" className={fromParty} disabled title="يُضاف مع المكاتب في المرحلة الرابعة">مكتب · قريباً</button><button type="button" className={fromCustomer} onClick={setFromCustomer}>زبون</button></div></div>
+          {fromIsCustomer && (<>
+            <div className="f" style={{ flex: '1 1 170px', minWidth: '0', position: 'relative' }}><span style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '20px' }}>الزبون<span className={fTagCls} style={{ height: '20px', fontSize: '11px', padding: '0 8px' }}>{fTag}</span>{showKind && (<><a className="olnk" href="Customer.dc.html" style={{ marginInlineStart: 'auto' }}>ملف الزبون ←</a></>)}</span>
+              <div style={{ position: 'relative' }}><input type="search" value={fQ} onChange={fOnQ} onClick={fOpen} placeholder="اسم الزبون" autoComplete="off" /></div>
+              {fShow && (<>
+                <div role="listbox" style={{ position: 'absolute', top: '100%', insetInline: '0', marginTop: '4px', background: '#fff', border: '1px solid #D3DAE5', borderRadius: '12px', boxShadow: '0 12px 28px rgba(11,22,38,.14)', zIndex: '20', overflow: 'hidden' }}>
+                  {fMatches.map((m: any, m_i: number) => (<Fragment key={m_i}><button type="button" role="option" onClick={m.pick} style={{ display: 'flex', width: '100%', alignItems: 'center', gap: '10px', padding: '10px 14px', border: '0', borderBottom: '1px solid #EDF1F5', background: '#fff', font: 'inherit', fontSize: '14px', color: '#142B4A', cursor: 'pointer', textAlign: 'start' }}><b style={{ flex: '1' }}>{m.name}</b><span className="cap en">{m.phone}</span><span className="cap">{m.debt}</span></button></Fragment>))}
+                  {fNoMatch && (<><div className="cap" style={{ padding: '10px 14px' }}>لا يوجد زبون مسجّل بهذا الاسم</div></>)}
+                  <button type="button" onClick={fUseWalk} style={{ display: 'flex', width: '100%', alignItems: 'center', gap: '8px', padding: '10px 14px', border: '0', background: '#F5F7FA', font: 'inherit', fontSize: '13px', color: '#3A4A60', cursor: 'pointer', textAlign: 'start' }}>{fWalkText}</button>
+                  <a href="Clients.dc.html" style={{ display: 'block', padding: '10px 14px', fontSize: '13px', fontWeight: '600', borderTop: '1px solid #EDF1F5' }}>+ إضافة زبون جديد</a>
+                </div>
+              </>)}
+              <span className="hint" style={fHintStyle}>{fHint}</span>
+            </div>
+            {fIsWalk && (<><label className="f" style={{ flex: '0 1 150px', minWidth: '0' }}>جوال الزبون العابر<input type="text" className="en" style={{ textAlign: 'left' }} value={fPhone} onChange={fOnPhone} placeholder="اختياري" /><span className="hint">يفيد إذا تكرر التعامل معه</span></label></>)}
+          </>)}
+          {fromIsParty && (<>
+            <label className="f" style={{ flex: '1 1 240px' }}><span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', height: '20px' }}>المكتب<a className="olnk" href="Office.dc.html">كشف المكتب ←</a></span><select value={fromOff} onChange={onFromOff}>{offNames.map((o: any, o_i: number) => (<Fragment key={o_i}><option value={o}>{o}</option></Fragment>))}</select></label>
+          </>)}
+        </div>
+
+        {fromIsParty && (<>
+          <div className="ost"><div className="oc" style={fOffLine}><span className="cap"><i className="dot"></i>رصيده لدينا الآن</span><b className="amt" style={fOffBalStyle}>{fOffBal}</b><span className="cap">{fOffSideText}</span></div>{showOffIn && (<><div className="oc" style={{ ['--c' as any]: '#C9D2DE' }}><span className="cap"><i className="dot"></i>العمولة على التحويل</span><b className="amt">{fOffPct}</b><span className="cap">{fOffPctNote}</span></div></>)}</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}><span style={{ fontSize: '13px', fontWeight: '600', color: '#4A5A70' }}>من أين المبلغ؟</span><div className="seg" role="group" aria-label="مصدر المبلغ"><button type="button" className={omIn} onClick={setOmIn}>حوّل لنا مبلغاً</button><button type="button" className={omBal} onClick={setOmBal}>خصم من رصيده لدينا</button></div></div>
+        </>)}
+
+        {fromWalk && (<><div className="hint" style={{ background: '#F5F7FA', borderRadius: '10px', padding: '10px 12px' }}>الزبون العابر يدفع كامل المبلغ. لتسجيل دين على شخص، أضفه كزبون أولاً.</div></>)}
+
+        {showKind && (<>
+          <div className="ost">{custDebtCells.map((d: any, d_i: number) => (<Fragment key={d_i}><div className="oc dc" style={{ ['--c' as any]: '#E0A12B' }}><span className="cap"><i className="dot"></i>عليه دين · <span className="en">{d.cur}</span></span><b className="amt">{d.amt}</b></div></Fragment>))}</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}><span style={{ fontSize: '13px', fontWeight: '600', color: '#4A5A70' }}>نوع العملية</span><div className="seg" role="group" aria-label="نوع العملية"><button type="button" className={kNormal} onClick={setKNormal}>حوالة</button><button type="button" className={kRepay} onClick={setKRepay}>سداد دين</button></div></div>
+        </>)}
+
+        {showRecvQ && (<>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}><span style={{ fontSize: '13px', fontWeight: '600', color: '#4A5A70' }}>هل استلمنا المبلغ؟</span><div className="seg" role="group" aria-label="حالة الاستلام"><button type="button" className={rFull} onClick={setFull}>استلمنا كامل المبلغ</button><button type="button" className={rPart} onClick={setPart}>استلمنا جزءاً</button><button type="button" className={rNone} onClick={setNone}>لم نستلم شيئاً</button></div></div>
+        </>)}
+
+        {showTotal && (<>
+          <div className="grid3">
+            <label className="f">المبلغ الكلي للحوالة<input type="text" value={total} onChange={onTotal} className="amt" style={{ textAlign: 'left' }} placeholder="0.00" /><span className="hint">ما يجب أن يدفعه الزبون مقابل الحوالة</span></label>
+            {isNone && (<><label className="f">عملة المبلغ<select value={totalCur} onChange={onTotalCur}>{curList.map((c: any, c_i: number) => (<Fragment key={c_i}><option value={c}>{c}</option></Fragment>))}</select><span className="hint">لا يوجد حساب مستلِم، فاختر العملة</span></label></>)}
+            {isPart && (<><div className="f">العملة<input type="text" value={fromCur} readOnly className="en ro" style={{ fontWeight: '600' }} /><span className="hint">نفس عملة الحساب المستلِم</span></div></>)}
+          </div>
+        </>)}
+
+        {showNone && (<><div className="note" style={{ background: '#FFFCF3', border: '1px solid #F2D9A6', color: '#7A5200' }}>لم يدخل أي مبلغ. المبلغ الكلي كله يُسجَّل ديناً على <b>{cust}</b>.</div></>)}
+        {showFromBal && (<><div className="note" style={{ background: '#EEF3FA', border: '1px solid #CFDCEC', color: '#1F3F66' }}>لا يدخل أي مبلغ لحساباتنا. ما نسلّمه في الأسفل يُخصم من رصيد <b>{fromOff}</b> لدينا.</div></>)}
+
+        {showRecv && (<>
+        <div className="grid3">
+          <label className="f">الحساب الذي دخلت عليه<select value={fromAcc} onChange={onFromAcc}><option value="">اختر الحساب</option>{groups.map((g: any, g_i: number) => (<Fragment key={g_i}><optgroup label={g.label}>{g.accs.map((a: any, a_i: number) => (<Fragment key={a_i}><option value={a.id}>{a.name}</option></Fragment>))}</optgroup></Fragment>))}</select><span className="hint">كل الحسابات، مجمّعة حسب العملة</span></label>
+          <label className="f">{fromAmtLbl}<input type="text" value={fromAmt} onChange={onFromAmt} className="amt" style={{ textAlign: 'left' }} /><span className="hint">{fromAmtHint}</span></label>
+          <label className="f">العملة<input type="text" value={fromCur} readOnly className="en ro" style={{ fontWeight: '600' }} /><span className="hint">تتحدد تلقائياً من الحساب</span></label>
+        </div>
+        </>)}
+
+        {isPart && (<><div className="calc"><span>المبلغ الكلي <b className="amt">{totalFmt}</b></span><span className="sub">−</span><span>دفع الزبون <b className="amt">{fromAmtFmt}</b></span><span className="sub">=</span><span>الباقي ديناً <b className="amt" style={{ color: '#A3291D' }}>{remainFmt} {fromCur}</b></span></div></>)}
+
+        {showOffIn && (<>
+          {hasComm && (<><div className="calc"><span>المحوَّل <b className="amt">{grossFmt}</b></span><span className="sub">−</span><span>العمولة {fOffPct} <b className="amt">{commFmt}</b></span><span className="sub">=</span><span>الصافي للمكتب <b className="amt" style={{ color: '#136A43' }}>{netFmt} {fOffCur}</b></span></div></>)}
+          {noComm && (<><div className="calc"><span>المحوَّل <b className="amt">{grossFmt}</b></span><span className="sub">=</span><span>الصافي للمكتب <b className="amt" style={{ color: '#136A43' }}>{netFmt} {fOffCur}</b></span><span className="cap">بدون عمولة · العمولة على التحويل عبر PayPal فقط</span></div></>)}
+          {curMismatch && (<><div className="err" role="alert">عملة الحساب المستلِم ({fromCur}) تختلف عن عملة حساب المكتب ({fOffCur}). اختر حساباً بعملة المكتب.</div></>)}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}><span style={{ fontSize: '13px', fontWeight: '600', color: '#4A5A70' }}>ماذا يريد المكتب بالصافي؟</span><div className="seg" role="group" aria-label="التصرف بالصافي"><button type="button" className={ouAll} onClick={setOuAll}>نسلّمه كاملاً</button><button type="button" className={ouPart} onClick={setOuPart}>نسلّم جزءاً والباقي لرصيده</button><button type="button" className={ouBal} onClick={setOuBal}>كله يُضاف لرصيده</button></div></div>
+        </>)}
+      </fieldset>
+
+
+
+      <div className="pcol">
+      <fieldset className="fs out">
+        <legend style={{ padding: '0 8px', display: 'flex', alignItems: 'center', gap: '10px' }}><span className="dot" style={{ background: '#FBE7E5', color: '#A3291D' }} aria-hidden="true">−</span><span style={{ fontSize: '18px', fontWeight: '700', color: '#A3291D' }}>سلّمنا إلى</span><span className="hint">أموال خرجت من حسابات المكتب</span></legend>
+        {noDeliver && (<><div className="note" style={{ background: '#F8FAFC', border: '1px dashed #D3DAE5', color: '#4A5A70' }}>{noDeliverText}</div></>)}
+        {showDeliver && (<>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'flex-start' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}><span style={{ fontSize: '13px', fontWeight: '600', color: '#4A5A70' }}>الطرف</span><div className="seg" role="group" aria-label="نوع الطرف المسلَّم إليه"><button type="button" className={toParty} disabled title="يُضاف مع المكاتب في المرحلة الرابعة">مكتب · قريباً</button><button type="button" className={toCustomer} onClick={setToCustomer}>زبون</button></div></div>
+          {toIsCustomer && (<>
+            <div className="f" style={{ flex: '1 1 170px', minWidth: '0', position: 'relative' }}><span style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '20px' }}>الزبون<span className={tTagCls} style={{ height: '20px', fontSize: '11px', padding: '0 8px' }}>{tTag}</span></span>
+              <div style={{ position: 'relative' }}><input type="search" value={tQ} onChange={tOnQ} onClick={tOpen} placeholder="اسم الزبون" autoComplete="off" /></div>
+              {tShow && (<>
+                <div role="listbox" style={{ position: 'absolute', top: '100%', insetInline: '0', marginTop: '4px', background: '#fff', border: '1px solid #D3DAE5', borderRadius: '12px', boxShadow: '0 12px 28px rgba(11,22,38,.14)', zIndex: '20', overflow: 'hidden' }}>
+                  {tMatches.map((m: any, m_i: number) => (<Fragment key={m_i}><button type="button" role="option" onClick={m.pick} style={{ display: 'flex', width: '100%', alignItems: 'center', gap: '10px', padding: '10px 14px', border: '0', borderBottom: '1px solid #EDF1F5', background: '#fff', font: 'inherit', fontSize: '14px', color: '#142B4A', cursor: 'pointer', textAlign: 'start' }}><b style={{ flex: '1' }}>{m.name}</b><span className="cap en">{m.phone}</span><span className="cap">{m.debt}</span></button></Fragment>))}
+                  {tNoMatch && (<><div className="cap" style={{ padding: '10px 14px' }}>لا يوجد زبون مسجّل بهذا الاسم</div></>)}
+                  <button type="button" onClick={tUseWalk} style={{ display: 'flex', width: '100%', alignItems: 'center', gap: '8px', padding: '10px 14px', border: '0', background: '#F5F7FA', font: 'inherit', fontSize: '13px', color: '#3A4A60', cursor: 'pointer', textAlign: 'start' }}>{tWalkText}</button>
+                  <a href="Clients.dc.html" style={{ display: 'block', padding: '10px 14px', fontSize: '13px', fontWeight: '600', borderTop: '1px solid #EDF1F5' }}>+ إضافة زبون جديد</a>
+                </div>
+              </>)}
+              <span className="hint" style={tHintStyle}>{tHint}</span>
+            </div>
+            {tIsWalk && (<><label className="f" style={{ flex: '0 1 150px', minWidth: '0' }}>جوال الزبون العابر<input type="text" className="en" style={{ textAlign: 'left' }} value={tPhone} onChange={tOnPhone} placeholder="اختياري" /><span className="hint">يفيد إذا تكرر التعامل معه</span></label></>)}
+          </>)}
+          {toIsParty && (<>
+            <label className="f" style={{ flex: '1 1 240px' }}><span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', height: '20px' }}>المكتب<a className="olnk" href="Office.dc.html">كشف المكتب ←</a></span><select value={toOff} onChange={onToOff}>{offNames.map((o: any, o_i: number) => (<Fragment key={o_i}><option value={o}>{o}</option></Fragment>))}</select></label>
+          </>)}
+        </div>
+        {showToStrip && (<><div className="ost"><div className="oc" style={tOffLine}><span className="cap"><i className="dot"></i>رصيده لدينا الآن</span><b className="amt" style={tOffBalStyle}>{tOffBal}</b><span className="cap">{tOffSideText}</span></div><div className="oc" style={{ ['--c' as any]: '#C9D2DE' }}><span className="cap"><i className="dot"></i>العمولة</span><b style={{ fontSize: '15px', lineHeight: '30px' }}>بدون عمولة</b><span className="cap">ما نسلّمه يُنقص رصيده لدينا</span></div></div></>)}
+        <div className="grid3">
+          <label className="f">الحساب الذي خرجت منه<select value={toAcc} onChange={onToAcc}><option value="">اختر الحساب</option>{groups.map((g: any, g_i: number) => (<Fragment key={g_i}><optgroup label={g.label}>{g.accs.map((a: any, a_i: number) => (<Fragment key={a_i}><option value={a.id}>{a.name}</option></Fragment>))}</optgroup></Fragment>))}</select><span className="hint">كل الحسابات، مجمّعة حسب العملة</span></label>
+          {toAmtRo && (<><div className="f">المبلغ المسلَّم<input type="text" value={toAmtShown} readOnly className="amt ro" style={{ textAlign: 'left' }} /><span className="hint">{toAmtHint}</span></div></>)}
+          {toAmtEd && (<><label className="f">المبلغ المسلَّم<input type="text" value={toAmtShown} onChange={onToAmt} className="amt" style={{ textAlign: 'left' }} /><span className="hint">{toAmtHint}</span></label></>)}
+          <label className="f">العملة<input type="text" value={toCur} readOnly className="en ro" style={{ fontWeight: '600' }} /><span className="hint">تتحدد تلقائياً من الحساب</span></label>
+        </div>
+        {needRate && (<>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'flex-end' }}>
+            <label className="f" style={{ flex: '0 1 260px' }}><span>{rateLbl}</span><input type="text" value={offRate} onChange={onOffRate} className="amt" style={{ textAlign: 'left' }} placeholder="0.00" /></label>
+            {hasRate && (<><div className="calc" style={{ flex: '1 1 280px' }}><span><b className="amt">{toAmtFmt} {toCur}</b> ÷ <b className="amt">{offRateFmt}</b></span><span className="sub">=</span><span>يُحسب على المكتب <b className="amt" style={{ color: '#A3291D' }}>{convFmt} {offCurX}</b></span></div></>)}{noRate && (<><div className="calc" style={{ flex: '1 1 280px', color: '#4A5A70' }}>اكتب سعر الصرف ليُحسب المبلغ بعملة المكتب تلقائياً</div></>)}
+          </div>
+        </>)}
+        </>)}
+      </fieldset>
+      <div className="sbs"><div className="rb" style={{ ['--c' as any]: '#C9D2DE' }}>
+        <h2 className="rbh">ملخص الحوالة</h2>
+        {sumRows.map((r: any, r_i: number) => (<Fragment key={r_i}><div className="row srow"><span className="sub">{r.k}</span><span className="sv"><b className="amt" style={r.s}>{r.v}</b>{r.hasSide && (<><span className={r.sidePill}>{r.side}</span></>)}</span></div></Fragment>))}
+      </div>
+      <div className="rb" style={{ ['--c' as any]: '#C9D2DE' }}>
+        <h2 className="rbh">الحركات التي ستُنشأ</h2>
+        {moves.map((m: any, m_i: number) => (<Fragment key={m_i}><div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}><span className="dot" style={m.dot} aria-hidden="true">{m.sym}</span><div style={{ flex: '1', fontSize: '14px' }}><b style={{ fontWeight: '600' }}>{m.t}</b> · {m.where}<div className="amt cap" style={{ fontSize: '13px', textAlign: 'end' }}>{m.amt}</div></div></div></Fragment>))}
+      </div></div>
+      </div>
+      </div>
+
+      <div className="res">
+      {showOffBox && (<>
+      <section className="rb" style={{ ['--c' as any]: '#6E86A8' }} aria-labelledby="off-t">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+          <h2 id="off-t" className="rbh">رصيد {offBoxName}</h2>
+          <a href="Office.dc.html" style={{ fontSize: '13px', fontWeight: '600' }}>كشف المكتب ←</a>
+        </div>
+        {offLines.map((l: any, l_i: number) => (<Fragment key={l_i}><div className="row" style={{ padding: '4px 0', fontSize: '14px' }}><span className="sub">{l.k}</span><b className="amt" style={l.s}>{l.v}</b></div></Fragment>))}
+        <div className="row" style={{ borderTop: '1px solid #EDF1F5', paddingTop: '10px' }}><span style={{ fontWeight: '600' }}>رصيده بعد الحوالة</span><span><b className="amt">{offBefore}</b> ← <b className="amt" style={offAfterStyle}>{offAfter}</b> <span className={offAfterPill}>{offAfterSide}</span></span></div>
+        {offErr && (<><div className="err" role="alert">{offErr}</div></>)}
+        <span className="hint">تظهر الحوالة تلقائياً في كشف المكتب بنفس الرقم {number}.</span>
+      </section>
+      </>)}
+
+      {hasDebt && (<>
+      <section className="rb" style={{ ['--c' as any]: '#E0A12B' }} aria-labelledby="debt-t">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+          <h2 id="debt-t" className="rbh">دين على الزبون</h2>
+          <a href="Customer.dc.html" style={{ fontSize: '13px', fontWeight: '600' }}>ملف {cust} ←</a>
+        </div>
+        {debtIsEgp && (<>
+          <label className="f" style={{ maxWidth: '320px' }}>سعر الصرف (جنيه لكل 1 دولار)<input type="text" value={debtRate} onChange={onDebtRate} className="amt" style={{ textAlign: 'left' }} /><span className="hint">الدين بالجنيه يُسجَّل بالدولار</span></label>
+        </>)}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center', fontSize: '15px' }}><span>يُسجَّل على <b>{cust}</b> دين</span><b className="amt" style={{ fontSize: '20px', color: '#A3291D' }}>{debtFinal}</b></div>
+        <div className="row" style={{ fontSize: '14px' }}><span className="sub">دينه الحالي بـ {debtFinalCur}</span><span><b className="amt">{debtBefore}</b> ← <b className="amt" style={{ color: '#A3291D' }}>{debtAfter}</b></span></div>
+        {debtError && (<><div className="err" role="alert">{debtError}</div></>)}
+        <span className="hint">بعد الحفظ تظهر الحوالة في ملف الزبون كحركة «أخذ» بنفس رقم الحوالة {number}.</span>
+      </section>
+      </>)}
+
+      {isRepay && (<>
+      <section className="rb" style={{ ['--c' as any]: '#16B8A6' }} aria-labelledby="rep-t">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+          <h2 id="rep-t" className="rbh">سداد دين</h2>
+          <a href="Customer.dc.html" style={{ fontSize: '13px', fontWeight: '600' }}>ملف {cust} ←</a>
+        </div>
+        <div className="row" style={{ fontSize: '15px' }}><span>دين {cust} بـ {fromCur}</span><span><b className="amt">{repBefore}</b> ← <b className="amt" style={{ color: '#136A43' }}>{repAfter}</b></span></div>
+        {repError && (<><div className="err" role="alert">{repError}</div></>)}
+        <span className="hint">التسديد بنفس عملة الدين. تظهر الدفعة في ملف الزبون وفي سجل الحوالات بشارة «سداد دين».</span>
+      </section>
+      </>)}
+
+      {showProfit && (<>
+      <section className="rb" style={{ ['--c' as any]: '#16B8A6' }} aria-labelledby="pr-t">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+          <h2 id="pr-t" className="rbh">الربح <span className="hint" style={{ fontWeight: '600' }}>اختياري</span></h2>
+          <span className="cap">للمعلومة · خارج رأس المال والخزائن</span>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'flex-end' }}>
+          <label className="f" style={{ flex: '0 1 240px' }}>قيمة الربح<span style={{ position: 'relative' }}><input type="text" value={profit} onChange={onProfit} className="amt" style={{ textAlign: 'left', paddingRight: '64px' }} placeholder="0.00" /><span style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', fontFamily: '\'IBM Plex Mono\',monospace', fontSize: '13px', fontWeight: '600', color: '#4A5A70' }}>{profitUnit}</span></span></label>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginBottom: '6px' }}><span style={{ fontSize: '14px', fontWeight: '600', color: '#142B4A' }}>يُسجَّل في: {profitDest}</span><span className="hint">{profitWhy}</span></div>
+        </div>
+        {hasDiff && (<><span className="hint">للمساعدة: الفرق بين المستلم والمسلَّم <b className="amt">{diffFmt} USDT</b></span></>)}
+        {profitError && (<><div className="err" role="alert">{profitError}</div></>)}
+      </section>
+      </>)}
+
+      
+      </div>
+
+      {done && (<div className="note" role="status" style={{ background: '#E2F4EC', border: '1px solid #BFE5D2', color: '#136A43', fontWeight: '600' }}>{done}</div>)}
+      {errors.length > 0 && (<div className="err" role="alert">{errors.map((e: string, e_i: number) => (<div key={e_i}>{e}</div>))}</div>)}
+      <label className="f">ملاحظات<textarea placeholder="أي ملاحظة عن الحوالة" value={notes} onChange={onNotes}></textarea></label>
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'flex-end', borderTop: '1px solid #EDF1F5', paddingTop: '20px' }}>
+        <Link className="btn" to="/transfers">إلغاء</Link>
+        <button type="button" className="btn pri" onClick={save} disabled={busy}>حفظ الحوالة</button>
+      </div>
+    </form>
+
+
+  </div>
+</main>
+
+    </div>
+  );
+}
