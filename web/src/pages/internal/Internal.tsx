@@ -14,6 +14,7 @@ interface TransferAccount {
   currency: string;
   title: string;
   balance: string;
+  openingDate: string;
 }
 
 const CURRENCIES = ['USD', 'ILS', 'JOD', 'EUR', 'EGP', 'USDT'];
@@ -26,6 +27,10 @@ const read = (raw: string): string | null => {
 /** a − b لمبلغين موجبين، نصاً عشرياً. */
 const minus = (a: string, b: string) => sumAmounts([a, `-${b}`]);
 const isPositive = (value: string) => !value.startsWith('-') && /[1-9]/.test(value);
+/** الآن بتوقيت القدس بصيغة حقل التاريخ والوقت: YYYY-MM-DDTHH:MM. */
+const nowLocal = () =>
+  new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date()).replace(' ', 'T');
+const showDate = (iso: string) => iso.split('-').reverse().join('/');
 
 export function Internal() {
   const [accounts, setAccounts] = useState<TransferAccount[] | null>(null);
@@ -36,6 +41,7 @@ export function Internal() {
   const [amount, setAmount] = useState('');
   const [discount, setDiscount] = useState('');
   const [notes, setNotes] = useState('');
+  const [at, setAt] = useState(nowLocal);
   const [done, setDone] = useState('');
   const [pageErr, setPageErr] = useState('');
   const [serverErrors, setServerErrors] = useState<string[]>([]);
@@ -87,6 +93,16 @@ export function Internal() {
     discBad = true;
   }
   if (!destination) errors.push({ t: 'لا يوجد حساب وجهة آخر بهذه العملة.' });
+  // التاريخ: نفس رسائل القاعدة، للعرض الفوري
+  if (!at) errors.push({ t: 'أدخل تاريخ ووقت العملية.' });
+  else if (at > nowLocal()) errors.push({ t: 'تاريخ العملية لا يكون في المستقبل.' });
+  else {
+    for (const side of [source, destination]) {
+      if (side && at.slice(0, 10) < side.openingDate) {
+        errors.push({ t: `تاريخ العملية قبل تاريخ الرصيد الافتتاحي للحساب «${side.title}» (${showDate(side.openingDate)}).` });
+      }
+    }
+  }
   for (const message of serverErrors) if (!errors.some((e) => e.t === message)) errors.push({ t: message });
 
   const net = amountValue !== null && discountValue !== null && !minus(amountValue, discountValue).startsWith('-') ? minus(amountValue, discountValue) : '0';
@@ -100,11 +116,12 @@ export function Internal() {
     setBusy(true);
     try {
       const result = await api<{ number: string; source: string; destination: string }>('POST', '/api/internal-transfers', {
-        sourceId: source.id, destinationId: destination.id, amount, discount, notes,
+        sourceId: source.id, destinationId: destination.id, amount, discount, notes, at,
       });
       setAmount('');
       setDiscount('');
       setNotes('');
+      setAt(nowLocal());
       setServerErrors([]);
       await load();
       setDone(`تم النقل ${result.number}: ${fmt(amountValue)} من «${result.source}»، ووصل ${fmt(net)} إلى «${result.destination}».`);
@@ -115,6 +132,11 @@ export function Internal() {
       setBusy(false);
     }
   }
+
+  // قبل كتابة المبلغ لا تظهر أخطاء المبلغ (ويبقى الزر معطّلاً)، وتظهر أخطاء الوجهة والتاريخ
+  const shownErrors = amount.trim() === '' && !serverErrors.length
+    ? errors.filter((e) => e.t.startsWith('لا يوجد حساب وجهة') || e.t.includes('تاريخ'))
+    : errors;
 
   const vm: any = {
     number, done, pageErr,
@@ -128,6 +150,7 @@ export function Internal() {
       },
     })),
     cur, amount, discount, notes,
+    at, atMax: nowLocal(), onAt: (e: { target: { value: string } }) => { setAt(e.target.value); touch(); },
     amountCls: amountBad && amount.trim() !== '' ? 'inp err' : 'inp', discCls: discBad ? 'inp err' : 'inp',
     onAmount: (e: { target: { value: string } }) => { setAmount(e.target.value); touch(); },
     onDisc: (e: { target: { value: string } }) => { setDiscount(e.target.value); touch(); },
@@ -141,8 +164,8 @@ export function Internal() {
     netText: fmt(net), formula: `${fmt(amountValue)} − ${fmt(discountValue)} = ${fmt(net)}`,
     outText: `−${fmt(amountValue)}`, discText: fmt(discountValue), inText: `+${fmt(net)}`,
     // قبل كتابة المبلغ لا تظهر قائمة الأخطاء، ويبقى الزر معطّلاً
-    errors: amount.trim() === '' && !serverErrors.length ? errors.filter((e) => e.t.startsWith('لا يوجد حساب وجهة')) : errors,
-    hasErrors: (amount.trim() !== '' || serverErrors.length > 0 || !destination) && errors.length > 0,
+    errors: shownErrors,
+    hasErrors: shownErrors.length > 0,
     blocked: errors.length > 0 || busy || !accounts,
     confirm,
   };

@@ -68,6 +68,12 @@ export function InternalView({ vm }: { vm: any }) {
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center', fontSize: '13px', color: '#7A5200' }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>الخصم لا يُسجَّل كربح للمكتب، ويبقى مرتبطاً بعملية النقل.</div>
       </section>
 
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxWidth: '280px' }}>
+        <label className="lbl" htmlFor="when">تاريخ ووقت العملية</label>
+        <input id="when" className="inp amt" type="datetime-local" value={vm.at} max={vm.atMax} onChange={vm.onAt} style={{ textAlign: 'right' }} />
+        <span className="cap">يُسمح بتاريخ سابق لتسجيل عملية نُسيت، ولا يُسمح بتاريخ في المستقبل أو قبل تاريخ الرصيد الافتتاحي لأيٍّ من الحسابين.</span>
+      </div>
+
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
         <label className="lbl" htmlFor="notes">ملاحظات العملية <span className="cap" style={{ fontWeight: '400' }}>(اختياري)</span></label>
         <textarea id="notes" className="inp" style={{ height: '84px', padding: '10px 14px', resize: 'vertical' }} placeholder="أي تفاصيل خاصة بعملية النقل" value={notes} onChange={onNotes}></textarea>

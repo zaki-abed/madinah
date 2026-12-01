@@ -15,6 +15,8 @@ const internalBody = z.object({
   destinationId: uuid.optional(),
   amount: amountInput,
   discount: amountInput,
+  /** تاريخ ووقت العملية بتوقيت القدس: YYYY-MM-DDTHH:MM. بدونه: الآن. */
+  at: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).optional(),
   notes: z.string().trim().max(1000).nullish(),
 });
 
@@ -32,6 +34,98 @@ const transferBody = z.object({
   profit: amountInput,
   notes: z.string().trim().max(1000).nullish(),
 });
+
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const listQuery = z.object({
+  range: z.enum(['today', 'yesterday', 'week', 'month', 'custom']).default('month'),
+  from: day.optional(),
+  to: day.optional(),
+});
+const cancelBody = z.object({ reason: z.string().trim().max(500).default('') });
+
+/** طرف العملية في السجل: «استلمنا من» أو «سلّمنا إلى». */
+interface OperationSide {
+  name: string | null;
+  phone: string | null;
+  amount: string;
+  currency: string;
+  account: string;
+  provider: string;
+}
+
+interface MoveRow {
+  type: 'IN' | 'OUT' | 'INTERNAL';
+  amount: string;
+  net: string;
+  commission: string;
+  currency: string;
+  name: string | null;
+  phone: string | null;
+  source: string | null;
+  sourceProvider: string | null;
+  destination: string | null;
+  destinationProvider: string | null;
+}
+
+/** عمليات المدى [from, to] بالتاريخ التجاري (القدس)، الأحدث أولاً، ومعها الملغاة. */
+async function loadOperations(pool: Pool, from: string, to: string) {
+  const result = await pool.query<{
+    id: string; number: string; kind: 'TRANSFER' | 'INTERNAL_TRANSFER'; date: string; time: string; by: string | null;
+    profit: string | null; profitCurrency: string | null; notes: string | null;
+    cancelReason: string | null; cancelledBy: string | null; cancelledAt: string | null; moves: MoveRow[];
+  }>(
+    `SELECT g.id, g.number, g.kind,
+            to_char(g.operation_at AT TIME ZONE 'Asia/Jerusalem', 'YYYY-MM-DD') AS date,
+            to_char(g.operation_at AT TIME ZONE 'Asia/Jerusalem', 'HH24:MI') AS time,
+            u.full_name AS by, g.profit::text AS profit, g.profit_currency AS "profitCurrency", g.notes,
+            g.cancel_reason AS "cancelReason", cu.full_name AS "cancelledBy",
+            to_char(g.cancelled_at AT TIME ZONE 'Asia/Jerusalem', 'DD/MM/YYYY HH24:MI') AS "cancelledAt",
+            (SELECT json_agg(json_build_object(
+                      'type', t.type, 'amount', t.amount::text, 'net', (t.amount - t.commission)::text,
+                      'commission', t.commission::text, 'currency', t.currency,
+                      'name', t.party_name, 'phone', t.party_phone,
+                      'source', sp.name || ' – ' || sa.name, 'sourceProvider', sp.name,
+                      'destination', dp.name || ' – ' || da.name, 'destinationProvider', dp.name) ORDER BY t.id)
+             FROM transfers t
+             LEFT JOIN account_currencies sc ON sc.id = t.source_account_currency_id
+             LEFT JOIN accounts sa ON sa.id = sc.account_id
+             LEFT JOIN providers sp ON sp.id = sa.provider_id
+             LEFT JOIN account_currencies dc ON dc.id = t.destination_account_currency_id
+             LEFT JOIN accounts da ON da.id = dc.account_id
+             LEFT JOIN providers dp ON dp.id = da.provider_id
+             WHERE t.group_id = g.id) AS moves
+     FROM operation_groups g
+     LEFT JOIN users u ON u.id = g.created_by
+     LEFT JOIN users cu ON cu.id = g.cancelled_by
+     WHERE (g.operation_at AT TIME ZONE 'Asia/Jerusalem')::date BETWEEN $1::date AND $2::date
+     ORDER BY g.operation_at DESC, g.created_at DESC, g.id DESC`,
+    [from, to],
+  );
+  return result.rows.map(({ moves, kind, ...row }) => {
+    const list = moves ?? [];
+    const internal = list.find((move) => move.type === 'INTERNAL');
+    const incoming = list.find((move) => move.type === 'IN');
+    const outgoing = list.find((move) => move.type === 'OUT');
+    // النقل الداخلي حركة واحدة: خرج المبلغ من المصدر، ووصل الصافي (بعد الخصم) إلى الوجهة.
+    const received: OperationSide | null = internal
+      ? { name: null, phone: null, amount: internal.net, currency: internal.currency, account: internal.destination!, provider: internal.destinationProvider! }
+      : incoming
+        ? { name: incoming.name, phone: incoming.phone, amount: incoming.amount, currency: incoming.currency, account: incoming.destination!, provider: incoming.destinationProvider! }
+        : null;
+    const delivered: OperationSide | null = internal
+      ? { name: null, phone: null, amount: internal.amount, currency: internal.currency, account: internal.source!, provider: internal.sourceProvider! }
+      : outgoing
+        ? { name: outgoing.name, phone: outgoing.phone, amount: outgoing.amount, currency: outgoing.currency, account: outgoing.source!, provider: outgoing.sourceProvider! }
+        : null;
+    return {
+      ...row,
+      kind: kind === 'TRANSFER' ? ('tr' as const) : ('int' as const),
+      in: received,
+      out: delivered,
+      discount: internal ? internal.commission : null,
+    };
+  });
+}
 
 class InputError extends Error {
   constructor(readonly messages: string[]) {
@@ -82,6 +176,56 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
         internal: `NT-${next.rows[0]!.internal.padStart(4, '0')}`,
       },
     };
+  });
+
+  // ───────────── سجل الحوالات (لوحة TransfersList.dc.html) ─────────────
+  // كل العمليات في المدى المطلوب (بتوقيت القدس) مع الملغاة، وعمليات اليوم لبطاقتي الملخص.
+  // الفلاتر الأخرى (الطرف، الجهة، العملة، النوع، البحث) في الواجهة.
+  app.get<{ Querystring: Record<string, string | undefined> }>('/api/transfers', { preHandler: requireAuth }, async (request, reply) => {
+    const parsed = listQuery.safeParse(request.query ?? {});
+    if (!parsed.success) return fail(reply, 400, 'INVALID_INPUT', 'التاريخ غير صالح.');
+    const query = parsed.data;
+    const days = (
+      await pool.query<{ today: string; yesterday: string; week: string; month: string }>(
+        `SELECT t::text AS today, (t - 1)::text AS yesterday, (t - 6)::text AS week, date_trunc('month', t)::date::text AS month
+         FROM (SELECT (now() AT TIME ZONE 'Asia/Jerusalem')::date AS t) x`,
+      )
+    ).rows[0]!;
+    const span: Record<string, [string, string]> = {
+      today: [days.today, days.today],
+      yesterday: [days.yesterday, days.yesterday],
+      week: [days.week, days.today],
+      month: [days.month, days.today],
+      custom: [query.from ?? '-infinity', query.to ?? 'infinity'],
+    };
+    const [from, to] = span[query.range]!;
+    const [rows, todayRows, providers] = await Promise.all([
+      loadOperations(pool, from, to),
+      query.range === 'today' ? null : loadOperations(pool, days.today, days.today),
+      pool.query<{ name: string }>(
+        `SELECT p.name FROM providers p WHERE EXISTS (SELECT 1 FROM accounts a WHERE a.provider_id = p.id)
+         ORDER BY p.is_builtin DESC, p.created_at, p.name`,
+      ),
+    ]);
+    return { today: days.today, rows, todayRows: todayRows ?? rows, providers: providers.rows.map((row) => row.name) };
+  });
+
+  // ───────────── إلغاء عملية (حوالة أو نقل داخلي) ─────────────
+  // الإلغاء على العملية كلها، مع سبب إلزامي. لا حذف: تبقى في السجل بحالة «ملغاة» ويُعكس أثرها (تفرضه القاعدة).
+  app.post<{ Params: { id: string } }>('/api/transfers/:id/cancel', { preHandler: requireAuth }, async (request, reply) => {
+    const id = uuid.safeParse(request.params.id);
+    const body = cancelBody.safeParse(request.body ?? {});
+    if (!id.success) return fail(reply, 404, 'NOT_FOUND', 'العملية غير موجودة.');
+    const reason = body.success ? body.data.reason : '';
+    if (!reason) return fail(reply, 400, 'INVALID_INPUT', 'اكتب سبب الإلغاء.');
+    const cancelled = await withTransaction(pool, request.user!.id, (client) =>
+      client.query<{ number: string }>(
+        'UPDATE operation_groups SET cancelled_at = now(), cancel_reason = $2 WHERE id = $1 RETURNING number',
+        [id.data, reason],
+      ),
+    );
+    if (!cancelled.rowCount) return fail(reply, 404, 'NOT_FOUND', 'العملية غير موجودة.');
+    return { number: cancelled.rows[0]!.number };
   });
 
   // ───────────── حوالة جديدة (لوحة Transfer.dc.html) ─────────────
@@ -188,14 +332,17 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
         else if (destination.currency !== source.currency) errors.push('النقل الداخلي بنفس العملة فقط.');
         if (errors.length) throw new InputError(errors);
 
+        const at = body.at ?? null;
         const group = await client.query<{ id: string; number: string }>(
-          "INSERT INTO operation_groups (kind, notes) VALUES ('INTERNAL_TRANSFER', $1) RETURNING id, number",
-          [body.notes || null],
+          `INSERT INTO operation_groups (kind, notes, operation_at)
+           VALUES ('INTERNAL_TRANSFER', $1, COALESCE(($2::timestamp AT TIME ZONE 'Asia/Jerusalem'), now())) RETURNING id, number`,
+          [body.notes || null, at],
         );
+        // التاريخ: المستقبل وما قبل الرصيد الافتتاحي لأيٍّ من الحسابين ترفضه القاعدة (MD022)
         await client.query(
-          `INSERT INTO transfers (group_id, type, amount, currency, commission, source_account_currency_id, destination_account_currency_id)
-           VALUES ($1, 'INTERNAL', $2, $3, $4, $5, $6)`,
-          [group.rows[0]!.id, amount, source.currency, discountText, source.id, destination!.id],
+          `INSERT INTO transfers (group_id, type, amount, currency, commission, source_account_currency_id, destination_account_currency_id, transfer_at)
+           VALUES ($1, 'INTERNAL', $2, $3, $4, $5, $6, COALESCE(($7::timestamp AT TIME ZONE 'Asia/Jerusalem'), now()))`,
+          [group.rows[0]!.id, amount, source.currency, discountText, source.id, destination!.id, at],
         );
         reply.code(201);
         return { id: group.rows[0]!.id, number: group.rows[0]!.number, source: source.title, destination: destination!.title, currency: source.currency };

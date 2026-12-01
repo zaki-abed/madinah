@@ -709,11 +709,15 @@ export function registerAccounts(app: FastifyInstance, pool: Pool): void {
     const movesQuery = () =>
       pool.query(
         `SELECT l.id, to_char(l.entry_at AT TIME ZONE 'Asia/Jerusalem', 'DD/MM/YYYY') AS date,
-                p.name || ' – ' || a.name AS account, l.description, l.amount::text AS amount, l.currency
+                p.name || ' – ' || a.name AS account, l.description, l.amount::text AS amount, l.currency,
+                u.full_name AS by
          FROM ledger_entries l
          JOIN v_account_currency_balances b ON b.account_currency_id = l.account_currency_id
          JOIN accounts a ON a.id = b.account_id
          JOIN providers p ON p.id = a.provider_id
+         -- المنفّذ: من أدخل الحركة التي ولّدت القيد
+         LEFT JOIN transfers t ON l.source_type = 'TRANSFER' AND t.id = l.source_id
+         LEFT JOIN users u ON u.id = t.created_by
          WHERE b.vault_key = $1
          ORDER BY l.entry_at DESC, l.id DESC LIMIT 20`,
         [key],
