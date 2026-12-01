@@ -33,7 +33,7 @@ interface VaultDetail extends ApproxFields {
   currency: string;
   total: string | null;
   accounts: VaultAccount[];
-  moves: { id: string; date: string; account: string; description: string | null; amount: string; currency: string }[];
+  moves: { id: string; date: string; account: string; description: string | null; amount: string; currency: string; by: string | null }[];
 }
 
 const GREEN = '#136A43';
@@ -225,7 +225,7 @@ export function Vault() {
         <div style={{ overflowX: 'auto' }}>
           <table className="tbl">
             <thead>
-              <tr><th>التاريخ</th><th>الحساب</th><th>البيان</th><th>المبلغ</th></tr>
+              <tr><th>التاريخ</th><th>الحساب</th><th>البيان</th><th>المبلغ</th><th>المنفّذ</th></tr>
             </thead>
             <tbody>
               {vault.moves.map((move) => (
@@ -238,10 +238,11 @@ export function Vault() {
                       {money(move.amount, true)} {move.currency}
                     </b>
                   </td>
+                  <td className="sub">{move.by ?? '—'}</td>
                 </tr>
               ))}
               {vault.moves.length === 0 ? (
-                <tr><td colSpan={4} className="sub" style={{ textAlign: 'center' }}>لا توجد حركات بعد</td></tr>
+                <tr><td colSpan={5} className="sub" style={{ textAlign: 'center' }}>لا توجد حركات بعد</td></tr>
               ) : null}
             </tbody>
           </table>

@@ -1,0 +1,264 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useCallback, useEffect, useState } from 'react';
+import { api } from '../../api';
+import { formatAmount, sumAmounts } from '../../money';
+import '../../styles/transfers-list.css';
+import { errorMessage } from '../accounts/data';
+import { TransfersListView } from './TransfersListView';
+
+// شاشة «الحوالات» (لوحة TransfersList.dc.html): سجل الحوالات والنقل الداخلي، والإلغاء مع سبب إلزامي.
+// المنطق منقول من منطق اللوحة بنفس الأسماء. لا تعديل ولا حذف: التصحيح بالإلغاء ثم إدخال عملية جديدة.
+// المكتب والزبون المسجّل والدين في المرحلة الرابعة: كل الأطراف هنا زبائن عابرون.
+
+interface Side {
+  name: string | null;
+  phone: string | null;
+  amount: string;
+  currency: string;
+  account: string;
+  provider: string;
+}
+
+interface Operation {
+  id: string;
+  number: string;
+  kind: 'tr' | 'int';
+  date: string;
+  time: string;
+  by: string | null;
+  profit: string | null;
+  profitCurrency: string | null;
+  notes: string | null;
+  cancelReason: string | null;
+  cancelledBy: string | null;
+  cancelledAt: string | null;
+  in: Side | null;
+  out: Side | null;
+  discount: string | null;
+}
+
+interface ListData {
+  today: string;
+  rows: Operation[];
+  todayRows: Operation[];
+  providers: string[];
+}
+
+type Range = 'today' | 'yesterday' | 'week' | 'month' | 'custom';
+type Kind = 'all' | 'tr' | 'int';
+
+const CURRENCIES = ['USD', 'ILS', 'EGP', 'EUR', 'JOD', 'USDT'];
+const STRIKE = { textDecoration: 'line-through', color: '#4A5A70' };
+const m2 = (value: string) => formatAmount(value);
+const showDate = (iso: string) => iso.split('-').reverse().join('/');
+const isPositive = (value: string | null) => !!value && !value.startsWith('-') && /[1-9]/.test(value);
+const profitDest = (currency: string | null) => (currency === 'USDT' ? 'صندوق ربح USDT' : 'الأرباح العادية');
+
+/** مجاميع جهة (الدخل أو الخرج) لكل عملة، بدون الملغاة والنقل الداخلي. */
+function sums(list: Operation[], side: 'in' | 'out'): string[] {
+  const byCurrency = new Map<string, string[]>();
+  for (const row of list) {
+    if (row.cancelReason !== null || row.kind === 'int') continue;
+    const part = row[side];
+    if (!part) continue;
+    byCurrency.set(part.currency, [...(byCurrency.get(part.currency) ?? []), part.amount]);
+  }
+  return [...byCurrency.keys()]
+    .sort((a, b) => CURRENCIES.indexOf(a) - CURRENCIES.indexOf(b))
+    .map((currency) => `${m2(sumAmounts(byCurrency.get(currency)!))} ${currency}`);
+}
+
+export function TransfersList() {
+  const [data, setData] = useState<ListData | null>(null);
+  const [pageErr, setPageErr] = useState('');
+  const [q, setQ] = useState('');
+  const [party, setParty] = useState('');
+  const [plat, setPlat] = useState('');
+  const [cur, setCur] = useState('');
+  const [date, setDate] = useState<Range>('month');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [filter, setFilter] = useState<Kind>('all');
+  const [showCancelled, setShowCancelled] = useState(false);
+  const [shown, setShown] = useState(20);
+  const [cId, setCId] = useState<string | null>(null);
+  const [cReason, setCReason] = useState('');
+  const [err, setErr] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [viewId, setViewId] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const params = new URLSearchParams({ range: date });
+    if (date === 'custom') {
+      if (from) params.set('from', from);
+      if (to) params.set('to', to);
+    }
+    try {
+      setData(await api<ListData>('GET', `/api/transfers?${params}`));
+      setPageErr('');
+    } catch (caught) {
+      setPageErr(errorMessage(caught));
+    }
+  }, [date, from, to]);
+
+  useEffect(() => {
+    document.title = 'الحوالات · مكتب المدينة';
+  }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const all = data?.rows ?? [];
+  const today = data?.todayRows ?? [];
+  const todayLive = today.filter((r) => r.cancelReason === null);
+  const text = q.trim().toLowerCase();
+  const list = all.filter((r) => {
+    if (filter !== 'all' && r.kind !== filter) return false;
+    if (!showCancelled && r.cancelReason !== null) return false;
+    // كل أطراف الحوالات الآن زبائن عابرون، والنقل الداخلي بلا طرف
+    if (party === '@walk' && r.kind !== 'tr') return false;
+    if (plat && r.in?.provider !== plat && r.out?.provider !== plat) return false;
+    if (cur && r.in?.currency !== cur && r.out?.currency !== cur) return false;
+    if (text) {
+      const hay = [r.number, r.in?.name, r.out?.name, r.in?.phone, r.out?.phone, r.in?.account, r.out?.account].filter(Boolean).join(' ').toLowerCase();
+      if (!hay.includes(text)) return false;
+    }
+    return true;
+  });
+  const shownN = Math.min(shown, list.length);
+  const hiddenC = all.filter((r) => r.cancelReason !== null).length;
+
+  const rows = list.slice(0, shownN).map((r) => {
+    const x = r.cancelReason !== null;
+    const isInt = r.kind === 'int';
+    let pAmt = '';
+    let pNote = '';
+    let pStyle: Record<string, string | number> = {};
+    if (isPositive(r.profit)) {
+      pAmt = `+${m2(r.profit!)} ${r.profitCurrency}`;
+      pNote = `ربح صافي · ${profitDest(r.profitCurrency)}`;
+      pStyle = { color: '#136A43', fontWeight: 600 };
+    } else if (isInt && isPositive(r.discount)) {
+      pAmt = `${m2(r.discount!)} ${r.out?.currency ?? ''}`;
+      pNote = 'خصم · ليس ربحاً';
+    } else if (isInt) {
+      pAmt = '—';
+      pNote = 'بدون خصم';
+    }
+    if (x) pStyle = STRIKE;
+    return {
+      id: r.number, type: isInt ? 'نقل داخلي' : 'حوالة', tcls: isInt ? 'tp in' : 'tp tr',
+      date: showDate(r.date), time: r.time, by: r.by ?? '—',
+      fName: isInt ? 'حساب المكتب' : (r.in?.name ?? '—'), fKind: isInt ? r.in?.currency : 'زبون عابر', fLink: false, fNoLink: true, fHref: '#',
+      tName: isInt ? 'حساب المكتب' : (r.out?.name ?? '—'), tKind: isInt ? r.out?.currency : 'زبون عابر', tLink: false, tNoLink: true, tHref: '#',
+      hasDebt: false, debt: '',
+      inAmt: r.in ? `${m2(r.in.amount)} ${r.in.currency}` : '—', inAcc: r.in?.account ?? '',
+      outAmt: r.out ? `${m2(r.out.amount)} ${r.out.currency}` : '—', outAcc: r.out?.account ?? '',
+      reason: x ? `السبب: ${r.cancelReason}` : '',
+      inStyle: x ? STRIKE : { color: '#136A43' }, outStyle: x ? STRIKE : { color: '#A3291D' },
+      pAmt, pNote, pStyle,
+      cancelled: x, active: !x, rowCls: x ? 'cx' : '',
+      show: () => setViewId(r.id),
+      cancel: () => {
+        setCId(r.id);
+        setCReason('');
+        setErr('');
+      },
+    };
+  });
+
+  const reset = () => setShown(20);
+  const chip = <T extends string>(current: T, value: T, label: string, pick: (value: T) => void) => {
+    const go = () => {
+      pick(value);
+      reset();
+    };
+    return { label, cls: current === value ? 'on' : '', pressed: current === value ? 'true' : 'false', go, pick: go };
+  };
+
+  // ملخص اليوم
+  const usdtProfits = todayLive.filter((r) => isPositive(r.profit) && r.profitCurrency === 'USDT');
+  const usdProfits = todayLive.filter((r) => isPositive(r.profit) && r.profitCurrency === 'USD');
+  const cancelledToday = today.length - todayLive.length;
+  const nUsdt = usdtProfits.length;
+
+  const cT = all.find((r) => r.id === cId) ?? today.find((r) => r.id === cId);
+  const vT = all.find((r) => r.id === viewId) ?? today.find((r) => r.id === viewId);
+
+  async function saveCancel() {
+    if (saving || !cT) return;
+    if (!cReason.trim()) return setErr('اكتب سبب الإلغاء.');
+    setSaving(true);
+    try {
+      await api('POST', `/api/transfers/${cT.id}/cancel`, { reason: cReason.trim() });
+      setCId(null);
+      setErr('');
+      await load();
+    } catch (caught) {
+      setErr(errorMessage(caught));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const sideLine = (label: string, side: Side | null, sign: string, isInt: boolean) =>
+    side
+      ? { k: label, amt: `${sign}${m2(side.amount)} ${side.currency}`, sub: [isInt ? null : side.name, isInt ? null : side.phone, side.account].filter(Boolean).join(' · ') }
+      : null;
+  const view = vT
+    ? {
+        id: vT.number,
+        type: vT.kind === 'int' ? 'نقل داخلي' : 'حوالة',
+        when: `${showDate(vT.date)} ${vT.time}`,
+        cancelled: vT.cancelReason !== null,
+        cancelInfo: [vT.cancelledBy, vT.cancelledAt].filter(Boolean).join(' · '),
+        reason: `السبب: ${vT.cancelReason}`,
+        lines: [
+          sideLine(vT.kind === 'int' ? 'وصل إلى' : 'استلمنا من', vT.in, '+', vT.kind === 'int'),
+          sideLine(vT.kind === 'int' ? 'خرج من' : 'سلّمنا إلى', vT.out, '−', vT.kind === 'int'),
+          isPositive(vT.profit) ? { k: 'ربح صافي', amt: `+${m2(vT.profit!)} ${vT.profitCurrency}`, sub: `${profitDest(vT.profitCurrency)} · خارج رأس المال` } : null,
+          vT.kind === 'int' ? { k: 'الخصم', amt: isPositive(vT.discount) ? `${m2(vT.discount!)} ${vT.out?.currency ?? ''}` : '—', sub: isPositive(vT.discount) ? 'تكلفة · ليس ربحاً' : 'بدون خصم' } : null,
+          { k: 'المنفّذ', v: vT.by ?? '—' },
+          vT.notes ? { k: 'ملاحظات', v: vT.notes } : null,
+        ].filter(Boolean),
+        close: () => setViewId(null),
+      }
+    : null;
+
+  const vm: any = {
+    pageErr, todayIso: data?.today ?? '',
+    tCount: String(todayLive.length),
+    tCountNote: cancelledToday ? `${cancelledToday} ملغاة` : 'بدون ملغاة',
+    tSplit: `${todayLive.filter((r) => r.kind === 'tr').length} حوالات · ${todayLive.filter((r) => r.kind === 'int').length} نقل داخلي`,
+    tProfit: `+${m2(sumAmounts(usdtProfits.map((r) => r.profit!)))} USDT`,
+    tProfitN: nUsdt === 0 ? 'لا توجد حوالات USDT' : nUsdt === 1 ? 'حوالة USDT واحدة' : nUsdt === 2 ? 'حوالتان USDT' : `${nUsdt} حوالات USDT`,
+    // الربح بالدولار (حوالات بلا USDT) لا يُجمع مع ربح USDT: يُذكر بجانبه
+    tProfitMore: usdProfits.length ? `+${m2(sumAmounts(usdProfits.map((r) => r.profit!)))} USD` : '',
+    q, onQ: (e: { target: { value: string } }) => { setQ(e.target.value); reset(); },
+    party, onParty: (e: { target: { value: string } }) => { setParty(e.target.value); reset(); }, officeOpts: [],
+    plat, onPlat: (e: { target: { value: string } }) => { setPlat(e.target.value); reset(); }, platOpts: data?.providers ?? [],
+    cur, onCur: (e: { target: { value: string } }) => { setCur(e.target.value); reset(); }, curOpts: CURRENCIES,
+    dateChips: [
+      chip(date, 'today', 'اليوم', setDate), chip(date, 'yesterday', 'أمس', setDate), chip(date, 'week', 'آخر 7 أيام', setDate),
+      chip(date, 'month', 'هذا الشهر', setDate), chip(date, 'custom', 'تاريخ مخصص', setDate),
+    ],
+    isCustom: date === 'custom', from, to,
+    onFrom: (e: { target: { value: string } }) => { setFrom(e.target.value); reset(); },
+    onTo: (e: { target: { value: string } }) => { setTo(e.target.value); reset(); },
+    types: [chip(filter, 'all', 'الكل', setFilter), chip(filter, 'tr', 'حوالات', setFilter), chip(filter, 'int', 'نقل داخلي', setFilter)],
+    showCancelled, toggleCancelled: () => setShowCancelled((value) => !value),
+    canExport: false, exportTitle: 'قريباً',
+    rows, empty: !!data && !rows.length,
+    countText: `معروض ${shownN} من ${list.length} حركة${!showCancelled && hiddenC ? ` · ${hiddenC} ملغاة مخفية` : ''} · المجاميع بدون الملغاة والنقل الداخلي`,
+    sumIn: sums(list, 'in'), sumOut: sums(list, 'out'),
+    hasMore: shownN < list.length, moreText: `عرض ${Math.min(20, list.length - shownN)} إضافية`,
+    more: () => setShown(shown + 20), showAll: () => setShown(list.length),
+    isCancel: !!cT, cId: cT?.number ?? '',
+    cDesc: cT ? `${cT.kind === 'int' ? 'نقل داخلي' : (cT.in?.name || cT.out?.name || 'حوالة')} · ${showDate(cT.date)}` : '',
+    cReason, onReason: (e: { target: { value: string } }) => setCReason(e.target.value),
+    hasErr: !!err, err, closeCancel: () => { setCId(null); setErr(''); },
+    saveCancel, saving,
+    view,
+  };
+  return <TransfersListView vm={vm} />;
+}

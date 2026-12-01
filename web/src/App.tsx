@@ -11,6 +11,7 @@ import { Login } from './pages/Login';
 import { Providers } from './pages/providers/Providers';
 import { Team } from './pages/team/Team';
 import { Transfer } from './pages/transfer/Transfer';
+import { TransfersList } from './pages/transfers-list/TransfersList';
 import { Placeholder } from './pages/Placeholder';
 
 /** يحمي الشاشات: بدون جلسة يحوّل إلى صفحة الدخول ويتذكر الصفحة المطلوبة. */
@@ -36,9 +37,10 @@ export function App() {
         <Route path="/team" element={<Team />} />
         <Route path="/vaults/:key" element={<Vault />} />
         <Route path="/internal-transfer" element={<Internal />} />
+        <Route path="/transfers" element={<TransfersList />} />
         <Route path="/transfers/new" element={<Transfer />} />
         {navItems.map((item) =>
-          item.kind === 'link' && !['/accounts', '/team', ...Object.keys(ACCOUNT_PAGES)].includes(item.to) ? (
+          item.kind === 'link' && !['/accounts', '/team', '/transfers', ...Object.keys(ACCOUNT_PAGES)].includes(item.to) ? (
             <Route key={item.to} path={item.to} element={<Placeholder title={item.label} />} />
           ) : null,
         )}
