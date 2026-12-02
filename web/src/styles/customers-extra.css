@@ -1,0 +1,39 @@
+/* إضافات على لوحتي Clients و Customer: رسائل الصفحة، زر الحذف، وقسم «دين افتتاحي» في نافذة الزبون
+   (قرار 01/12/2026، غير موجود في اللوحات). بألوان وأحجام نظام التصميم نفسها. */
+@layer board {
+.pg-clients, .pg-customer {
+.flash{background:#E2F4EC;color:#136A43;border-radius:12px;padding:12px 16px;font-size:14px;font-weight:600}
+.btn.danger{background:#A3291D;border-color:#A3291D;color:#fff}
+.btn.danger:hover{background:#8A2318;color:#fff}
+.btn.del{color:#A3291D}
+.btn.del:hover{background:#FBE7E5;color:#A3291D}
+.btn:disabled{opacity:.6;cursor:default}
+.tb-b:disabled{color:#8795A8;cursor:default;background:transparent}
+.tb-q{min-width:290px;max-width:100%}
+/* النص المخفي (.vh) داخل الجدول يبقى داخل منطقة تمريره، فلا يوسّع الصفحة على الموبايل */
+.tbl th{position:relative}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.od{border:1px solid #E1E6EE;border-radius:14px;padding:14px 16px;margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.od legend{padding:0 6px;font-size:14px;font-weight:700;color:#142B4A}
+.odr{display:grid;grid-template-columns:92px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+.odc{display:flex;flex-direction:column;line-height:18px}
+.odr input{height:40px;border:1px solid #D3DAE5;border-radius:10px;padding:0 12px;font-size:14px;color:#142B4A;background:#fff;box-sizing:border-box;width:100%;min-width:0;text-align:left}
+.odr input:focus{outline:2px solid #16B8A6;outline-offset:1px;border-color:#16B8A6}
+.odr input:disabled{background:#F5F7FA;color:#4A5A70}
+.odl{grid-column:2/-1;margin-top:-6px}
+.ov{align-items:flex-start;overflow:auto}
+.modal{max-height:none}
+}
+}
+@media (max-width: 560px) {
+@layer board {
+.pg-clients, .pg-customer {
+.two{grid-template-columns:minmax(0,1fr)}
+.odr{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:6px 8px}
+.odc{grid-column:1/-1;flex-direction:row;gap:6px;align-items:baseline}
+.odl{grid-column:1/-1}
+.ov{padding:12px}
+.modal{padding:20px}
+}
+}
+}

@@ -7,7 +7,7 @@ import { errorMessage } from '../accounts/data';
 import { TransferView } from './TransferView';
 
 // شاشة «حوالة جديدة» (لوحة Transfer.dc.html). المنطق منقول من منطق اللوحة بنفس الأسماء.
-// المرحلة الثالثة: الطرفان زبونان عابران. المكتب والزبون المسجّل والدين وسداده تُفعَّل في المرحلة الرابعة،
+// كل طرف زبون عابر (بالاسم) أو زبون مسجّل من قائمة الزبائن (4أ). الدين وسداده في 4ب والمكتب في 4د،
 // وأقسامها في العرض مخفية الآن (قيمها هنا ثابتة).
 
 interface TransferAccount {
@@ -15,6 +15,15 @@ interface TransferAccount {
   currency: string;
   title: string;
   balance: string;
+}
+
+/** زبون مسجّل نشط، للبحث بالاسم أو الجوال. */
+interface RegisteredCustomer {
+  id: string;
+  name: string;
+  phone: string;
+  active: boolean;
+  debts: { currency: string }[];
 }
 
 const CURRENCIES = ['USD', 'USDT', 'ILS', 'JOD', 'EGP', 'EUR'];
@@ -34,10 +43,8 @@ const m2 = (value: string) => formatAmount(value).replace('−', '-');
 const nowLocal = () =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date()).replace(' ', 'T');
 
-/** القيم الثابتة لأقسام المرحلة الرابعة (المكتب، الزبون المسجّل، الدين وسداده): مخفية الآن. */
+/** القيم الثابتة لأقسام 4ب و4د (المكتب، الدين وسداده): مخفية الآن. */
 const PHASE_FOUR: Record<string, unknown> = {
-  fMatches: [], tMatches: [], fNoMatch: false, tNoMatch: false, fShow: false, tShow: false, fWalkText: '', tWalkText: '',
-  fUseWalk: () => undefined, tUseWalk: () => undefined, fOpen: () => undefined, tOpen: () => undefined,
   fromIsParty: false, toIsParty: false, fromParty: '', toParty: '',
   setFromParty: () => undefined, setToParty: () => undefined, setFromCustomer: () => undefined, setToCustomer: () => undefined,
   offNames: [], fromOff: '', toOff: '', onFromOff: () => undefined, onToOff: () => undefined,
@@ -58,6 +65,12 @@ const PHASE_FOUR: Record<string, unknown> = {
 
 export function Transfer() {
   const [accounts, setAccounts] = useState<TransferAccount[] | null>(null);
+  const [customers, setCustomers] = useState<RegisteredCustomer[]>([]);
+  // الزبون المسجّل المختار في كل طرف. null = زبون عابر بالاسم المكتوب.
+  const [fromCust, setFromCust] = useState<string | null>(null);
+  const [toCust, setToCust] = useState<string | null>(null);
+  const [fOpen, setFOpen] = useState(false);
+  const [tOpen, setTOpen] = useState(false);
   const [number, setNumber] = useState('');
   const [at, setAt] = useState(nowLocal);
   const [fromName, setFromName] = useState('');
@@ -76,9 +89,13 @@ export function Transfer() {
 
   const load = useCallback(async () => {
     try {
-      const data = await api<{ accounts: TransferAccount[]; nextNumbers: { transfer: string } }>('GET', '/api/transfer-accounts');
+      const [data, people] = await Promise.all([
+        api<{ accounts: TransferAccount[]; nextNumbers: { transfer: string } }>('GET', '/api/transfer-accounts'),
+        api<{ customers: RegisteredCustomer[] }>('GET', '/api/customers'),
+      ]);
       setAccounts(data.accounts);
       setNumber(data.nextNumbers.transfer);
+      setCustomers(people.customers.filter((c) => c.active));
     } catch (caught) {
       setErrors([errorMessage(caught)]);
     }
@@ -88,6 +105,16 @@ export function Transfer() {
     document.title = 'حوالة جديدة · مكتب المدينة';
     void load();
   }, [load]);
+  // زبون أُضيف من تبويب آخر («+ إضافة زبون جديد») يظهر في البحث عند العودة إلى النموذج
+  useEffect(() => {
+    const refresh = () => {
+      api<{ customers: RegisteredCustomer[] }>('GET', '/api/customers')
+        .then((people) => setCustomers(people.customers.filter((c) => c.active)))
+        .catch(() => undefined);
+    };
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, []);
 
   const inAccount = accounts?.find((a) => a.id === fromAcc);
   const outAccount = accounts?.find((a) => a.id === toAcc);
@@ -112,9 +139,42 @@ export function Transfer() {
   const available = outAccount ? (inAccount?.id === outAccount.id ? sumAmounts([outAccount.balance, fa]) : outAccount.balance) : '0';
   const overdraft = !!outAccount && /[1-9]/.test(ta) && sumAmounts([available, `-${ta}`]).startsWith('-');
 
-  const hint = (name: string) =>
-    name.trim() ? 'زبون عابر: الاسم يُحفظ مع الحوالة ويظهر في السجل، ولا يُضاف لقائمة الزبائن' : 'اسم الزبون إلزامي، حتى لو كان عابراً';
-  const hintStyle = (name: string) => (name.trim() ? {} : { color: '#A3291D', fontWeight: 600 });
+  /** حقل الزبون في كل طرف: بحث في قائمة الزبائن بالاسم أو الجوال، أو استعمال الاسم المكتوب كزبون عابر. */
+  const combo = (
+    p: 'f' | 't', text: string, setText: (v: string) => void, custId: string | null, setCust: (v: string | null) => void,
+    open: boolean, setOpen: (v: boolean) => void, phone: string, setPhone: (v: string) => void,
+  ) => {
+    const query = text.trim();
+    const digits = query.replace(/\s/g, '');
+    const registered = customers.find((c) => c.id === custId);
+    const matches = customers
+      .filter((c) => !query || c.name.includes(query) || (digits !== '' && c.phone.replace(/\s/g, '').includes(digits)))
+      .slice(0, 6);
+    const needName = !registered && !query;
+    return {
+      [`${p}Q`]: text,
+      [`${p}OnQ`]: (e: { target: { value: string } }) => { setText(e.target.value); setCust(null); setOpen(true); touch(); },
+      [`${p}Open`]: () => setOpen(true),
+      [`${p}Blur`]: (e: { currentTarget: Node; relatedTarget: Node | null }) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); },
+      [`${p}Show`]: open,
+      [`${p}Matches`]: matches.map((c) => ({
+        name: c.name, phone: c.phone, debt: c.debts.length ? 'عليه دين' : '',
+        pick: () => { setCust(c.id); setText(c.name); setOpen(false); touch(); },
+      })),
+      [`${p}NoMatch`]: !matches.length,
+      [`${p}UseWalk`]: () => { if (!query) return; setCust(null); setOpen(false); },
+      [`${p}WalkText`]: query ? `استخدام «${query}» كزبون عابر (بدون حفظ في القائمة)` : 'اكتب اسم الزبون العابر أولاً',
+      [`${p}Tag`]: registered ? 'زبون مسجّل' : 'زبون عابر',
+      [`${p}TagCls`]: registered ? 'pill ok' : 'pill neutral',
+      [`${p}Hint`]: registered ? `${registered.phone} · من قائمة الزبائن`
+        : needName ? 'اسم الزبون إلزامي، حتى لو كان عابراً'
+        : 'زبون عابر: الاسم يُحفظ مع الحوالة ويظهر في السجل، ولا يُضاف لقائمة الزبائن',
+      [`${p}HintStyle`]: needName ? { color: '#A3291D', fontWeight: 600 } : {},
+      [`${p}IsWalk`]: !registered,
+      [`${p}Phone`]: phone,
+      [`${p}OnPhone`]: (e: { target: { value: string } }) => setPhone(e.target.value),
+    };
+  };
 
   const sumRows: any[] = [
     { k: 'استلمنا', v: `+${m2(fa)} ${fromCur}`, s: GREEN },
@@ -141,14 +201,15 @@ export function Transfer() {
     try {
       const result = await api<{ number: string }>('POST', '/api/transfers', {
         at,
-        from: { name: fromName, phone: fromPhone, accountId: fromAcc || undefined, amount: fromAmt },
-        to: { name: toName, phone: toPhone, accountId: toAcc || undefined, amount: toAmt },
+        from: { customerId: fromCust ?? undefined, name: fromName, phone: fromPhone, accountId: fromAcc || undefined, amount: fromAmt },
+        to: { customerId: toCust ?? undefined, name: toName, phone: toPhone, accountId: toAcc || undefined, amount: toAmt },
         profit,
         notes,
       });
       const summary = `استلمنا ${m2(fa)} ${fromCur} من «${fromName.trim()}»، وسلّمنا ${m2(ta)} ${toCur} إلى «${toName.trim()}».`;
       // نموذج نظيف للحوالة التالية
       setFromName(''); setFromPhone(''); setFromAmt(''); setToName(''); setToPhone(''); setToAmt(''); setProfit(''); setNotes('');
+      setFromCust(null); setToCust(null);
       setAt(nowLocal());
       setErrors([]);
       await load();
@@ -169,18 +230,14 @@ export function Transfer() {
     errors: errors.length ? errors : overdraft ? [`المبلغ أكبر من رصيد حساب المصدر (${m2(available)} ${toCur}).`] : [],
     groups,
     // استلمنا من
-    fromCustomer: 'on', fromIsCustomer: true, fromWalk: true, cust: fromName.trim() || 'زبون عابر',
-    fQ: fromName, fOnQ: (e: { target: { value: string } }) => { setFromName(e.target.value); touch(); },
-    fTag: 'زبون عابر', fTagCls: 'pill neutral', fHint: hint(fromName), fHintStyle: hintStyle(fromName), fIsWalk: true,
-    fPhone: fromPhone, fOnPhone: (e: { target: { value: string } }) => setFromPhone(e.target.value),
+    fromCustomer: 'on', fromIsCustomer: true, fromWalk: !fromCust, cust: fromName.trim() || 'زبون عابر',
+    ...combo('f', fromName, setFromName, fromCust, setFromCust, fOpen, setFOpen, fromPhone, setFromPhone),
     showRecv: true, fromAcc, onFromAcc: (e: { target: { value: string } }) => { setFromAcc(e.target.value); touch(); },
     fromAmt, onFromAmt: (e: { target: { value: string } }) => { setFromAmt(e.target.value); touch(); },
     fromCur: fromCur || '—', fromAmtLbl: 'المبلغ المستلم', fromAmtHint: 'الصافي بعد رسوم المنصة', fromAmtFmt: m2(fa),
     // سلّمنا إلى
     toCustomer: 'on', toIsCustomer: true, showDeliver: true, noDeliver: false, noDeliverText: '',
-    tQ: toName, tOnQ: (e: { target: { value: string } }) => { setToName(e.target.value); touch(); },
-    tTag: 'زبون عابر', tTagCls: 'pill neutral', tHint: hint(toName), tHintStyle: hintStyle(toName), tIsWalk: true,
-    tPhone: toPhone, tOnPhone: (e: { target: { value: string } }) => setToPhone(e.target.value),
+    ...combo('t', toName, setToName, toCust, setToCust, tOpen, setTOpen, toPhone, setToPhone),
     toAcc, onToAcc: (e: { target: { value: string } }) => { setToAcc(e.target.value); touch(); },
     toAmtRo: false, toAmtEd: true, toAmtShown: toAmt, onToAmt: (e: { target: { value: string } }) => { setToAmt(e.target.value); touch(); },
     toAmtHint: outAccount ? `الرصيد المتاح ${m2(available)} ${toCur}` : '', toCur: toCur || '—', toAmtFmt: m2(ta),

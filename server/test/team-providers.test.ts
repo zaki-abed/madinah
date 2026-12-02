@@ -242,7 +242,7 @@ describe('الجهات', () => {
     const response = (await call('GET', '/api/providers')).json();
     expect(response.typeCurrencies).toEqual({
       BANK: ['ILS', 'USD', 'JOD', 'EUR'], PAYMENT_PLATFORM: ['USD', 'EUR', 'ILS', 'JOD'], PAYPAL: ['USD', 'EUR', 'ILS', 'JOD'],
-      USDT_PLATFORM: ['USDT'], EG_WALLET: ['EGP'], PS_WALLET: ['ILS', 'USD'], CARD_APP: [],
+      USDT_PLATFORM: ['USDT'], EG_WALLET: ['EGP'], PS_WALLET: ['ILS', 'USD', 'JOD'], CARD_APP: [],
     });
     const created = await addProvider();
     await accountUnder(created.name, 'USD');

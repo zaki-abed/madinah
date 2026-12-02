@@ -48,7 +48,7 @@ interface FormState {
 
 const DRAFT_KEY = 'madinah.addAccountDraft';
 const PAGE_LABEL: Record<string, string> = {
-  '/banks': 'البنوك', '/paypal': 'PayPal', '/cash-plus': 'Cash Plus', '/cards': 'البطاقات والربط',
+  '/banks': 'البنوك', '/paypal': 'PayPal', '/cards': 'البطاقات والربط',
   '/usdt-platforms': 'منصات USDT', '/egyptian-wallets': 'المحافظ المصرية', '/palestinian-wallets': 'المحافظ الفلسطينية',
 };
 const CATEGORY_SINGULAR: Record<CategoryId, string> = {

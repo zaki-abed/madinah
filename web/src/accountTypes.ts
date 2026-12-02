@@ -48,7 +48,7 @@ export const SECTIONS: Section[] = [
   { id: 'cards', name: 'تطبيقات البطاقات', sub: 'بطاقات وربط', providersWord: ['منصة واحدة', 'منصتان', 'منصات'], icon: 'M3 7h18v10H3zM3 11h18M7 15h3', iconStyle: { background: '#EAEAF6', color: '#3B3D7A' }, types: ['CARD_APP'], newType: 'CARD_APP', newCurrencies: [], allowedCurrencies: [], page: '/cards', typeLabel: 'تطبيق بطاقات' },
   { id: 'crypto', name: 'منصات USDT', sub: 'USDT فقط', providersWord: ['منصة واحدة', 'منصتان', 'منصات'], icon: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM8.5 9h7M12 9v7', iconStyle: { background: '#FDF0D5', color: '#7A5200' }, types: ['USDT_PLATFORM'], newType: 'USDT_PLATFORM', newCurrencies: ['USDT'], allowedCurrencies: ['USDT'], page: '/usdt-platforms', typeLabel: 'منصة' },
   { id: 'wallet', name: 'المحافظ المصرية', sub: 'كل محفظة حساب مستقل', providersWord: ['نوع محافظ واحد', 'نوعا محافظ', 'أنواع محافظ'], icon: 'M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2', iconStyle: { background: '#EEF1F5', color: '#3A4A60' }, types: ['EG_WALLET'], newType: 'EG_WALLET', newCurrencies: ['EGP'], allowedCurrencies: ['EGP'], page: '/egyptian-wallets', typeLabel: 'محفظة' },
-  { id: 'palwallet', name: 'المحافظ الفلسطينية', sub: 'شيكل ودولار · كل محفظة حساب مستقل', providersWord: ['نوع محافظ واحد', 'نوعا محافظ', 'أنواع محافظ'], icon: 'M4 7a2 2 0 0 1 2-2h11v4M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2zM16 14.5h.01', iconStyle: { background: '#E2F4EC', color: '#136A43' }, types: ['PS_WALLET'], newType: 'PS_WALLET', newCurrencies: ['ILS', 'USD'], allowedCurrencies: ['ILS', 'USD'], page: '/palestinian-wallets', typeLabel: 'محفظة' },
+  { id: 'palwallet', name: 'المحافظ الفلسطينية', sub: 'شيكل ودولار ودينار · كل محفظة حساب مستقل', providersWord: ['نوع محافظ واحد', 'نوعا محافظ', 'أنواع محافظ'], icon: 'M4 7a2 2 0 0 1 2-2h11v4M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2zM16 14.5h.01', iconStyle: { background: '#E2F4EC', color: '#136A43' }, types: ['PS_WALLET'], newType: 'PS_WALLET', newCurrencies: ['ILS', 'USD'], allowedCurrencies: ['ILS', 'USD', 'JOD'], page: '/palestinian-wallets', typeLabel: 'محفظة' },
 ];
 
 export const sectionOf = (type: AccountType): Section => SECTIONS.find((s) => s.types.includes(type))!;
@@ -56,7 +56,6 @@ export const sectionOf = (type: AccountType): Section => SECTIONS.find((s) => s.
 /** صفحة حسابات الجهة، إن وُجدت. */
 export function providerPage(provider: { name: string; type: AccountType }): string | null {
   if (provider.type === 'PAYPAL') return '/paypal';
-  if (provider.name === 'Cash Plus') return '/cash-plus';
   return sectionOf(provider.type).page;
 }
 

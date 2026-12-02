@@ -4,16 +4,16 @@ import { requireAuth } from './auth.js';
 import type { Pool } from './db.js';
 import { TEMPLATES, linkedIds, type FormValues, type TemplateKey } from './shared/accountTemplates.js';
 
-// صفحات الأنواع الخمس وكشف الحساب (لوحات BankAccounts / Wallets / PalWallets / CashPlus / CryptoAccounts).
+// صفحات الأنواع الأربع وكشف الحساب (لوحات BankAccounts / Wallets / PalWallets / CryptoAccounts).
+// Cash Plus صار من «منصات USDT» (قرار 01/12/2026) ويظهر في صفحتها.
 // الكشف يُقرأ من دفتر القيود: الرصيد الجاري = الافتتاحي + القيود بالترتيب.
 
-/** الصفحة ← الحسابات التي تعرضها. صفحة Cash Plus خاصة بجهة Cash Plus كما في لوحتها. */
+/** الصفحة ← الحسابات التي تعرضها. */
 const PAGES: Record<string, { type: string; provider?: string }> = {
   banks: { type: 'BANK' },
   'egyptian-wallets': { type: 'EG_WALLET' },
   'palestinian-wallets': { type: 'PS_WALLET' },
   'usdt-platforms': { type: 'USDT_PLATFORM' },
-  'cash-plus': { type: 'PAYMENT_PLATFORM', provider: 'Cash Plus' },
 };
 
 const SOURCE_LABEL: Record<string, string> = {

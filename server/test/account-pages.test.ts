@@ -92,11 +92,11 @@ describe('صفحات الأنواع', () => {
     expect(wallets.some((a) => a.id === account.id)).toBe(false);
   });
 
-  it('صفحة Cash Plus تعرض حسابات جهة Cash Plus فقط', async () => {
-    const mine = await createAccount(db, userId, { provider: 'Cash Plus', currencies: [['USD', '500']] });
-    const page = (await get('/api/account-pages/cash-plus')).json().accounts as { id: string; provider: string }[];
-    expect(page.some((a) => a.id === mine.accountId)).toBe(true);
-    expect(page.every((a) => a.provider === 'Cash Plus')).toBe(true);
+  it('Cash Plus من منصات USDT: يظهر في صفحتها، ولا صفحة مستقلة له', async () => {
+    const mine = await createAccount(db, userId, { provider: 'Cash Plus', currencies: [['USDT', '500']] });
+    const page = (await get('/api/account-pages/usdt-platforms')).json().accounts as { id: string; provider: string }[];
+    expect(page.some((a) => a.id === mine.accountId && a.provider === 'Cash Plus')).toBe(true);
+    expect((await get('/api/account-pages/cash-plus')).statusCode).toBe(404);
   });
 });
 
