@@ -46,3 +46,12 @@
 .xa-seg{flex-wrap:wrap}
 }
 }
+/* نافذة «توحيد الديون بالدولار» على الموبايل: الأعمدة الأربعة تبقى داخل النافذة. */
+@media (max-width: 560px) {
+@layer board {
+.pg-customer {
+.urow{grid-template-columns:22px minmax(0,1fr) 78px minmax(0,82px);gap:8px;font-size:13px}
+.urow .amt{overflow-wrap:anywhere}
+}
+}
+}

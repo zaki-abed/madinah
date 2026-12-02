@@ -14,9 +14,12 @@ interface Entry {
   ref: string;
   date: string;
   time: string;
-  kind: 'debt' | 'pay';
+  kind: 'debt' | 'pay' | 'unify-out' | 'unify-in';
   currency: string;
   amount: string;
+  /** التوحيد: المجموع المتفق عليه بالدولار، والعملات التي حُوّلت. */
+  total: string | null;
+  unified: string | null;
   /** دين الجنيه: الباقي بالجنيه وسعر الصرف. */
   sourceAmount: string | null;
   rate: string | null;
@@ -38,9 +41,10 @@ interface Line {
 
 const m2 = (value: string) => formatAmount(value);
 const countWord = (n: number) => `${n}${n > 10 || n < 3 ? ' حركة' : ' حركات'}`;
-const KIND = { debt: 'دين على الزبون', pay: 'دفعة من الزبون' };
+const KIND = { debt: 'دين على الزبون', pay: 'دفعة من الزبون', 'unify-out': 'توحيد بالدولار — تحويل الرصيد', 'unify-in': 'توحيد بالدولار — دين بالدولار' };
 
-export function Statement({ customer, today, onChanged }: { customer: Customer; today: string; onChanged: () => Promise<void> }) {
+/** `version` يتغير بعد عملية من خارج الكشف (مثل التوحيد) ليُعاد تحميله. */
+export function Statement({ customer, today, version, onChanged }: { customer: Customer; today: string; version: number; onChanged: () => Promise<void> }) {
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [loadErr, setLoadErr] = useState('');
   const [tab, setTab] = useState('all');
@@ -61,7 +65,7 @@ export function Statement({ customer, today, onChanged }: { customer: Customer; 
   }, [customer.id]);
   useEffect(() => {
     void load();
-  }, [load]);
+  }, [load, version]);
 
   const list = entries ?? [];
   const allCur = tab === 'all';
@@ -71,7 +75,7 @@ export function Statement({ customer, today, onChanged }: { customer: Customer; 
   // الصفوف بترتيب التاريخ: الدين الافتتاحي أولاً ثم الحركات. الرصيد الجاري لكل عملة على حدة، بدون الملغاة.
   const lines: Line[] = [
     ...customer.openings.map((o) => ({ key: `o-${o.currency}`, date: o.date, currency: o.currency, plus: true, amount: o.amount, entry: null })),
-    ...list.map((e) => ({ key: e.id, date: e.date, currency: e.currency, plus: e.kind === 'debt', amount: e.amount, entry: e })),
+    ...list.map((e) => ({ key: e.id, date: e.date, currency: e.currency, plus: e.kind === 'debt' || e.kind === 'unify-in', amount: e.amount, entry: e })),
   ];
   lines.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const running = new Map<string, string>();
@@ -92,7 +96,9 @@ export function Statement({ customer, today, onChanged }: { customer: Customer; 
     const e = l.entry;
     const x = !!e?.cancelled;
     let l3 = '';
-    if (e?.rate) l3 = `استلم ${m2(e.sourceAmount!)} ج.م بسعر ${e.rate} — سُجّل بالدولار`;
+    if (e?.kind === 'debt' && e.rate) l3 = `استلم ${m2(e.sourceAmount!)} ج.م بسعر ${e.rate} — سُجّل بالدولار`;
+    if (e?.kind === 'unify-out') l3 = `تحويل إلى دولار بسعر ${e.rate} (${e.ref})`;
+    if (e?.kind === 'unify-in') l3 = `توحيد ${e.unified ?? ''} · المتفق عليه ${m2(e.total ?? '0')} USD`;
     if (x) l3 = `السبب: ${e!.reason}`;
     const rb = running.get(l.key) ?? '0';
     return {
@@ -120,6 +126,9 @@ export function Statement({ customer, today, onChanged }: { customer: Customer; 
   const closeBal = allCur ? '0' : balance[tab] ?? '0';
 
   const cE = list.find((e) => e.id === cId);
+  // التوحيد يُلغى كاملاً: كل حركاته برقم واحد
+  const cGroup = cE ? list.filter((e) => e.operationId === cE.operationId) : [];
+  const cUnify = !!cE && cE.kind.startsWith('unify');
   async function saveCancel() {
     if (!cE || saving) return;
     if (!cReason.trim()) return setErr('اكتب سبب الإلغاء.');
@@ -174,8 +183,8 @@ export function Statement({ customer, today, onChanged }: { customer: Customer; 
 
 {cE && (
 <div className="ov" role="dialog" aria-modal="true" aria-label="إلغاء حركة"><div className="modal" style={{ maxWidth: '480px' }}>
- <div className="mh"><div><h2 style={{ margin: '0', fontSize: '22px', lineHeight: '32px', fontWeight: '700' }}>إلغاء <span className="en">{cE.ref}</span></h2><p className="cap" style={{ margin: '2px 0 0', fontSize: '13px' }}>{KIND[cE.kind]} <span className="amt">{m2(cE.amount)} {cE.currency}</span> · <span className="amt">{fmtD(cE.date)}</span></p></div><button className="x" type="button" aria-label="إغلاق" onClick={() => setCId(null)}>×</button></div>
- <p style={{ margin: '0', fontSize: '14px' }}>لا تُحذف الحركة، بل تبقى في الكشف بحالة «ملغاة» ولا تدخل في الرصيد. تُلغى الحوالة <span className="en">{cE.ref}</span> كلها، فينعكس أثرها على الحسابات أيضاً.</p>
+ <div className="mh"><div><h2 style={{ margin: '0', fontSize: '22px', lineHeight: '32px', fontWeight: '700' }}>إلغاء <span className="en">{cE.ref}</span></h2><p className="cap" style={{ margin: '2px 0 0', fontSize: '13px' }}>{cUnify ? (<>يُلغى التوحيد كاملاً ({cGroup.length} حركات) وترجع الأرصدة كما كانت.</>) : (<>{KIND[cE.kind]} <span className="amt">{m2(cE.amount)} {cE.currency}</span> · <span className="amt">{fmtD(cE.date)}</span></>)}</p></div><button className="x" type="button" aria-label="إغلاق" onClick={() => setCId(null)}>×</button></div>
+ <p style={{ margin: '0', fontSize: '14px' }}>لا تُحذف الحركة، بل تبقى في الكشف بحالة «ملغاة» ولا تدخل في الرصيد.{!cUnify && (<> تُلغى الحوالة <span className="en">{cE.ref}</span> كلها، فينعكس أثرها على الحسابات أيضاً.</>)}</p>
  <label className="f"><label>سبب الإلغاء (إلزامي)</label><textarea value={cReason} onChange={(e) => setCReason(e.target.value)} placeholder="مثال: سُجّلت مرتين بالخطأ"></textarea></label>
  {err && (<div className="err" role="alert">{err}</div>)}
  <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={() => setCId(null)}>تراجع</button><button className="btn" type="button" style={{ background: '#A3291D', borderColor: '#A3291D', color: '#fff' }} onClick={saveCancel} disabled={saving}>تأكيد الإلغاء</button></div>

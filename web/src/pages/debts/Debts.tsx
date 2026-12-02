@@ -72,6 +72,7 @@ export function Debts() {
       const a = daysOf(c);
       const last = c.lastDebt;
       const lastWhat = !last ? (c.openings.length ? 'دين افتتاحي' : c.lastNumber ? `حوالة ${c.lastNumber}` : 'زبون جديد')
+        : last.kind === 'unify' ? 'توحيد بالدولار'
         : last.kind === 'pay' ? `سدّد ${m2(last.amount)} ${last.currency}`
           : last.sourceAmount ? `أخذ ${m2(last.sourceAmount)} ج.م (${m2(last.amount)} ${last.currency})`
             : `أخذ ${m2(last.amount)} ${last.currency}`;

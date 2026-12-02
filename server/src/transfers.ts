@@ -136,7 +136,8 @@ async function loadOperations(pool: Pool, from: string, to: string) {
      FROM operation_groups g
      LEFT JOIN users u ON u.id = g.created_by
      LEFT JOIN users cu ON cu.id = g.cancelled_by
-     WHERE (g.operation_at AT TIME ZONE 'Asia/Jerusalem')::date BETWEEN $1::date AND $2::date
+     WHERE g.kind <> 'DEBT_UNIFY'  -- توحيد الديون يظهر في كشف الزبون، لا في سجل الحوالات
+       AND (g.operation_at AT TIME ZONE 'Asia/Jerusalem')::date BETWEEN $1::date AND $2::date
      ORDER BY g.operation_at DESC, g.created_at DESC, g.id DESC`,
     [from, to],
   );
