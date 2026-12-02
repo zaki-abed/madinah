@@ -35,6 +35,18 @@ export function OfficesView({ vm }: { vm: any }) {
   <div className="st" style={{ ['--c' as any]: '#6E86A8' }}><span className="cap"><i className="dot"></i>سلّمنا للمكتب هذا الشهر</span><b className="amt">{o.outM}</b><span className="cap">{o.outN}</span></div>
   <div className="st" style={{ ['--c' as any]: '#C9D2DE' }}><span className="cap"><i className="dot"></i>نسبة العمولة</span><b className="amt">{o.pct}</b><span className="cap">منذ {o.pctSince} · <button type="button" className="lk" onClick={openPct}>تعديل النسبة</button></span></div>
  </div>
+ <div className="olink">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0E7C70" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+  <div style={{ flex: '1', minWidth: '200px' }}><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><b style={{ fontSize: '14px' }}>صفحة المكتب الخارجية</b><span className={o.pgPill}>{o.pgState}</span></div><div className="cap">{o.pgInfo}</div></div>
+  {o.pgOn && (<>
+  <span className="en linkv" title={o.link}>{o.link}</span>
+  <button type="button" className="btn mb" onClick={vm.copyLink}>{vm.copyLabel}</button>
+  <a className="btn mb" href={o.linkHref} target="_blank" rel="noreferrer">معاينة</a>
+  <button type="button" className="lk" style={{ color: '#5B6B82', fontWeight: '500' }} title="ينشئ رابطاً جديداً ويوقف الرابط الحالي" onClick={vm.newLink}>رابط جديد</button>
+  </>)}
+  <span aria-hidden="true" style={{ width: '1px', alignSelf: 'stretch', background: '#E2E8F0', margin: '4px 2px' }}></span>
+  <button type="button" className="sw" role="switch" aria-checked={o.pgAria} onClick={vm.askPg}><span className="sw-t"><span className="sw-k"></span></span>{o.pgBtn}</button>
+ </div>
 </section>
 
 <section className="card" style={{ overflow: 'hidden' }} aria-label="كشف الحساب">
