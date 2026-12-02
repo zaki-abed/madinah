@@ -12,6 +12,7 @@ import { Vault } from './pages/accounts/Vault';
 import { Internal } from './pages/internal/Internal';
 import { Login } from './pages/Login';
 import { Offices } from './pages/offices/Offices';
+import { Portal } from './pages/portal/Portal';
 import { Providers } from './pages/providers/Providers';
 import { Team } from './pages/team/Team';
 import { Transfer } from './pages/transfer/Transfer';
@@ -31,6 +32,8 @@ export function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      {/* صفحة المكتب الخارجية: للعرض فقط، بلا تسجيل دخول */}
+      <Route path="/o/:token" element={<Portal />} />
       <Route element={<Protected />}>
         <Route path="/accounts" element={<Accounts />} />
         <Route path="/accounts/new" element={<AddAccount />} />

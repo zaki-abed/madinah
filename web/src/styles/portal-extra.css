@@ -1,0 +1,6 @@
+/* إضافات على لوحة OfficePortal: الأزرار المعطّلة (Excel و PDF مؤجلان). */
+@layer board {
+.pg-portal {
+.btn:disabled{opacity:.5;cursor:not-allowed}
+}
+}

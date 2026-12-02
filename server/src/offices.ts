@@ -28,6 +28,26 @@ const officeBody = z.object({
 });
 const rateBody = z.object({ pct: amountInput, from: day });
 const activeBody = z.object({ active: z.boolean() });
+const portalBody = z.object({ enabled: z.boolean() });
+const portalOpen = z.object({ token: z.string().regex(/^[0-9a-f]{32}$/) });
+
+/** حدّ محاولات فتح الصفحة الخارجية لكل عنوان: يمنع تجربة الرموز. */
+const PORTAL_LIMIT = 60;
+const PORTAL_WINDOW_MS = 60_000;
+const portalHits = new Map<string, { count: number; resetAt: number }>();
+function allowPortal(ip: string): boolean {
+  const now = Date.now();
+  if (portalHits.size > 5000) for (const [key, hit] of portalHits) if (hit.resetAt <= now) portalHits.delete(key);
+  const hit = portalHits.get(ip);
+  if (!hit || hit.resetAt <= now) {
+    portalHits.set(ip, { count: 1, resetAt: now + PORTAL_WINDOW_MS });
+    return true;
+  }
+  hit.count += 1;
+  return hit.count <= PORTAL_LIMIT;
+}
+/** للاختبارات: يصفّر عدّاد المحاولات. */
+export const resetPortalLimit = () => portalHits.clear();
 
 class InputError extends Error {}
 
@@ -53,6 +73,11 @@ const SELECT_OFFICES = `
          (SELECT json_agg(json_build_object('pct', trim_scale(r.rate)::text, 'from', to_char(r.effective_from, 'YYYY-MM-DD'))
                           ORDER BY r.effective_from)
           FROM office_commission_rates r WHERE r.office_id = o.id) AS rates,
+         -- صفحة المكتب الخارجية (4هـ)
+         (SELECT json_build_object('token', pt.token, 'enabled', pt.enabled,
+                   'createdAt', to_char(pt.token_at AT TIME ZONE 'Asia/Jerusalem', 'DD/MM/YYYY'),
+                   'lastVisit', to_char(pt.last_visit_at AT TIME ZONE 'Asia/Jerusalem', 'DD/MM/YYYY HH24:MI'))
+          FROM office_portals pt WHERE pt.office_id = o.id) AS portal,
          -- كشف الحساب: حركات الحوالات السارية (الملغاة ينعكس أثرها فلا تظهر)، الأقدم أولاً
          COALESCE((SELECT json_agg(json_build_object(
                      'id', m.id, 'kind', lower(m.kind::text), 'date', to_char(m.business_date, 'YYYY-MM-DD'),
@@ -205,6 +230,81 @@ export function registerOffices(app: FastifyInstance, pool: Pool): void {
     );
     if (!updated.rowCount) return fail(reply, 404, 'NOT_FOUND', 'المكتب غير موجود.');
     return { id: request.params.id, active: parsed.data.active };
+  });
+
+  // ───────────── صفحة المكتب الخارجية (4هـ) ─────────────
+  // رابط جديد: يتوقف الرابط الحالي فوراً. الرمز تولّده القاعدة.
+  app.post<{ Params: { id: string } }>('/api/offices/:id/portal/link', { preHandler: requireAuth }, async (request, reply) => {
+    if (!uuid.safeParse(request.params.id).success) return fail(reply, 404, 'NOT_FOUND', 'المكتب غير موجود.');
+    const updated = await withTransaction(pool, request.user!.id, (client) =>
+      client.query<{ token: string }>("UPDATE office_portals SET token = '' WHERE office_id = $1 RETURNING token", [request.params.id]),
+    );
+    if (!updated.rowCount) return fail(reply, 404, 'NOT_FOUND', 'المكتب غير موجود.');
+    reply.code(201);
+    return { id: request.params.id, token: updated.rows[0]!.token };
+  });
+
+  // «عرض الصفحة»: إيقاف أو تفعيل دون تغيير الرابط.
+  app.post<{ Params: { id: string } }>('/api/offices/:id/portal', { preHandler: requireAuth }, async (request, reply) => {
+    const parsed = portalBody.safeParse(request.body ?? {});
+    if (!uuid.safeParse(request.params.id).success) return fail(reply, 404, 'NOT_FOUND', 'المكتب غير موجود.');
+    if (!parsed.success) return fail(reply, 400, 'INVALID_INPUT', 'البيانات المدخلة غير صالحة.');
+    const updated = await withTransaction(pool, request.user!.id, (client) =>
+      client.query('UPDATE office_portals SET enabled = $2 WHERE office_id = $1', [request.params.id, parsed.data.enabled]),
+    );
+    if (!updated.rowCount) return fail(reply, 404, 'NOT_FOUND', 'المكتب غير موجود.');
+    return { id: request.params.id, enabled: parsed.data.enabled };
+  });
+
+  // الصفحة نفسها: بلا تسجيل دخول، بالرمز فقط. الرمز في جسم الطلب لا في العنوان، حتى لا يدخل سجلات الخادم.
+  // للمكتب الصافي فقط: لا نسبة العمولة، ولا المبلغ قبل الخصم، ولا أسماء حساباتنا (اسم الجهة فقط).
+  app.post('/api/portal', async (request, reply) => {
+    reply.header('Cache-Control', 'no-store').header('X-Robots-Tag', 'noindex, nofollow').header('Referrer-Policy', 'no-referrer');
+    if (!allowPortal(request.ip)) return fail(reply, 429, 'TOO_MANY', 'محاولات كثيرة. تُعاد المحاولة بعد دقيقة.');
+    const parsed = portalOpen.safeParse(request.body ?? {});
+    // رمز خاطئ أو صفحة موقوفة: الرد نفسه، فلا يُعرف أيهما
+    const closed = () => fail(reply, 404, 'NOT_FOUND', 'هذه الصفحة غير متاحة حالياً. للاستفسار تواصلوا مع مكتب المدينة.');
+    if (!parsed.success) return closed();
+    // «آخر زيارة من المكتب»: معاينة موظف مسجّل الدخول لا تُحسب زيارة
+    const visit = await pool.query<{ id: string }>(
+      request.user
+        ? 'SELECT office_id AS id FROM office_portals WHERE token = $1 AND enabled'
+        : 'UPDATE office_portals SET last_visit_at = now() WHERE token = $1 AND enabled RETURNING office_id AS id',
+      [parsed.data.token],
+    );
+    if (!visit.rowCount) return closed();
+    const data = await pool.query(
+      `SELECT o.name, o.currency, o.opening_balance::text AS "openingBalance", to_char(o.opening_date, 'YYYY-MM-DD') AS "openingDate",
+              b.balance::text AS balance,
+              (now() AT TIME ZONE 'Asia/Jerusalem')::date::text AS today,
+              to_char(now() AT TIME ZONE 'Asia/Jerusalem', 'DD/MM/YYYY HH24:MI') AS updated,
+              COALESCE((SELECT json_agg(json_build_object(
+                          'kind', lower(m.kind::text), 'date', to_char(m.business_date, 'YYYY-MM-DD'), 'number', g.number,
+                          'amount', m.amount::text,
+                          -- بعملة أخرى: الصافي بتلك العملة وسعر الصرف (الوارد بعد خصم العمولة)
+                          'other', CASE WHEN m.rate IS NULL THEN NULL ELSE (m.source_amount - m.commission)::text END,
+                          'otherCurrency', CASE WHEN m.rate IS NULL THEN NULL ELSE m.source_currency END,
+                          'rate', trim_scale(m.rate)::text,
+                          'via', x.provider,
+                          -- ما سلّمناه لغير المكتب من رصيده: اسم المستلم
+                          'party', CASE WHEN m.kind = 'OUT' AND NOT COALESCE(x.to_office, false) THEN x.party END)
+                          ORDER BY m.movement_at, m.id)
+                        FROM office_movements m
+                        JOIN operation_groups g ON g.id = m.group_id
+                        LEFT JOIN LATERAL (
+                          SELECT p.name AS provider, t.party_name AS party, t.office_id = m.office_id AS to_office
+                          FROM transfers t
+                          JOIN account_currencies ac ON ac.id = COALESCE(t.source_account_currency_id, t.destination_account_currency_id)
+                          JOIN accounts a ON a.id = ac.account_id
+                          JOIN providers p ON p.id = a.provider_id
+                          WHERE t.group_id = m.group_id AND t.type::text = m.kind::text
+                          ORDER BY t.id LIMIT 1) x ON true
+                        WHERE m.office_id = o.id AND m.cancelled_at IS NULL), '[]'::json) AS moves
+       FROM offices o JOIN v_office_balances b ON b.office_id = o.id
+       WHERE o.id = $1`,
+      [visit.rows[0]!.id],
+    );
+    return data.rows[0];
   });
 
   // الحذف لمكتب بلا حركات فقط (تفرضه القاعدة: MD028).

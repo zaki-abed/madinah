@@ -1,0 +1,70 @@
+/* منقولة من لوحة OfficePortal.dc.html كما هي، داخل طبقة board.
+   حُذفت قاعدة .acc القديمة غير المستعملة في اللوحات لأنها تكسر محاذاة الزر .btn.acc. */
+@layer board {
+.pg-portal {
+.pg{direction:rtl;font-family:'IBM Plex Sans Arabic',Tajawal,system-ui,sans-serif;color:#142B4A;background:#F5F7FA;min-height:100vh;font-size:15px;line-height:1.6}
+.top{background:#142B4A;color:#fff}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px;box-sizing:border-box}
+.amt{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.en{font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;direction:ltr;unicode-bidi:isolate}
+.cap{font-size:12px;line-height:18px;color:#4A5A70}
+.card{background:#fff;border:1px solid #E1E6EE;border-radius:20px}
+.chipf{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;border:1px solid #D3DAE5;background:#fff;font:inherit;font-size:13px;font-weight:600;color:#3A4A60;cursor:pointer}
+.chipf.on{background:#142B4A;border-color:#142B4A;color:#fff}
+.mv{display:flex;align-items:center;gap:14px;padding:14px 20px;border-top:1px solid #EDF1F5}
+.mv:first-child{border-top:0}
+.ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.dsep{padding:8px 20px;background:#F8FAFC;border-top:1px solid #EDF1F5;font-size:12px;font-weight:700;color:#4A5A70}
+.stmt{width:100%;border-collapse:collapse;font-size:15px;line-height:22px;table-layout:fixed}
+.stmt th{background:#fff;color:#4A5A70;font-size:12px;font-weight:600;padding:12px 20px;text-align:start;white-space:nowrap;border-bottom:1px solid #E1E6EE}
+.stmt th,.stmt td{text-align:left}
+.stmt th.n,.stmt td.n{text-align:right}
+.stmt td.ar{direction:rtl;text-align:left}
+.stmt td{padding:16px 20px;border-bottom:1px solid #F0F3F7;vertical-align:middle;color:#142B4A}
+.stmt tbody tr:hover td{background:#FAFBFC}
+.stmt td.n{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;direction:ltr;white-space:nowrap;font-size:15px}
+.stmt td.dt{font-family:'IBM Plex Mono',monospace;font-size:13px;color:#4A5A70;white-space:nowrap}
+.stmt .ttl{font-weight:600}
+.stmt .sb{display:block;font-size:12px;color:#6A7A90;margin-top:2px}
+.stmt td.mute{color:#C2CBD6}
+.stmt tr.ob td{color:#4A5A70;font-size:13px;padding-top:12px;padding-bottom:12px;background:#F8FAFC}
+.stmt tfoot td{border-top:1px solid #D3DAE5;border-bottom:0;font-weight:700;padding:16px 20px;background:#F8FAFC}
+.stmt .bside{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12px;font-weight:500;color:#6A7A90;margin-left:6px}
+.bshead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #E1E6EE}
+.bstool{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 20px;background:#F8FAFC;border-bottom:1px solid #E1E6EE}
+.bsf{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#4A5A70}
+.bsf input{height:36px;border:1px solid #D3DAE5;border-radius:9px;padding:0 10px;font:inherit;font-size:13px;color:#142B4A;background:#fff}
+.bss{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:1px solid #D3DAE5;border-radius:9px;background:#fff;color:#4A5A70;min-width:220px;flex:1 1 220px;max-width:320px}
+.bss input{border:0;outline:0;font:inherit;font-size:13px;width:100%;background:transparent;color:#142B4A}
+.bsnote{padding:8px 20px;background:#FFFCF3;color:#7A5200;font-size:12px;border-bottom:1px solid #F2D9A6}
+.bst{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:20px;min-width:720px}
+.bst th{position:sticky;top:0;z-index:1;background:#E6EEF7;color:#142B4A;font-size:13px;font-weight:700;padding:9px 12px;text-align:right;border:1px solid #C9D8EA;white-space:nowrap}
+.bst th small{display:block;font-size:11px;font-weight:500;color:#4A5A70;font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif}
+.bst td{padding:8px 12px;border:1px solid #E6EAF0;text-align:right;vertical-align:top;color:#142B4A}
+.bst th.n,.bst td.n{text-align:left}
+.bst th.ar,.bst td.ar{direction:rtl;text-align:right}
+.bst tbody tr:nth-child(even) td{background:#FAFBFC}
+.bst tbody tr:hover td{background:#F1F6FB}
+.bst td.dt{font-family:'IBM Plex Mono',monospace;font-size:12px;white-space:nowrap;padding-left:6px;padding-right:8px}
+.bst td.n{direction:ltr;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.bst td.dr{color:#A3291D}.bst td.cr{color:#136A43}
+.bst .l1{display:block;font-size:14px}
+.bst .l2{display:block;font-size:12px;color:#4A5A70}
+.bst .l3{display:block;font-size:12px;color:#7A5200}
+.bst .bsd{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:11px;font-weight:600;color:#4A5A70;margin:0 6px}
+.bst tr.ob td{background:#EEF8F6;font-weight:600}
+.bst tfoot td{background:#EEF3FA;font-weight:700;border-top:2px solid #142B4A}
+.bst tfoot tr.cl td{background:#142B4A;color:#fff;border-color:#142B4A;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font:inherit;font-size:14px;font-weight:600;border:1px solid #D3DAE5;background:#fff;color:#142B4A;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#F5F7FA}
+.mb{min-height:36px;padding:0 14px;font-size:13px;border-radius:9px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rc{display:flex;flex-wrap:wrap;align-items:stretch;padding:0;overflow:hidden}
+.rcH{flex:0 0 260px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:18px 22px;background:#F2F5F9;border-inline-end:1px solid #E2E8F0}
+.rcL{flex:1 1 360px;padding:12px 22px;display:flex;flex-direction:column}
+.rcR{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;font-size:14px;border-bottom:1px dashed #E2E8F0}
+.rcR .amt{font-weight:600;min-width:110px;text-align:left}
+.rcS{display:inline-block;width:18px;font-weight:700}
+.rcT{border-bottom:0;border-top:2px solid #142B4A;margin-top:2px;font-weight:700;color:#142B4A}
+}
+}

@@ -27,6 +27,8 @@ interface Office {
   /** النسبة السارية اليوم. */
   pct: string;
   rates: { pct: string; from: string }[];
+  /** صفحة المكتب الخارجية: رمز الرابط، حالتها، تاريخ إنشاء الرابط وآخر زيارة. */
+  portal: { token: string; enabled: boolean; createdAt: string; lastVisit: string | null };
   /** حركات الحوالات السارية، الأقدم أولاً. المبلغ بعملة المكتب. */
   moves: Move[];
 }
@@ -47,7 +49,7 @@ interface Move {
   /** الخروج سُلّم للمكتب نفسه (وإلا سُلّم لغيره من رصيده). */
   toOffice: boolean;
 }
-type Modal = 'add' | 'edit' | 'pct' | 'stop' | 'del' | null;
+type Modal = 'add' | 'edit' | 'pct' | 'stop' | 'del' | 'link' | 'pg' | null;
 type Form = Record<string, string>;
 
 const fd = (d: string) => (d ? d.split('-').reverse().join('/') : '');
@@ -70,6 +72,7 @@ export function Offices() {
   const [pageErr, setPageErr] = useState('');
   const [saving, setSaving] = useState(false);
   const [showPhone, setShowPhone] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [bsFrom, setBsFrom] = useState('');
   const [bsTo, setBsTo] = useState('');
   const [bsQ, setBsQ] = useState('');
@@ -164,7 +167,7 @@ export function Offices() {
     noOffices: offices !== null && !list.length,
     tabs: list.map((o) => ({
       id: o.id, name: o.name, stopped: !o.active, cls: `xa-acc${o.id === O?.id ? ' on' : ''}`, sel: o.id === O?.id ? 'true' : 'false',
-      go: () => { setSel(o.id); setFlash(''); setShowPhone(false); },
+      go: () => { setSel(o.id); setFlash(''); setShowPhone(false); setCopied(false); },
     })),
     o: O && {
       name: O.name, cur: O.currency,
@@ -183,6 +186,13 @@ export function Offices() {
       }),
       status: O.active ? 'نشط' : 'موقوف', statusPill: O.active ? 'pill ok' : 'pill neutral',
       stopLabel: O.active ? 'إيقاف المكتب' : 'تفعيل المكتب', canDelete: !O.hasMovements,
+      // صفحة المكتب الخارجية
+      link: `${window.location.host}/o/${O.portal.token}`, linkHref: `/o/${O.portal.token}`,
+      pgOn: O.portal.enabled, pgAria: O.portal.enabled ? 'true' : 'false', pgState: O.portal.enabled ? 'مفعّلة' : 'موقوفة',
+      pgPill: O.portal.enabled ? 'pill ok' : 'pill neutral', pgBtn: 'عرض الصفحة',
+      pgInfo: O.portal.enabled
+        ? `يراها المكتب بدون كلمة مرور، بدون نسبة العمولة · أُنشئ الرابط ${O.portal.createdAt} · آخر زيارة من المكتب: ${O.portal.lastVisit ?? '—'}`
+        : 'الرابط لا يفتح للمكتب حالياً · يعود نفس الرابط للعمل عند التفعيل',
     },
     togglePhone: () => setShowPhone((v) => !v),
     // كشف الحساب
@@ -253,6 +263,14 @@ export function Offices() {
       });
     },
     askStop: () => { setModal('stop'); setErr(''); setFlash(''); },
+    copyLabel: copied ? '✓ تم النسخ' : 'نسخ الرابط',
+    copyLink: () => {
+      if (!O) return;
+      const url = `${window.location.origin}/o/${O.portal.token}`;
+      void navigator.clipboard?.writeText(url).then(() => setCopied(true)).catch(() => setFlash(`انسخ الرابط يدوياً: ${url}`));
+    },
+    newLink: () => { setModal('link'); setErr(''); setFlash(''); },
+    askPg: () => { setModal('pg'); setErr(''); setFlash(''); },
     askDelete: () => { setModal('del'); setErr(''); setFlash(''); },
     confirm: !O ? null
       : modal === 'stop' ? {
@@ -263,6 +281,25 @@ export function Offices() {
           run: () => submit(async () => {
             await api('POST', `/api/offices/${O.id}/active`, { active: !O.active });
             return `${O.active ? 'أُوقف ' : 'فُعّل '}${O.name}`;
+          }),
+        }
+      : modal === 'link' ? {
+          title: 'إنشاء رابط جديد', label: 'إيقاف القديم وإنشاء جديد', cls: 'btn pri',
+          text: 'الرابط الحالي سيتوقف فوراً، ويجب إرسال الرابط الجديد للمكتب. يُستخدم إذا وصل الرابط لشخص غير المكتب.',
+          run: () => submit(async () => {
+            await api('POST', `/api/offices/${O.id}/portal/link`);
+            setCopied(false);
+            return `أُنشئ رابط جديد لـ ${O.name}، والرابط القديم توقف.`;
+          }),
+        }
+      : modal === 'pg' ? {
+          title: O.portal.enabled ? 'إيقاف عرض الصفحة الخارجية' : 'تفعيل عرض الصفحة الخارجية', label: 'تأكيد', cls: 'btn pri',
+          text: O.portal.enabled
+            ? `لن يستطيع ${O.name} فتح صفحته من الرابط حتى تفعيلها من جديد. الرابط نفسه لا يتغير، وحساب المكتب يبقى كما هو.`
+            : `يعود الرابط الحالي للعمل، ويستطيع ${O.name} فتح صفحته مرة أخرى.`,
+          run: () => submit(async () => {
+            await api('POST', `/api/offices/${O.id}/portal`, { enabled: !O.portal.enabled });
+            return `${O.portal.enabled ? 'أُوقف عرض صفحة ' : 'فُعّل عرض صفحة '}${O.name}`;
           }),
         }
       : modal === 'del' ? {
