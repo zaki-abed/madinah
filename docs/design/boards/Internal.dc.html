@@ -192,16 +192,16 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
   <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
     <form class="card" style="flex:999 1 560px;min-width:0;padding:28px;display:flex;flex-direction:column;gap:26px">
 
-      <section style="display:flex;flex-direction:column;gap:14px">
-        <h2 style="margin:0;font-size:18px;font-weight:700">العملة والمبلغ</h2>
-        <div style="display:flex;flex-direction:column;gap:6px">
+      <section style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+        <div style="display:flex;flex-direction:column;gap:6px;flex:1 1 360px">
           <span class="lbl" id="cur-l">العملة</span>
           <div class="cur" role="group" aria-labelledby="cur-l"><sc-for list="{{currencies}}" as="c" hint-placeholder-count="6"><button type="button" class="{{c.cls}}" onClick="{{c.pick}}">{{c.code}}</button></sc-for></div>
           <span class="cap" style="font-size:12px">تظهر في القوائم حسابات هذه العملة فقط</span>
         </div>
-        <div style="display:flex;flex-direction:column;gap:6px;max-width:360px">
-          <label class="lbl" for="amount">المبلغ قبل الخصم</label>
-          <div class="money"><input id="amount" class="{{amountCls}}" inputmode="decimal" value="{{amount}}" onChange="{{onAmount}}" placeholder="0.00"><span>{{cur}}</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;flex:0 1 260px">
+          <label class="lbl" for="when">تاريخ ووقت العملية</label>
+          <input id="when" class="inp amt" type="text" value="01/12/2026 · 08:45 ص" style="text-align:right">
+          <span class="cap" style="font-size:12px">يُسمح بتاريخ سابق، ولا يُسمح بالمستقبل</span>
         </div>
       </section>
 
@@ -219,30 +219,29 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
         </div>
       </section>
 
-      <section style="border:1px solid #F2B84B;background:#FFFBF0;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px">
-        <div>
-          <h2 style="margin:0;font-size:18px;font-weight:700">الخصم من المبلغ</h2>
-          <p class="sub" style="margin:2px 0 0;font-size:14px">يتم اقتطاعه من المبلغ قبل إضافته إلى حساب الوجهة</p>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end">
-          <div style="display:flex;flex-direction:column;gap:6px;flex:0 1 240px">
-            <label class="lbl" for="disc">قيمة الخصم</label>
+      <section style="border:1px solid #E1E6EE;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;background:#F8FAFC">
+        <h2 style="margin:0;font-size:18px;font-weight:700">المبلغ</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+          <div style="display:flex;flex-direction:column;gap:6px;flex:1 1 200px">
+            <label class="lbl" for="amount">المبلغ قبل الخصم</label>
+            <div class="money"><input id="amount" class="{{amountCls}}" inputmode="decimal" value="{{amount}}" onChange="{{onAmount}}" placeholder="0.00"><span>{{cur}}</span></div>
+          </div>
+          <span aria-hidden="true" style="flex:0 0 auto;height:44px;display:flex;align-items:center;font:600 20px 'IBM Plex Mono',monospace;color:#A3291D">−</span>
+          <div style="display:flex;flex-direction:column;gap:6px;flex:1 1 160px">
+            <label class="lbl" for="disc">الخصم</label>
             <div class="money"><input id="disc" class="{{discCls}}" inputmode="decimal" value="{{discount}}" onChange="{{onDisc}}" placeholder="0"><span>{{cur}}</span></div>
           </div>
-          <div style="flex:1 1 260px;background:#fff;border:1px solid #F5E2B0;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:2px">
-            <span class="sub" style="font-size:13px;font-weight:600">المبلغ الواصل للوجهة</span>
-            <b class="amt" style="font-size:26px;line-height:34px;color:#136A43;text-align:right">{{netText}}</b>
+          <span aria-hidden="true" style="flex:0 0 auto;height:44px;display:flex;align-items:center;font:600 20px 'IBM Plex Mono',monospace;color:#4A5A70">=</span>
+          <div style="display:flex;flex-direction:column;gap:6px;flex:1 1 200px">
+            <span class="lbl">الواصل للوجهة</span>
+            <div style="height:44px;box-sizing:border-box;border:1px solid #CBE9DA;background:#E2F4EC;border-radius:10px;padding:0 14px;display:flex;align-items:center;justify-content:flex-end"><b class="amt" style="font-size:18px;color:#136A43">{{netText}}</b></div>
           </div>
         </div>
-        <div class="amt sub" style="font-size:13px;text-align:right">{{formula}}</div>
-        <div style="display:flex;gap:8px;align-items:center;font-size:13px;color:#7A5200"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>الخصم لا يُسجَّل كربح للمكتب، ويبقى مرتبطاً بعملية النقل.</div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px">
+          <span class="cap">الخصم يُقتطع من المبلغ قبل إضافته للوجهة، ولا يُسجَّل كربح للمكتب.</span>
+          <span class="amt sub">{{formula}}</span>
+        </div>
       </section>
-
-      <div style="display:flex;flex-direction:column;gap:6px;max-width:280px">
-        <label class="lbl" for="when">تاريخ ووقت العملية</label>
-        <input id="when" class="inp amt" type="text" value="01/12/2026 · 08:45 ص" style="text-align:right">
-        <span class="cap">يُسمح بتاريخ سابق لتسجيل عملية نُسيت، ولا يُسمح بتاريخ في المستقبل أو قبل تاريخ الرصيد الافتتاحي لأيٍّ من الحسابين.</span>
-      </div>
 
       <div style="display:flex;flex-direction:column;gap:6px">
         <label class="lbl" for="notes">ملاحظات العملية <span class="cap" style="font-weight:400">(اختياري)</span></label>
