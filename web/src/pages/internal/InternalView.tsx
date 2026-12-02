@@ -22,16 +22,16 @@ export function InternalView({ vm }: { vm: any }) {
   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', alignItems: 'flex-start' }}>
     <form className="card" style={{ flex: '999 1 560px', minWidth: '0', padding: '28px', display: 'flex', flexDirection: 'column', gap: '26px' }}>
 
-      <section style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        <h2 style={{ margin: '0', fontSize: '18px', fontWeight: '700' }}>العملة والمبلغ</h2>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+      <section style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', alignItems: 'flex-start' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 360px' }}>
           <span className="lbl" id="cur-l">العملة</span>
           <div className="cur" role="group" aria-labelledby="cur-l">{currencies.map((c: any, c_i: number) => (<Fragment key={c_i}><button type="button" className={c.cls} onClick={c.pick}>{c.code}</button></Fragment>))}</div>
           <span className="cap" style={{ fontSize: '12px' }}>تظهر في القوائم حسابات هذه العملة فقط</span>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxWidth: '360px' }}>
-          <label className="lbl" htmlFor="amount">المبلغ قبل الخصم</label>
-          <div className="money"><input id="amount" className={amountCls} inputMode="decimal" value={amount} onChange={onAmount} placeholder="0.00" /><span>{cur}</span></div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '0 1 260px' }}>
+          <label className="lbl" htmlFor="when">تاريخ ووقت العملية</label>
+          <input id="when" className="inp amt" type="datetime-local" value={vm.at} max={vm.atMax} onChange={vm.onAt} style={{ textAlign: 'right' }} />
+          <span className="cap" style={{ fontSize: '12px' }}>يُسمح بتاريخ سابق، ولا يُسمح بالمستقبل</span>
         </div>
       </section>
 
@@ -49,30 +49,29 @@ export function InternalView({ vm }: { vm: any }) {
         </div>
       </section>
 
-      <section style={{ border: '1px solid #F2B84B', background: '#FFFBF0', borderRadius: '16px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <div>
-          <h2 style={{ margin: '0', fontSize: '18px', fontWeight: '700' }}>الخصم من المبلغ</h2>
-          <p className="sub" style={{ margin: '2px 0 0', fontSize: '14px' }}>يتم اقتطاعه من المبلغ قبل إضافته إلى حساب الوجهة</p>
-        </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'flex-end' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '0 1 240px' }}>
-            <label className="lbl" htmlFor="disc">قيمة الخصم</label>
+      <section style={{ border: '1px solid #E1E6EE', borderRadius: '16px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px', background: '#F8FAFC' }}>
+        <h2 style={{ margin: '0', fontSize: '18px', fontWeight: '700' }}>المبلغ</h2>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'flex-end' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 150px', minWidth: '0' }}>
+            <label className="lbl" htmlFor="amount">المبلغ قبل الخصم</label>
+            <div className="money"><input id="amount" className={amountCls} inputMode="decimal" value={amount} onChange={onAmount} placeholder="0.00" /><span>{cur}</span></div>
+          </div>
+          <span aria-hidden="true" style={{ flex: '0 0 auto', height: '44px', display: 'flex', alignItems: 'center', font: "600 20px 'IBM Plex Mono',monospace", color: '#A3291D' }}>−</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 120px', minWidth: '0' }}>
+            <label className="lbl" htmlFor="disc">الخصم</label>
             <div className="money"><input id="disc" className={discCls} inputMode="decimal" value={discount} onChange={onDisc} placeholder="0" /><span>{cur}</span></div>
           </div>
-          <div style={{ flex: '1 1 260px', background: '#fff', border: '1px solid #F5E2B0', borderRadius: '12px', padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <span className="sub" style={{ fontSize: '13px', fontWeight: '600' }}>المبلغ الواصل للوجهة</span>
-            <b className="amt" style={{ fontSize: '26px', lineHeight: '34px', color: '#136A43', textAlign: 'right' }}>{netText}</b>
+          <span aria-hidden="true" style={{ flex: '0 0 auto', height: '44px', display: 'flex', alignItems: 'center', font: "600 20px 'IBM Plex Mono',monospace", color: '#4A5A70' }}>=</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 150px', minWidth: '0' }}>
+            <span className="lbl">الواصل للوجهة</span>
+            <div style={{ height: '44px', boxSizing: 'border-box', border: '1px solid #CBE9DA', background: '#E2F4EC', borderRadius: '10px', padding: '0 14px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}><b className="amt" style={{ fontSize: '18px', color: '#136A43' }}>{netText}</b></div>
           </div>
         </div>
-        <div className="amt sub" style={{ fontSize: '13px', textAlign: 'right' }}>{formula}</div>
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', fontSize: '13px', color: '#7A5200' }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>الخصم لا يُسجَّل كربح للمكتب، ويبقى مرتبطاً بعملية النقل.</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '8px', fontSize: '12px' }}>
+          <span className="cap">الخصم يُقتطع من المبلغ قبل إضافته للوجهة، ولا يُسجَّل كربح للمكتب.</span>
+          <span className="amt sub">{formula}</span>
+        </div>
       </section>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxWidth: '280px' }}>
-        <label className="lbl" htmlFor="when">تاريخ ووقت العملية</label>
-        <input id="when" className="inp amt" type="datetime-local" value={vm.at} max={vm.atMax} onChange={vm.onAt} style={{ textAlign: 'right' }} />
-        <span className="cap">يُسمح بتاريخ سابق لتسجيل عملية نُسيت، ولا يُسمح بتاريخ في المستقبل أو قبل تاريخ الرصيد الافتتاحي لأيٍّ من الحسابين.</span>
-      </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
         <label className="lbl" htmlFor="notes">ملاحظات العملية <span className="cap" style={{ fontWeight: '400' }}>(اختياري)</span></label>
