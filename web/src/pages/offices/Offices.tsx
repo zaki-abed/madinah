@@ -1,0 +1,228 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useCallback, useEffect, useState } from 'react';
+import { api } from '../../api';
+import { formatAmount } from '../../money';
+import '../../styles/offices.css';
+import '../../styles/offices-extra.css';
+import { errorMessage } from '../accounts/data';
+import { OfficesView } from './OfficesView';
+
+// شاشة «المكاتب» (لوحة Office.dc.html). المنطق منقول من منطق اللوحة بنفس الأسماء.
+// المرحلة 4د-1: البيانات، الرصيد الافتتاحي، نسبة العمولة بسجلها، الإيقاف والحذف، وكشف الحساب.
+// حركات المكتب من الحوالات تدخل الكشف في 4د-2، و«صفحة المكتب الخارجية» في 4هـ.
+
+interface Office {
+  id: string;
+  name: string;
+  phone: string | null;
+  currency: string;
+  active: boolean;
+  createdAt: string;
+  /** موجب = له، سالب = عليه. */
+  openingBalance: string;
+  openingDate: string;
+  hasMovements: boolean;
+  balance: string;
+  /** النسبة السارية اليوم. */
+  pct: string;
+  rates: { pct: string; from: string }[];
+}
+type Modal = 'add' | 'edit' | 'pct' | 'stop' | 'del' | null;
+type Form = Record<string, string>;
+
+const fd = (d: string) => (d ? d.split('-').reverse().join('/') : '');
+/** المبلغ بلا إشارة: الجهة تُكتب بجانبه (له / عليه). */
+const fmt = (value: string) => formatAmount(value.replace('-', ''));
+const sign = (value: string) => (!/[1-9]/.test(value) ? 0 : value.startsWith('-') ? -1 : 1);
+const side = (value: string) => (sign(value) > 0 ? 'له' : sign(value) < 0 ? 'عليه' : '');
+
+export function Offices() {
+  const [offices, setOffices] = useState<Office[] | null>(null);
+  const [curs, setCurs] = useState<string[]>([]);
+  const [today, setToday] = useState('');
+  const [sel, setSel] = useState('');
+  const [modal, setModal] = useState<Modal>(null);
+  const [m, setM] = useState<Form>({});
+  const [err, setErr] = useState('');
+  const [flash, setFlash] = useState('');
+  const [pageErr, setPageErr] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [showPhone, setShowPhone] = useState(false);
+  const [bsFrom, setBsFrom] = useState('');
+  const [bsTo, setBsTo] = useState('');
+  const [bsQ, setBsQ] = useState('');
+  const [bsDesc, setBsDesc] = useState(false);
+
+  const reload = useCallback(async () => {
+    try {
+      const data = await api<{ today: string; currencies: string[]; offices: Office[] }>('GET', '/api/offices');
+      setOffices(data.offices);
+      setCurs(data.currencies);
+      setToday(data.today);
+      setPageErr('');
+      return data.offices;
+    } catch (caught) {
+      setPageErr(errorMessage(caught));
+      return null;
+    }
+  }, []);
+  useEffect(() => {
+    document.title = 'المكاتب · مكتب المدينة';
+    void reload();
+  }, [reload]);
+
+  const list = offices ?? [];
+  const O = list.find((o) => o.id === sel) ?? list[0];
+  const setField = (k: string) => (e: { target: { value: string } }) => {
+    setM((old) => ({ ...old, [k]: e.target.value }));
+    setErr('');
+  };
+  const closeM = () => {
+    setModal(null);
+    setM({});
+    setErr('');
+  };
+  /** ينفّذ طلب الحفظ، ويعرض رسالة الخادم داخل النافذة إن رُفض. */
+  async function submit(work: () => Promise<string>, pick?: (list: Office[]) => string | undefined) {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const message = await work();
+      const fresh = await reload();
+      const next = fresh && pick?.(fresh);
+      if (next) setSel(next);
+      closeM();
+      setFlash(message);
+    } catch (caught) {
+      setErr(errorMessage(caught));
+    } finally {
+      setSaving(false);
+    }
+  }
+  const openingBody = () => ({ opening: m.open, side: m.side, openingDate: m.openDate });
+
+  // كشف الحساب: الرصيد الافتتاحي. حركات الحوالات تُضاف في 4د-2.
+  const month = today.slice(0, 7);
+  const lastMonthEnd = today ? new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1, 0)).toISOString().slice(0, 10) : '';
+  const PRE: [string, string, string][] = [
+    ['كل الفترة', '', ''],
+    ['هذا الشهر', month ? `${month}-01` : '', today],
+    ['الشهر الماضي', lastMonthEnd ? `${lastMonthEnd.slice(0, 7)}-01` : '', lastMonthEnd],
+  ];
+  const openBal = O && (!bsFrom || bsFrom > O.openingDate) ? O.openingBalance : '0';
+  const noTransfers = 'لا توجد حوالات';
+
+  const rates = O?.rates ?? [];
+  const vm: any = {
+    today, curs, pageErr, saving,
+    hasFlash: !!flash, flash,
+    noOffices: offices !== null && !list.length,
+    tabs: list.map((o) => ({
+      id: o.id, name: o.name, stopped: !o.active, cls: `xa-acc${o.id === O?.id ? ' on' : ''}`, sel: o.id === O?.id ? 'true' : 'false',
+      go: () => { setSel(o.id); setFlash(''); setShowPhone(false); },
+    })),
+    o: O && {
+      name: O.name, cur: O.currency,
+      phone: !O.phone ? '—' : showPhone ? O.phone : O.phone.replace(/^(\S+\s\S+\s)\S+/, '$1•••'),
+      phoneShown: showPhone, phoneHidden: !showPhone, phoneAria: showPhone ? 'إخفاء الرقم' : 'إظهار الرقم',
+      balAbs: `${fmt(O.balance)} ${O.currency}`,
+      balHint: sign(O.balance) > 0 ? 'له · مستحق للمكتب' : sign(O.balance) < 0 ? 'عليه · مستحق لنا' : 'لا يوجد رصيد',
+      balCss: sign(O.balance) > 0 ? { '--c': '#16B8A6', '--t': '#136A43' } : sign(O.balance) < 0 ? { '--c': '#D2493A', '--t': '#A3291D' } : { '--c': '#9FB0C6', '--t': '#142B4A' },
+      inM: `${fmt('0')} ${O.currency}`, outM: `${fmt('0')} ${O.currency}`, inN: noTransfers, outN: noTransfers,
+      pct: `${O.pct}%`, pctSince: fd(rates.filter((r) => r.from <= today).pop()?.from ?? rates[0]?.from ?? ''),
+      pctHist: [...rates].reverse().map((x, i, arr) => {
+        const next = i > 0 ? arr[i - 1]!.from : null;
+        const current = x.from <= today && (!next || next > today);
+        return { range: `من ${fd(x.from)}${next ? ` حتى ${fd(next)}` : x.from > today ? ' (لم تبدأ بعد)' : ' حتى الآن'}`, pct: `${x.pct}%`, pill: current ? 'pill teal amt' : 'pill neutral amt' };
+      }),
+      status: O.active ? 'نشط' : 'موقوف', statusPill: O.active ? 'pill ok' : 'pill neutral',
+      stopLabel: O.active ? 'إيقاف المكتب' : 'تفعيل المكتب', canDelete: !O.hasMovements,
+    },
+    togglePhone: () => setShowPhone((v) => !v),
+    // كشف الحساب
+    bsName: O?.name ?? '', bsCur: O?.currency ?? '', bsRange: `${bsFrom ? fd(bsFrom) : 'بداية الحساب'} – ${bsTo ? fd(bsTo) : 'اليوم'}`,
+    bsFrom, bsTo, bsQ,
+    bsOnFrom: (e: { target: { value: string } }) => setBsFrom(e.target.value),
+    bsOnTo: (e: { target: { value: string } }) => setBsTo(e.target.value),
+    bsOnQ: (e: { target: { value: string } }) => setBsQ(e.target.value),
+    bsPresets: PRE.map(([label, from, to]) => {
+      const on = bsFrom === from && bsTo === to;
+      return { label, cls: on ? 'on' : '', pressed: on ? 'true' : 'false', go: () => { setBsFrom(from); setBsTo(to); } };
+    }),
+    bsSortLabel: bsDesc ? 'الترتيب: الأحدث أولاً' : 'الترتيب: الأقدم أولاً', bsToggleSort: () => setBsDesc((v) => !v),
+    bsSearching: !!bsQ.trim(),
+    bsOpenDate: fd(bsFrom && O && bsFrom > O.openingDate ? bsFrom : O?.openingDate ?? ''), bsOpenBal: fmt(openBal), bsOpenSide: side(openBal),
+    bsRows: [], bsEmpty: true, bsDr: fmt('0'), bsCr: fmt('0'), bsCount: 'لا حركات',
+    bsClose: fmt(openBal), bsCloseSide: side(openBal), bsCloseDate: fd(bsTo || today),
+    // النوافذ
+    m, hasErr: !!err, err, closeM,
+    isAdd: modal === 'add', isEdit: modal === 'edit', isPct: modal === 'pct',
+    mName: setField('name'), mPhone: setField('phone'), mCur: setField('cur'), mPct: setField('pct'),
+    mOpen: setField('open'), mOpenDate: setField('openDate'), mFrom: setField('from'),
+    sideChips: [['له', 'له (مستحق للمكتب)'], ['عليه', 'عليه (مستحق لنا)']].map(([value, label]) => {
+      const on = m.side === value;
+      return { label, cls: `chipf${on ? ' on' : ''}`, pressed: on ? 'true' : 'false', go: () => setM((old) => ({ ...old, side: value! })) };
+    }),
+    openAdd: () => { setModal('add'); setErr(''); setFlash(''); setM({ name: '', phone: '', cur: curs[0] ?? 'USD', pct: '0', open: '', side: 'له', openDate: today }); },
+    saveAdd: () => {
+      if (!String(m.name ?? '').trim()) return setErr('اكتب اسم المكتب.');
+      const name = m.name!.trim();
+      return submit(
+        async () => {
+          await api('POST', '/api/offices', { name, phone: m.phone, currency: m.cur, pct: m.pct, ...openingBody() });
+          return `أُضيف ${name}.`;
+        },
+        (fresh) => fresh.find((o) => o.name === name.replace(/\s+/g, ' '))?.id,
+      );
+    },
+    openEdit: () => {
+      if (!O) return;
+      setModal('edit'); setErr(''); setFlash('');
+      setM({
+        name: O.name, phone: O.phone ?? '', openLocked: O.hasMovements ? '1' : '',
+        open: sign(O.openingBalance) === 0 ? '' : fmt(O.openingBalance), side: sign(O.openingBalance) < 0 ? 'عليه' : 'له', openDate: O.openingDate,
+      });
+    },
+    saveEdit: () => {
+      if (!O) return undefined;
+      if (!String(m.name ?? '').trim()) return setErr('اكتب اسم المكتب.');
+      return submit(async () => {
+        await api('PATCH', `/api/offices/${O.id}`, { name: m.name, phone: m.phone, ...(O.hasMovements ? {} : openingBody()) });
+        return `حُفظت بيانات ${m.name!.trim()}`;
+      });
+    },
+    openPct: () => { if (O) { setModal('pct'); setErr(''); setFlash(''); setM({ pct: O.pct, from: today }); } },
+    savePct: () => {
+      if (!O) return undefined;
+      if (!String(m.pct ?? '').trim()) return setErr('اكتب نسبة بين 0 و100.');
+      if (!m.from) return setErr('اختر تاريخ السريان.');
+      return submit(async () => {
+        await api('POST', `/api/offices/${O.id}/rate`, { pct: m.pct, from: m.from });
+        return `نسبة ${O.name} أصبحت ${m.pct!.trim()}% من ${fd(m.from!)}`;
+      });
+    },
+    askStop: () => { setModal('stop'); setErr(''); setFlash(''); },
+    askDelete: () => { setModal('del'); setErr(''); setFlash(''); },
+    confirm: !O ? null
+      : modal === 'stop' ? {
+          title: O.active ? 'إيقاف المكتب' : 'تفعيل المكتب', label: 'تأكيد', cls: 'btn pri',
+          text: O.active
+            ? `لن يظهر ${O.name} في قوائم اختيار المكتب عند تسجيل الحوالات الجديدة. رصيده وكشف حسابه يبقيان كما هما، ويمكن تفعيله لاحقاً.`
+            : `يعود ${O.name} للظهور في قوائم اختيار المكتب عند تسجيل الحوالات.`,
+          run: () => submit(async () => {
+            await api('POST', `/api/offices/${O.id}/active`, { active: !O.active });
+            return `${O.active ? 'أُوقف ' : 'فُعّل '}${O.name}`;
+          }),
+        }
+      : modal === 'del' ? {
+          title: 'حذف المكتب', label: 'حذف', cls: 'btn danger',
+          text: `يُحذف ${O.name} نهائياً مع سجل نسبته. لا توجد عليه أي حركة.`,
+          run: () => submit(async () => {
+            await api('DELETE', `/api/offices/${O.id}`);
+            return `حُذف ${O.name}.`;
+          }),
+        }
+      : null,
+  };
+  return <OfficesView vm={vm} />;
+}

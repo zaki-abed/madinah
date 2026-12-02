@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
 import { SESSION_COOKIE } from '../src/auth.js';
-import { formatAmount, parseAmount } from '../src/money.js';
+import { formatAmount, parseAmount, sharePercent } from '../src/money.js';
 import {
   addMovement,
   balanceOf,
@@ -322,7 +322,8 @@ describe('الخزائن', () => {
 
     const row = detail.accounts.find((a) => a.id === big.id)!;
     expect(row).toMatchObject({ balance: '250.0000', lastAmount: '-50.0000', type: 'PS_WALLET' });
-    expect(detail.accounts.reduce((sum, a) => sum + a.share, 0)).toBeGreaterThan(95);
+    // حصة الحساب من إجمالي الخزنة. (مجموع الحصص المقرّبة لا يُفحص: قاعدة الاختبار تتراكم فيها حسابات صغيرة حصتها تُقرَّب إلى صفر.)
+    expect(row.share).toBe(sharePercent('250', detail.total));
     expect(detail.moves.some((m) => m.amount === '-50.0000')).toBe(true);
 
     type Vaults = { key: string; total: string; name: string; top: unknown[] }[];

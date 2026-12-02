@@ -2,11 +2,15 @@ import { withTransaction, type Pool, type PoolClient } from './db.js';
 import {
   BUILTIN_PROVIDERS,
   DEMO_ACCOUNTS,
+  DEMO_CUSTOMERS,
+  DEMO_DEBT_OPS,
   DEMO_INTERNALS,
   DEMO_MEMBERS,
   DEMO_NOTE,
+  DEMO_OFFICES,
   DEMO_TRANSFERS,
   EXTRA_PROVIDERS,
+  type DemoDebtOp,
   type DemoInternal,
   type DemoTransfer,
 } from './scripts/demo-data.js';
@@ -26,6 +30,10 @@ export interface SeedReport {
   documents: number;
   operations: number;
   cancelled: number;
+  customers: number;
+  /** حوالات الدين والسداد على الزبائن التجريبيين. */
+  debtOps: number;
+  offices: number;
   /** حركات لم تُضف (مثلاً بسبب بيانات موجودة غيّرت الأرصدة). */
   skipped: string[];
 }
@@ -46,7 +54,7 @@ export async function missingDemoMembers(pool: Pool): Promise<string[]> {
 
 export async function seedDemo(pool: Pool, options: SeedOptions): Promise<SeedReport> {
   const log = options.log ?? (() => undefined);
-  const report: SeedReport = { members: 0, providers: 0, accounts: 0, documents: 0, operations: 0, cancelled: 0, skipped: [] };
+  const report: SeedReport = { members: 0, providers: 0, accounts: 0, documents: 0, operations: 0, cancelled: 0, customers: 0, debtOps: 0, offices: 0, skipped: [] };
 
   // ───────────── فريق العمل: أحمد وهبة وزكي ─────────────
   for (const member of DEMO_MEMBERS) {
@@ -173,6 +181,66 @@ export async function seedDemo(pool: Pool, options: SeedOptions): Promise<SeedRe
     }
   }
 
+  // ───────────── الزبائن بديونهم الافتتاحية، ثم حوالات الدين والسداد (للزبائن الذين أُنشئوا الآن فقط) ─────────────
+  const newCustomers = new Map<string, string>();
+  for (const customer of DEMO_CUSTOMERS) {
+    await withTransaction(pool, actor, async (client) => {
+      if ((await client.query('SELECT 1 FROM customers WHERE full_name = $1', [customer.name])).rowCount) return;
+      const row = await client.query<{ id: string }>(
+        'INSERT INTO customers (full_name, phone, work, address, notes) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+        [customer.name, customer.phone, customer.work ?? null, customer.address ?? null, customer.notes ?? null],
+      );
+      for (const [currency, amount, daysAgo] of customer.openings ?? []) {
+        await client.query(
+          `INSERT INTO customer_opening_debts (customer_id, currency, amount, opening_date)
+           VALUES ($1, $2, $3, (now() AT TIME ZONE 'Asia/Jerusalem')::date - $4::int)`,
+          [row.rows[0]!.id, currency, amount, daysAgo],
+        );
+      }
+      newCustomers.set(customer.name, row.rows[0]!.id);
+      report.customers += 1;
+    });
+  }
+  if (newCustomers.size) {
+    const accountIds = await pool.query<{ id: string; provider: string; name: string; currency: string }>(
+      `SELECT ac.id, p.name AS provider, a.name, ac.currency
+       FROM account_currencies ac JOIN accounts a ON a.id = ac.account_id JOIN providers p ON p.id = a.provider_id`,
+    );
+    const accountOf = (key: string) => {
+      const currency = key.split('.').pop()!;
+      const account = DEMO_ACCOUNTS.find((a) => `${a.key}.${currency}` === key);
+      const row = accountIds.rows.find((r) => r.provider === account?.provider && r.name === account?.name && r.currency === currency);
+      if (!row) throw new Error(`الحساب ${key} غير موجود`);
+      return { id: row.id, currency };
+    };
+    const ordered = [...DEMO_DEBT_OPS].sort((x, y) => y.daysAgo - x.daysAgo || x.hour - y.hour);
+    for (const op of ordered.filter((o) => newCustomers.has(o.customer))) {
+      try {
+        await withTransaction(pool, actor, (client) => insertDebtOp(client, op, newCustomers.get(op.customer)!, accountOf));
+        report.debtOps += 1;
+        if (op.cancel) report.cancelled += 1;
+      } catch (error) {
+        report.skipped.push(`${op.kind === 'lend' ? 'دين' : 'سداد'} «${op.customer}» قبل ${op.daysAgo} يوماً: ${(error as Error).message}`);
+      }
+    }
+  }
+
+  // ───────────── المكاتب بنسبها وأرصدتها الافتتاحية ─────────────
+  for (const office of DEMO_OFFICES) {
+    await withTransaction(pool, actor, async (client) => {
+      if ((await client.query('SELECT 1 FROM offices WHERE name = $1', [office.name])).rowCount) return;
+      const row = await client.query<{ id: string; day: string }>(
+        `INSERT INTO offices (name, phone, currency, opening_balance, opening_date)
+         VALUES ($1, $2, $3, $4, (now() AT TIME ZONE 'Asia/Jerusalem')::date - $5::int) RETURNING id, opening_date::text AS day`,
+        [office.name, office.phone, office.currency, office.opening, office.openingDaysAgo],
+      );
+      await client.query('INSERT INTO office_commission_rates (office_id, rate, effective_from) VALUES ($1, $2, $3)', [
+        row.rows[0]!.id, office.pct, row.rows[0]!.day,
+      ]);
+      report.offices += 1;
+    });
+  }
+
   // ───────────── الحالات والجهة الموقوفة (بعد الحركات، وللحسابات التي أُنشئت الآن فقط) ─────────────
   await withTransaction(pool, actor, async (client) => {
     for (const account of DEMO_ACCOUNTS.filter((a) => a.status && created.has(a.key))) {
@@ -191,7 +259,8 @@ export async function seedDemo(pool: Pool, options: SeedOptions): Promise<SeedRe
 
   log(
     `أُضيف: ${report.members} أعضاء، ${report.providers} جهات، ${report.accounts} حسابات، ${report.documents} وثائق، ` +
-      `${report.operations} عملية (منها ${report.cancelled} ملغاة).`,
+      `${report.operations} عملية، ${report.customers} زبائن، ${report.debtOps} حوالة دين وسداد، ${report.offices} مكاتب ` +
+      `(الملغاة ${report.cancelled}).`,
   );
   for (const line of report.skipped) log(`لم تُضف: ${line}`);
   return report;
@@ -203,6 +272,52 @@ async function insertGroup(client: PoolClient, kind: string, at: Date, profit?: 
     [kind, at, profit?.[0] ?? null, profit?.[1] ?? null, DEMO_NOTE],
   );
   return row.rows[0]!.id;
+}
+
+/** حوالة بدين أو سداد دين: نفس ما يسجّله نموذج الحوالة، عبر قواعد القاعدة نفسها. */
+async function insertDebtOp(
+  client: PoolClient,
+  op: DemoDebtOp,
+  customerId: string,
+  accountOf: (key: string) => { id: string; currency: string },
+): Promise<void> {
+  const when = await client.query<{ at: Date }>(
+    `SELECT (date_trunc('day', now() AT TIME ZONE 'Asia/Jerusalem') - make_interval(days => $1::int) + make_interval(hours => $2::int)) AT TIME ZONE 'Asia/Jerusalem' AS at`,
+    [op.daysAgo, op.hour],
+  );
+  const moment = when.rows[0]!.at;
+  const group = await insertGroup(client, 'TRANSFER', moment);
+  const move = (type: 'IN' | 'OUT', key: string, amount: string, party: string | null, customer: string | null) => {
+    const account = accountOf(key);
+    return client.query(
+      `INSERT INTO transfers (group_id, type, amount, currency, party_name, source_account_currency_id, destination_account_currency_id, transfer_at, customer_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [group, type, amount, account.currency, party ?? 'زبون', type === 'OUT' ? account.id : null, type === 'IN' ? account.id : null, moment, customer],
+    );
+  };
+  if (op.kind === 'repay') {
+    await move('IN', op.in[0], op.in[1], null, customerId);
+    await client.query(
+      `INSERT INTO customer_debt_movements (group_id, customer_id, kind, currency, amount) VALUES ($1, $2, 'PAYMENT', $3, $4)`,
+      [group, customerId, accountOf(op.in[0]).currency, op.in[1]],
+    );
+  } else {
+    if (op.paid) await move('IN', op.paid[0], op.paid[1], null, customerId);
+    await move('OUT', op.out[0], op.out[1], op.out[2], null);
+    const currency = accountOf(op.out[0]).currency;
+    // الجنيه يُسجَّل ديناً بالدولار: الباقي ÷ السعر
+    await client.query(
+      `INSERT INTO customer_debt_movements (group_id, customer_id, kind, currency, amount, total_amount, source_amount, source_currency, rate)
+       SELECT $1, $2, 'DEBT', CASE WHEN $6::numeric IS NULL THEN $3 ELSE 'USD' END,
+              CASE WHEN $6::numeric IS NULL THEN rest ELSE round(rest / $6::numeric, 2) END, $4::numeric,
+              CASE WHEN $6::numeric IS NULL THEN NULL ELSE rest END, CASE WHEN $6::numeric IS NULL THEN NULL ELSE 'EGP' END, $6::numeric
+       FROM (SELECT $4::numeric - $5::numeric AS rest) x`,
+      [group, customerId, currency, op.total, op.paid?.[1] ?? '0', op.rate ?? null],
+    );
+  }
+  if (op.cancel) {
+    await client.query("UPDATE operation_groups SET cancelled_at = $2::timestamptz + interval '2 hours', cancel_reason = $3 WHERE id = $1", [group, moment, op.cancel]);
+  }
 }
 
 async function insertMovement(
