@@ -317,7 +317,7 @@ async function insertOfficeOp(
   };
   if (op.in) {
     await move('IN', op.in[0], op.in[1], null);
-    await client.query("INSERT INTO office_movements (group_id, office_id, kind) VALUES ($1, $2, 'IN')", [group, officeId]);
+    await client.query("INSERT INTO office_movements (group_id, office_id, kind, rate) VALUES ($1, $2, 'IN', $3)", [group, officeId, op.inRate ?? null]);
   }
   if (op.out) {
     await move('OUT', op.out[0], op.out[1], op.out[2]);

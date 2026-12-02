@@ -76,7 +76,7 @@ export function OfficesView({ vm }: { vm: any }) {
  <div className="g2">
   <div className="f"><label htmlFor="on">اسم المكتب (إلزامي)</label><input id="on" value={m.name} onChange={mName} placeholder="مثال: مكتب النور" /></div>
   <div className="f"><label htmlFor="ph">جوال / واتساب</label><input id="ph" className="en" value={m.phone} onChange={mPhone} style={{ textAlign: 'left' }} /></div>
-  <div className="f"><label htmlFor="ocur">عملة الحساب</label><select id="ocur" value={m.cur} onChange={mCur}>{curs.map((c: string) => (<option key={c} value={c}>{c}</option>))}</select></div>
+  <div className="f"><label htmlFor="ocur">عملة الحساب</label><input id="ocur" className="en ro" value="USD" readOnly style={{ fontWeight: '600' }} /></div>
   <div className="f"><label htmlFor="op">نسبة العمولة %</label><input id="op" className="amt" inputMode="decimal" value={m.pct} onChange={mPct} style={{ textAlign: 'left' }} /></div>
   <div className="f"><label htmlFor="ob">الرصيد الافتتاحي</label><input id="ob" className="amt" inputMode="decimal" value={m.open} onChange={mOpen} placeholder="0.00" style={{ textAlign: 'left' }} /></div>
   <div className="f"><label htmlFor="od">تاريخ الرصيد الافتتاحي</label><input id="od" type="date" value={m.openDate} max={today} onChange={mOpenDate} /></div>

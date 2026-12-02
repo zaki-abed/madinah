@@ -50,8 +50,8 @@ describe('إضافة مكتب', () => {
   });
 
   it('الرصيد الافتتاحي «عليه» يُحفظ سالباً، وبدونه صفر بتاريخ اليوم', async () => {
-    const owes = await create({ currency: 'USDT', pct: '0', opening: '200', side: 'عليه' });
-    expect(await get(owes.id)).toMatchObject({ currency: 'USDT', balance: '-200.0000', openingDate: day(0), pct: '0' });
+    const owes = await create({ pct: '0', opening: '200', side: 'عليه' });
+    expect(await get(owes.id)).toMatchObject({ currency: 'USD', balance: '-200.0000', openingDate: day(0), pct: '0' });
     const empty = await create({ pct: '' });
     expect(await get(empty.id)).toMatchObject({ balance: '0.0000', pct: '0' });
   });
@@ -69,17 +69,28 @@ describe('إضافة مكتب', () => {
     expect(await message({ name: unique('مكتب'), pct: '-1' })).toBe('نسبة العمولة يجب أن تكون بين 0 و100.');
     expect(await message({ name: unique('مكتب'), opening: '-5' })).toBe('الرصيد الافتتاحي يجب أن يكون رقماً موجباً، واختر له أو عليه.');
     expect(await message({ name: unique('مكتب'), opening: '5', openingDate: day(1) })).toBe('تاريخ الرصيد الافتتاحي لا يكون في المستقبل.');
-    expect((await api('POST', '/api/offices', { name: unique('مكتب'), currency: 'EGP' })).statusCode).toBe(400);
+  });
+
+  it('حساب المكتب بالدولار فقط، في الخادم وفي القاعدة', async () => {
+    for (const currency of ['USDT', 'ILS', 'EUR', 'EGP']) {
+      const response = await api('POST', '/api/offices', { name: unique('مكتب'), currency });
+      expect(response.statusCode).toBe(400);
+      expect(response.json().error.message).toBe('حساب المكتب بالدولار فقط.');
+    }
+    expect((await api('GET', '/api/offices')).json().currencies).toEqual(['USD']);
+    await expect(
+      db.app.query("INSERT INTO offices (name, currency) VALUES ($1, 'USDT')", [unique('مكتب')]),
+    ).rejects.toMatchObject({ code: 'MD028', message: 'حساب المكتب بالدولار فقط.' });
   });
 });
 
 describe('تعديل البيانات والرصيد الافتتاحي', () => {
   it('الاسم والجوال يُعدَّلان، والعملة لا تتغير', async () => {
-    const o = await create({ currency: 'ILS' });
+    const o = await create();
     const renamed = unique('مكتب معدّل');
-    expect((await api('PATCH', `/api/offices/${o.id}`, { name: renamed, phone: '', currency: 'USD' })).statusCode).toBe(200);
-    expect(await get(o.id)).toMatchObject({ name: renamed, phone: null, currency: 'ILS' });
-    await expect(db.app.query("UPDATE offices SET currency = 'USD' WHERE id = $1", [o.id])).rejects.toMatchObject({
+    expect((await api('PATCH', `/api/offices/${o.id}`, { name: renamed, phone: '', currency: 'ILS' })).statusCode).toBe(200);
+    expect(await get(o.id)).toMatchObject({ name: renamed, phone: null, currency: 'USD' });
+    await expect(db.app.query("UPDATE offices SET currency = 'ILS' WHERE id = $1", [o.id])).rejects.toMatchObject({
       code: 'MD028', message: 'عملة حساب المكتب لا تتغير بعد إنشائه، لأن كشف الحساب مسجّل بها.',
     });
   });

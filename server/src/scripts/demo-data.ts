@@ -217,7 +217,7 @@ export const DEMO_DEBT_OPS: DemoDebtOp[] = [
 /** مكتب تجريبي: الرصيد الافتتاحي موجب = له، سالب = عليه. اسم المكتب الأول بقرار 02/12/2026. */
 export const DEMO_OFFICES: { name: string; phone: string; currency: string; pct: string; opening: string; openingDaysAgo: number }[] = [
   { name: 'محمد أبو حامدة', phone: '+970 599 000 201', currency: 'USD', pct: '7', opening: '1485', openingDaysAgo: 45 },
-  { name: 'أبو كريم – مكتب القاسم', phone: '+970 592 000 202', currency: 'USDT', pct: '0', opening: '-200', openingDaysAgo: 45 },
+  { name: 'أبو كريم – مكتب القاسم', phone: '+970 592 000 202', currency: 'USD', pct: '0', opening: '-200', openingDaysAgo: 45 },
   { name: 'مكتب الأمل', phone: '+970 595 000 203', currency: 'USD', pct: '3', opening: '0', openingDaysAgo: 12 },
 ];
 
@@ -226,7 +226,7 @@ export const DEMO_OFFICES: { name: string; phone: string; currency: string; pct:
  *  - in فقط:   «حوّل لنا مبلغاً» وكله يُضاف لرصيده (العمولة عبر PayPal فقط).
  *  - in و out: حوّل لنا وسلّمنا منه. المستلم null = المكتب نفسه.
  *  - out فقط:  خصم من رصيده لدينا.
- *  - rate:     سعر الصرف عند التسليم بغير عملة المكتب.
+ *  - rate:     سعر الصرف عند التسليم بغير عملة المكتب (الدولار)، و inRate عند الاستلام بغيرها.
  */
 export interface DemoOfficeOp {
   daysAgo: number;
@@ -235,6 +235,7 @@ export interface DemoOfficeOp {
   in?: [account: string, amount: string];
   out?: [account: string, amount: string, party: string | null];
   rate?: string;
+  inRate?: string;
   cancel?: string;
 }
 
@@ -244,9 +245,9 @@ export const DEMO_OFFICE_OPS: DemoOfficeOp[] = [
   { daysAgo: 6, hour: 10, office: 'محمد أبو حامدة', in: ['pp.zaki.USD', '1500'], out: ['bop.karam.USD', '600', 'يوسف النجار'] },
   { daysAgo: 3, hour: 15, office: 'محمد أبو حامدة', in: ['pp.office.USD', '400'], cancel: 'حوالة مكررة' },
   { daysAgo: 2, hour: 13, office: 'محمد أبو حامدة', out: ['vf.ahmad.EGP', '5000', 'مستلم في القاهرة'], rate: '50' },
-  { daysAgo: 18, hour: 10, office: 'أبو كريم – مكتب القاسم', out: ['bin.main.USDT', '2000', null] },
-  { daysAgo: 9, hour: 11, office: 'أبو كريم – مكتب القاسم', in: ['kraken.USDT', '1500'] },
-  { daysAgo: 2, hour: 9, office: 'أبو كريم – مكتب القاسم', in: ['bin.main.USDT', '400'] },
+  { daysAgo: 18, hour: 10, office: 'أبو كريم – مكتب القاسم', out: ['bin.main.USDT', '2000', null], rate: '1' },
+  { daysAgo: 9, hour: 11, office: 'أبو كريم – مكتب القاسم', in: ['kraken.USDT', '1500'], inRate: '1' },
+  { daysAgo: 2, hour: 9, office: 'أبو كريم – مكتب القاسم', in: ['bin.main.USDT', '400'], inRate: '1.002' },
   { daysAgo: 8, hour: 10, office: 'مكتب الأمل', in: ['pp.office.USD', '650'] },
   { daysAgo: 4, hour: 12, office: 'مكتب الأمل', out: ['bop.karam.ILS', '2000', null], rate: '3.25' },
 ];

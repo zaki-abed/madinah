@@ -8,8 +8,8 @@ import { compareAmounts, parseAmount } from './money.js';
 // القواعد (العملة لا تتغير، قفل الرصيد الافتتاحي، الحذف لمكتب بلا حركات، تاريخ سريان النسبة)
 // تفرضها القاعدة في migration 0021 (MD028). حركات المكتب تُسجَّل من نموذج الحوالة (4د-2، migration 0023) وتظهر هنا في الكشف.
 
-/** عملات حساب المكتب كما في اللوحة. */
-export const OFFICE_CURRENCIES = ['USD', 'USDT', 'ILS', 'EUR'] as const;
+/** حساب المكتب بالدولار فقط (قرار 02/12/2026، يحل محل عملات اللوحة). تفرضه القاعدة أيضاً (0024). */
+export const OFFICE_CURRENCIES = ['USD'] as const;
 
 const uuid = z.string().uuid();
 const amountInput = z.union([z.string().max(40), z.number()]).optional();
@@ -18,7 +18,7 @@ const officeBody = z.object({
   name: z.string().trim().max(120).default(''),
   phone: z.string().trim().max(40).nullish(),
   /** عند الإضافة فقط. */
-  currency: z.enum(OFFICE_CURRENCIES).optional(),
+  currency: z.string().trim().max(10).optional(),
   /** نسبة العمولة الأولى، عند الإضافة فقط. */
   pct: amountInput,
   /** الرصيد الافتتاحي: مبلغ موجب مع «له» أو «عليه»، وتاريخه. */
@@ -125,13 +125,14 @@ export function registerOffices(app: FastifyInstance, pool: Pool): void {
     const body = parsed.data;
     return guarded(reply, async () => {
       const name = await readName(body.name, null);
+      if (body.currency && body.currency !== 'USD') throw new InputError('حساب المكتب بالدولار فقط.');
       const pct = readPct(body.pct === undefined || String(body.pct).trim() === '' ? '0' : body.pct);
       if (pct === null) throw new InputError('نسبة العمولة يجب أن تكون بين 0 و100.');
       const opening = await readOpening(body);
       const id = await withTransaction(pool, request.user!.id, async (client) => {
         const created = await client.query<{ id: string }>(
           'INSERT INTO offices (name, phone, currency, opening_balance, opening_date) VALUES ($1, $2, $3, $4, $5) RETURNING id',
-          [name, body.phone ?? null, body.currency ?? 'USD', opening.balance, opening.date],
+          [name, body.phone ?? null, 'USD', opening.balance, opening.date],
         );
         // النسبة الأولى تسري من تاريخ الرصيد الافتتاحي: تغطي كل حوالات المكتب
         await client.query('INSERT INTO office_commission_rates (office_id, rate, effective_from) VALUES ($1, $2, $3)', [
