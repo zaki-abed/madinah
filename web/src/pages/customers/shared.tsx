@@ -35,6 +35,8 @@ export interface Customer {
   openings: CustomerOpening[];
   lastDate: string | null;
   lastNumber: string | null;
+  /** آخر حركة دين أو سداد سارية. */
+  lastDebt: { date: string; kind: 'debt' | 'pay'; amount: string; currency: string; sourceAmount: string | null } | null;
 }
 
 export const fmtD = (date: string) => date.split('-').reverse().join('/');

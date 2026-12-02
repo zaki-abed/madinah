@@ -8,7 +8,7 @@ import { TransfersListView } from './TransfersListView';
 
 // شاشة «الحوالات» (لوحة TransfersList.dc.html): سجل الحوالات والنقل الداخلي، والإلغاء مع سبب إلزامي.
 // المنطق منقول من منطق اللوحة بنفس الأسماء. لا تعديل ولا حذف: التصحيح بالإلغاء ثم إدخال عملية جديدة.
-// المكتب والزبون المسجّل والدين في المرحلة الرابعة: كل الأطراف هنا زبائن عابرون.
+// الأطراف زبائن مسجّلون أو عابرون (المكاتب في 4د). الدين وسداده يظهران بشارة على العملية.
 
 interface Side {
   /** معرّف الزبون المسجّل، أو null للزبون العابر. */
@@ -37,6 +37,19 @@ interface Operation {
   in: Side | null;
   out: Side | null;
   discount: string | null;
+  /** حركة الدين المربوطة بالعملية: دين على الزبون، أو سداد دين. */
+  debt: {
+    kind: 'debt' | 'pay';
+    customerId: string;
+    name: string;
+    phone: string;
+    amount: string;
+    currency: string;
+    total: string | null;
+    sourceAmount: string | null;
+    sourceCurrency: string | null;
+    rate: string | null;
+  } | null;
 }
 
 interface ListData {
@@ -120,11 +133,11 @@ export function TransfersList() {
     // طرف الحوالة زبون مسجّل أو عابر (المكاتب في 4د)، والنقل الداخلي بلا طرف
     const sides = r.kind === 'tr' ? [r.in, r.out].filter((side) => side !== null) : [];
     if (party === '@walk' && !sides.some((side) => !side.customerId)) return false;
-    if (party === '@customer' && !sides.some((side) => !!side.customerId)) return false;
+    if (party === '@customer' && !r.debt && !sides.some((side) => !!side.customerId)) return false;
     if (plat && r.in?.provider !== plat && r.out?.provider !== plat) return false;
     if (cur && r.in?.currency !== cur && r.out?.currency !== cur) return false;
     if (text) {
-      const hay = [r.number, r.in?.name, r.out?.name, r.in?.phone, r.out?.phone, r.in?.account, r.out?.account].filter(Boolean).join(' ').toLowerCase();
+      const hay = [r.number, r.in?.name, r.out?.name, r.debt?.name, r.in?.phone, r.out?.phone, r.debt?.phone, r.in?.account, r.out?.account].filter(Boolean).join(' ').toLowerCase();
       if (!hay.includes(text)) return false;
     }
     return true;
@@ -150,16 +163,21 @@ export function TransfersList() {
       pNote = 'بدون خصم';
     }
     if (x) pStyle = STRIKE;
+    // «لم نستلم شيئاً»: لا حركة دخول، والطرف هو الزبون صاحب الدين
+    const fromId = r.in?.customerId ?? r.debt?.customerId ?? null;
+    const debtText = !r.debt ? ''
+      : r.debt.kind === 'pay' ? `سداد دين ${m2(r.debt.amount)} ${r.debt.currency}`
+        : `دين ${m2(r.debt.amount)} ${r.debt.currency}${r.debt.rate ? ` · ${m2(r.debt.sourceAmount!)} ${r.debt.sourceCurrency} بسعر ${r.debt.rate}` : ''}`;
     return {
       id: r.number, type: isInt ? 'نقل داخلي' : 'حوالة', tcls: isInt ? 'tp in' : 'tp tr',
       date: showDate(r.date), time: r.time, by: r.by ?? '—',
-      fName: isInt ? 'حساب المكتب' : (r.in?.name ?? '—'), fKind: isInt ? r.in?.currency : r.in?.customerId ? 'زبون مسجّل' : 'زبون عابر',
-      fLink: !isInt && !!r.in?.customerId, fNoLink: isInt || !r.in?.customerId, fHref: `/clients/${r.in?.customerId ?? ''}`,
-      tName: isInt ? 'حساب المكتب' : (r.out?.name ?? '—'), tKind: isInt ? r.out?.currency : r.out?.customerId ? 'زبون مسجّل' : 'زبون عابر',
+      fName: isInt ? 'حساب المكتب' : (r.in?.name ?? r.debt?.name ?? '—'), fKind: isInt ? r.in?.currency : fromId ? 'زبون مسجّل' : 'زبون عابر',
+      fLink: !isInt && !!fromId, fNoLink: isInt || !fromId, fHref: `/clients/${fromId ?? ''}`,
+      tName: isInt ? 'حساب المكتب' : (r.out?.name ?? '—'), tKind: isInt ? r.out?.currency : !r.out ? '' : r.out.customerId ? 'زبون مسجّل' : 'زبون عابر',
       tLink: !isInt && !!r.out?.customerId, tNoLink: isInt || !r.out?.customerId, tHref: `/clients/${r.out?.customerId ?? ''}`,
-      hasDebt: false, debt: '',
-      inAmt: r.in ? `${m2(r.in.amount)} ${r.in.currency}` : '—', inAcc: r.in?.account ?? '',
-      outAmt: r.out ? `${m2(r.out.amount)} ${r.out.currency}` : '—', outAcc: r.out?.account ?? '',
+      hasDebt: !!r.debt && !x, debt: debtText,
+      inAmt: r.in ? `${m2(r.in.amount)} ${r.in.currency}` : '—', inAcc: r.in?.account ?? (r.debt?.kind === 'debt' ? 'لم نستلم · سُجّل ديناً' : ''),
+      outAmt: r.out ? `${m2(r.out.amount)} ${r.out.currency}` : '—', outAcc: r.out?.account ?? (r.debt?.kind === 'pay' ? 'دفعة على دين' : ''),
       reason: x ? `السبب: ${r.cancelReason}` : '',
       inStyle: x ? STRIKE : { color: '#136A43' }, outStyle: x ? STRIKE : { color: '#A3291D' },
       pAmt, pNote, pStyle,
@@ -222,6 +240,14 @@ export function TransfersList() {
         lines: [
           sideLine(vT.kind === 'int' ? 'وصل إلى' : 'استلمنا من', vT.in, '+', vT.kind === 'int'),
           sideLine(vT.kind === 'int' ? 'خرج من' : 'سلّمنا إلى', vT.out, '−', vT.kind === 'int'),
+          vT.debt
+            ? {
+                k: vT.debt.kind === 'pay' ? 'سداد دين' : 'دين على الزبون',
+                amt: `${vT.debt.kind === 'pay' ? '−' : '+'}${m2(vT.debt.amount)} ${vT.debt.currency}`,
+                sub: [vT.debt.name, vT.debt.kind === 'debt' && vT.debt.total ? `المبلغ الكلي ${m2(vT.debt.total)} ${vT.debt.sourceCurrency ?? vT.debt.currency}` : null,
+                  vT.debt.rate ? `الباقي ${m2(vT.debt.sourceAmount!)} ${vT.debt.sourceCurrency} بسعر ${vT.debt.rate}` : null].filter(Boolean).join(' · '),
+              }
+            : null,
           isPositive(vT.profit) ? { k: 'ربح صافي', amt: `+${m2(vT.profit!)} ${vT.profitCurrency}`, sub: `${profitDest(vT.profitCurrency)} · خارج رأس المال` } : null,
           vT.kind === 'int' ? { k: 'الخصم', amt: isPositive(vT.discount) ? `${m2(vT.discount!)} ${vT.out?.currency ?? ''}` : '—', sub: isPositive(vT.discount) ? 'تكلفة · ليس ربحاً' : 'بدون خصم' } : null,
           { k: 'المنفّذ', v: vT.by ?? '—' },
@@ -260,7 +286,7 @@ export function TransfersList() {
     hasMore: shownN < list.length, moreText: `عرض ${Math.min(20, list.length - shownN)} إضافية`,
     more: () => setShown(shown + 20), showAll: () => setShown(list.length),
     isCancel: !!cT, cId: cT?.number ?? '',
-    cDesc: cT ? `${cT.kind === 'int' ? 'نقل داخلي' : (cT.in?.name || cT.out?.name || 'حوالة')} · ${showDate(cT.date)}` : '',
+    cDesc: cT ? `${cT.kind === 'int' ? 'نقل داخلي' : (cT.in?.name || cT.debt?.name || cT.out?.name || 'حوالة')} · ${showDate(cT.date)}` : '',
     cReason, onReason: (e: { target: { value: string } }) => setCReason(e.target.value),
     hasErr: !!err, err, closeCancel: () => { setCId(null); setErr(''); },
     saveCancel, saving,

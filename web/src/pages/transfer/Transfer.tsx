@@ -7,8 +7,9 @@ import { errorMessage } from '../accounts/data';
 import { TransferView } from './TransferView';
 
 // شاشة «حوالة جديدة» (لوحة Transfer.dc.html). المنطق منقول من منطق اللوحة بنفس الأسماء.
-// كل طرف زبون عابر (بالاسم) أو زبون مسجّل من قائمة الزبائن (4أ). الدين وسداده في 4ب والمكتب في 4د،
-// وأقسامها في العرض مخفية الآن (قيمها هنا ثابتة).
+// كل طرف زبون عابر (بالاسم) أو زبون مسجّل من قائمة الزبائن. المكتب في 4د، وأقسامه في العرض مخفية الآن.
+// الدين وسداده (4ب، قرار 02/12/2026): الدين بعملة ما سلّمناه، و«استلمنا جزءاً» بنفس العملة،
+// والجنيه يُسجَّل ديناً بالدولار بسعر صرف. الحساب النهائي والتحقق في الخادم والقاعدة، وهنا المعاينة.
 
 interface TransferAccount {
   id: string;
@@ -23,7 +24,7 @@ interface RegisteredCustomer {
   name: string;
   phone: string;
   active: boolean;
-  debts: { currency: string }[];
+  debts: { currency: string; amount: string }[];
 }
 
 const CURRENCIES = ['USD', 'USDT', 'ILS', 'JOD', 'EGP', 'EUR'];
@@ -31,6 +32,9 @@ const NAMES: Record<string, string> = { USD: 'دولار أمريكي', USDT: '�
 const GREEN = { color: '#136A43' };
 const RED = { color: '#A3291D' };
 const TEAL = { color: '#0A5F56' };
+const YELLOW = { color: '#7A5200' };
+/** عملات الدين. ما سلّمناه بالجنيه يُسجَّل ديناً بالدولار. */
+const DEBT_CURRENCIES = ['USD', 'ILS', 'JOD', 'EUR'];
 const AMOUNT = /^\d{1,14}(\.\d{1,4})?$/;
 
 /** مبلغ أدخله المستخدم نصاً عشرياً، أو '0' إن لم يكن رقماً. */
@@ -43,7 +47,7 @@ const m2 = (value: string) => formatAmount(value).replace('−', '-');
 const nowLocal = () =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date()).replace(' ', 'T');
 
-/** القيم الثابتة لأقسام 4ب و4د (المكتب، الدين وسداده): مخفية الآن. */
+/** القيم الثابتة لأقسام 4د (المكتب): مخفية الآن. */
 const PHASE_FOUR: Record<string, unknown> = {
   fromIsParty: false, toIsParty: false, fromParty: '', toParty: '',
   setFromParty: () => undefined, setToParty: () => undefined, setFromCustomer: () => undefined, setToCustomer: () => undefined,
@@ -55,12 +59,7 @@ const PHASE_FOUR: Record<string, unknown> = {
   ouAll: '', ouPart: '', ouBal: '', setOuAll: () => undefined, setOuPart: () => undefined, setOuBal: () => undefined,
   needRate: false, offCurX: '', offRate: '', onOffRate: () => undefined, offRateFmt: '', convFmt: '', hasRate: false, noRate: false, rateLbl: '',
   showOffBox: false, offBoxName: '', offLines: [], offBefore: '', offAfter: '', offAfterSide: '', offAfterPill: '', offAfterStyle: {}, offErr: '',
-  showKind: false, custDebtCells: [], kNormal: '', kRepay: '', setKNormal: () => undefined, setKRepay: () => undefined,
-  showRecvQ: false, rFull: 'on', rPart: '', rNone: '', setFull: () => undefined, setPart: () => undefined, setNone: () => undefined,
-  showNone: false, isPart: false, isNone: false, showTotal: false, total: '', onTotal: () => undefined, totalCur: 'USD', onTotalCur: () => undefined,
-  totalFmt: '', remainFmt: '', curList: CURRENCIES,
-  hasDebt: false, debtIsEgp: false, debtRate: '', onDebtRate: () => undefined, debtFinal: '', debtFinalCur: '', debtBefore: '', debtAfter: '', debtError: '',
-  isRepay: false, repBefore: '', repAfter: '', repError: '',
+  curList: CURRENCIES, onTotalCur: () => undefined,
 };
 
 export function Transfer() {
@@ -81,6 +80,11 @@ export function Transfer() {
   const [toPhone, setToPhone] = useState('');
   const [toAcc, setToAcc] = useState('');
   const [toAmt, setToAmt] = useState('');
+  // 4ب: نوع العملية (حوالة أو سداد دين)، وهل استلمنا المبلغ، والمبلغ الكلي، وسعر صرف دين الجنيه
+  const [kind, setKind] = useState<'normal' | 'repay'>('normal');
+  const [recvState, setRecvState] = useState<'full' | 'part' | 'none'>('full');
+  const [total, setTotal] = useState('');
+  const [debtRate, setDebtRate] = useState('');
   const [profit, setProfit] = useState('');
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
@@ -120,29 +124,84 @@ export function Transfer() {
   const outAccount = accounts?.find((a) => a.id === toAcc);
   const fromCur = inAccount?.currency ?? '';
   const toCur = outAccount?.currency ?? '';
-  const fa = num(fromAmt);
-  const ta = num(toAmt);
   const touch = () => {
     setErrors([]);
     setDone('');
   };
+  const positive = (value: string) => /[1-9]/.test(value);
+
+  // الزبون المسجّل في «استلمنا من»: عليه يُسجَّل الدين ومنه السداد
+  const debtor = customers.find((c) => c.id === fromCust);
+  const D = [...(debtor?.debts ?? [])].sort((a, b) => DEBT_CURRENCIES.indexOf(a.currency) - DEBT_CURRENCIES.indexOf(b.currency));
+  const debtIn = (currency: string) => D.find((d) => d.currency === currency)?.amount ?? '0';
+  const isCust = !!debtor;
+  const repay = isCust && D.length > 0 && kind === 'repay';
+  const recv = isCust && !repay ? recvState : 'full';
+  const isPart = recv === 'part';
+  const isNone = recv === 'none';
+  const showRecv = !isNone;
+  const showDeliver = !repay;
+  const fa = showRecv ? num(fromAmt) : '0';
+  const ta = showDeliver ? num(toAmt) : '0';
+
+  // الدين: بعملة ما سلّمناه. الباقي = المبلغ الكلي − ما دفعه الزبون.
+  const hasDebt = isCust && !repay && recv !== 'full';
+  const totalV = num(total);
+  const restRaw = isNone ? totalV : sumAmounts([totalV, `-${fa}`]);
+  const rest = restRaw.startsWith('-') ? '0' : restRaw;
+  const debtIsEgp = hasDebt && toCur === 'EGP';
+  const dRate = num(debtRate);
+  const finalCur = debtIsEgp ? 'USD' : toCur;
+  // معاينة فقط: المبلغ المسجَّل يحسبه الخادم بحساب numeric
+  const finalAmt = debtIsEgp ? (positive(dRate) ? (Number(rest) / Number(dRate)).toFixed(2) : '0') : rest;
+  const dBefore = debtIn(finalCur);
+  let debtError = '';
+  if (hasDebt) {
+    if (!outAccount) debtError = 'اختر الحساب الذي خرجت منه الحوالة: الدين بعملة ما سلّمناه.';
+    else if (!debtIsEgp && !DEBT_CURRENCIES.includes(toCur)) debtError = `لا يُسجَّل دين بعملة ${toCur}. عملات الدين: USD · ILS · JOD · EUR، والجنيه يُسجَّل بالدولار.`;
+    else if (!positive(totalV)) debtError = 'أدخل المبلغ الكلي للحوالة.';
+    else if (isPart && !positive(fa)) debtError = 'أدخل المبلغ الذي دفعه الزبون، أو اختر «لم نستلم شيئاً».';
+    else if (isPart && (restRaw.startsWith('-') || !positive(restRaw))) debtError = 'المبلغ المدفوع يساوي الكلي أو أكبر منه. اختر «استلمنا كامل المبلغ».';
+    else if (debtIsEgp && !positive(dRate)) debtError = 'أدخل سعر صرف صحيح.';
+  }
+
+  // سداد دين: بنفس عملة الدين، ولا يتجاوزه
+  const repBefore = debtIn(fromCur);
+  let repError = '';
+  if (repay) {
+    if (!inAccount) repError = `اختر الحساب الذي دخلت عليه الدفعة، بعملة الدين (${D.map((d) => d.currency).join('، ')}).`;
+    else if (!positive(repBefore)) repError = `لا يوجد على الزبون دين بـ ${fromCur}. اختر حساباً بعملة الدين (${D.map((d) => d.currency).join('، ')}).`;
+    else if (!positive(fa)) repError = 'أدخل المبلغ المسدَّد.';
+    else if (sumAmounts([repBefore, `-${fa}`]).startsWith('-')) repError = `المبلغ أكبر من الدين (${m2(repBefore)} ${fromCur}).`;
+  }
+  const repAfterRaw = sumAmounts([repBefore, `-${fa}`]);
+
+  /** تغيّر الزبون في «استلمنا من»: يرجع النموذج إلى حوالة عادية مستلمة كاملة. */
+  const resetDebt = () => {
+    setKind('normal');
+    setRecvState('full');
+  };
+  /** «استلمنا جزءاً» بعملة ما سلّمناه: حساب الاستلام من حسابات تلك العملة فقط. */
+  const keepInCurrency = (currency: string) => {
+    if (inAccount && currency && inAccount.currency !== currency) setFromAcc('');
+  };
 
   // الربح: بـ USDT إن كان في أحد الطرفين USDT، وإلا بالدولار
-  const hasUsdt = fromCur === 'USDT' || toCur === 'USDT';
+  const hasUsdt = (showRecv && fromCur === 'USDT') || (showDeliver && toCur === 'USDT');
   const profitText = profit.replace(/[,\s]/g, '');
   const profitError = profitText.startsWith('-') ? 'الربح لا يمكن أن يكون سالباً.' : '';
   const pv = num(profit);
   const hasProfit = /[1-9]/.test(pv);
-  const hasDiff = fromCur === 'USDT' && toCur === 'USDT';
+  const hasDiff = showRecv && showDeliver && fromCur === 'USDT' && toCur === 'USDT';
 
   // التسليم لا يتجاوز رصيد الحساب (مع ما دخل عليه في الحوالة نفسها)
   const available = outAccount ? (inAccount?.id === outAccount.id ? sumAmounts([outAccount.balance, fa]) : outAccount.balance) : '0';
-  const overdraft = !!outAccount && /[1-9]/.test(ta) && sumAmounts([available, `-${ta}`]).startsWith('-');
+  const overdraft = showDeliver && !!outAccount && /[1-9]/.test(ta) && sumAmounts([available, `-${ta}`]).startsWith('-');
 
   /** حقل الزبون في كل طرف: بحث في قائمة الزبائن بالاسم أو الجوال، أو استعمال الاسم المكتوب كزبون عابر. */
   const combo = (
     p: 'f' | 't', text: string, setText: (v: string) => void, custId: string | null, setCust: (v: string | null) => void,
-    open: boolean, setOpen: (v: boolean) => void, phone: string, setPhone: (v: string) => void,
+    open: boolean, setOpen: (v: boolean) => void, phone: string, setPhone: (v: string) => void, changed: () => void = () => undefined,
   ) => {
     const query = text.trim();
     const digits = query.replace(/\s/g, '');
@@ -153,16 +212,16 @@ export function Transfer() {
     const needName = !registered && !query;
     return {
       [`${p}Q`]: text,
-      [`${p}OnQ`]: (e: { target: { value: string } }) => { setText(e.target.value); setCust(null); setOpen(true); touch(); },
+      [`${p}OnQ`]: (e: { target: { value: string } }) => { setText(e.target.value); setCust(null); setOpen(true); changed(); touch(); },
       [`${p}Open`]: () => setOpen(true),
       [`${p}Blur`]: (e: { currentTarget: Node; relatedTarget: Node | null }) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); },
       [`${p}Show`]: open,
       [`${p}Matches`]: matches.map((c) => ({
         name: c.name, phone: c.phone, debt: c.debts.length ? 'عليه دين' : '',
-        pick: () => { setCust(c.id); setText(c.name); setOpen(false); touch(); },
+        pick: () => { setCust(c.id); setText(c.name); setOpen(false); changed(); touch(); },
       })),
       [`${p}NoMatch`]: !matches.length,
-      [`${p}UseWalk`]: () => { if (!query) return; setCust(null); setOpen(false); },
+      [`${p}UseWalk`]: () => { if (!query) return; setCust(null); setOpen(false); changed(); },
       [`${p}WalkText`]: query ? `استخدام «${query}» كزبون عابر (بدون حفظ في القائمة)` : 'اكتب اسم الزبون العابر أولاً',
       [`${p}Tag`]: registered ? 'زبون مسجّل' : 'زبون عابر',
       [`${p}TagCls`]: registered ? 'pill ok' : 'pill neutral',
@@ -176,16 +235,20 @@ export function Transfer() {
     };
   };
 
+  const custName = fromName.trim() || 'زبون عابر';
   const sumRows: any[] = [
-    { k: 'استلمنا', v: `+${m2(fa)} ${fromCur}`, s: GREEN },
-    { k: 'سلّمنا', v: `−${m2(ta)} ${toCur}`, s: RED },
+    { k: 'استلمنا', v: isNone ? 'لم نستلم شيئاً' : `+${m2(fa)} ${fromCur}`, s: isNone ? {} : GREEN },
+    { k: 'سلّمنا', v: showDeliver ? `−${m2(ta)} ${toCur}` : 'لا يوجد تسليم', s: showDeliver ? RED : {} },
   ];
-  if (hasProfit) sumRows.push({ k: `الربح ← ${hasUsdt ? 'صندوق ربح USDT' : 'الأرباح العادية'}`, v: `+${m2(pv)} ${hasUsdt ? 'USDT' : 'USD'}`, s: TEAL });
-  const moves: any[] = [
-    { t: 'دخول', where: inAccount?.title ?? '—', amt: `+${m2(fa)} ${fromCur}`, sym: '+', dot: { background: '#E2F4EC', color: '#136A43' } },
-    { t: 'خروج', where: outAccount?.title ?? '—', amt: `−${m2(ta)} ${toCur}`, sym: '−', dot: { background: '#FBE7E5', color: '#A3291D' } },
-  ];
-  if (hasProfit) {
+  if (hasDebt) sumRows.push({ k: `دين على ${custName}`, v: `+${m2(finalAmt)} ${finalCur}`, s: YELLOW });
+  if (repay) sumRows.push({ k: `سداد دين ${custName}`, v: `−${m2(fa)} ${fromCur}`, s: GREEN });
+  if (!repay && hasProfit) sumRows.push({ k: `الربح ← ${hasUsdt ? 'صندوق ربح USDT' : 'الأرباح العادية'}`, v: `+${m2(pv)} ${hasUsdt ? 'USDT' : 'USD'}`, s: TEAL });
+  const moves: any[] = [];
+  if (showRecv) moves.push({ t: 'دخول', where: inAccount?.title ?? '—', amt: `+${m2(fa)} ${fromCur}`, sym: '+', dot: { background: '#E2F4EC', color: '#136A43' } });
+  if (showDeliver) moves.push({ t: 'خروج', where: outAccount?.title ?? '—', amt: `−${m2(ta)} ${toCur}`, sym: '−', dot: { background: '#FBE7E5', color: '#A3291D' } });
+  if (hasDebt) moves.push({ t: 'دين', where: `ملف ${custName}`, amt: `+${m2(finalAmt)} ${finalCur}`, sym: 'د', dot: { background: '#FDF0D5', color: '#7A5200' } });
+  if (repay) moves.push({ t: 'سداد', where: `ملف ${custName}`, amt: `−${m2(fa)} ${fromCur}`, sym: 'د', dot: { background: '#E2F4EC', color: '#136A43' } });
+  if (!repay && hasProfit) {
     moves.push({ t: 'ربح', where: hasUsdt ? 'صندوق ربح USDT' : 'الأرباح العادية', amt: `+${m2(pv)} ${hasUsdt ? 'USDT' : 'USD'} · خارج رأس المال`, sym: '★', dot: { background: '#DDF5F2', color: '#0A5F56' } });
   }
 
@@ -193,6 +256,8 @@ export function Transfer() {
     label: `${currency} — ${NAMES[currency]}`,
     accs: (accounts ?? []).filter((a) => a.currency === currency).map((a) => ({ id: a.id, name: a.title })),
   })).filter((g) => g.accs.length > 0);
+  // «استلمنا جزءاً»: حساب الاستلام من حسابات عملة ما سلّمناه فقط
+  const fromGroups = isPart && toCur ? groups.filter((g) => g.label.startsWith(`${toCur} `)) : groups;
 
   async function save() {
     if (busy) return;
@@ -201,15 +266,22 @@ export function Transfer() {
     try {
       const result = await api<{ number: string }>('POST', '/api/transfers', {
         at,
-        from: { customerId: fromCust ?? undefined, name: fromName, phone: fromPhone, accountId: fromAcc || undefined, amount: fromAmt },
-        to: { customerId: toCust ?? undefined, name: toName, phone: toPhone, accountId: toAcc || undefined, amount: toAmt },
-        profit,
+        kind: repay ? 'repay' : 'normal',
+        received: recv,
+        total: hasDebt ? total : undefined,
+        debtRate: debtIsEgp ? debtRate : undefined,
+        from: { customerId: fromCust ?? undefined, name: fromName, phone: fromPhone, accountId: (showRecv && fromAcc) || undefined, amount: showRecv ? fromAmt : undefined },
+        to: showDeliver ? { customerId: toCust ?? undefined, name: toName, phone: toPhone, accountId: toAcc || undefined, amount: toAmt } : {},
+        profit: repay ? undefined : profit,
         notes,
       });
-      const summary = `استلمنا ${m2(fa)} ${fromCur} من «${fromName.trim()}»، وسلّمنا ${m2(ta)} ${toCur} إلى «${toName.trim()}».`;
+      const got = isNone ? 'لم نستلم شيئاً' : `استلمنا ${m2(fa)} ${fromCur} من «${fromName.trim()}»`;
+      const summary = repay
+        ? `سداد دين: استلمنا ${m2(fa)} ${fromCur} من «${fromName.trim()}».`
+        : `${got}، وسلّمنا ${m2(ta)} ${toCur} إلى «${toName.trim()}».${hasDebt ? ` سُجّل على «${fromName.trim()}» دين ${m2(finalAmt)} ${finalCur}.` : ''}`;
       // نموذج نظيف للحوالة التالية
       setFromName(''); setFromPhone(''); setFromAmt(''); setToName(''); setToPhone(''); setToAmt(''); setProfit(''); setNotes('');
-      setFromCust(null); setToCust(null);
+      setFromCust(null); setToCust(null); setTotal(''); resetDebt();
       setAt(nowLocal());
       setErrors([]);
       await load();
@@ -230,19 +302,40 @@ export function Transfer() {
     errors: errors.length ? errors : overdraft ? [`المبلغ أكبر من رصيد حساب المصدر (${m2(available)} ${toCur}).`] : [],
     groups,
     // استلمنا من
-    fromCustomer: 'on', fromIsCustomer: true, fromWalk: !fromCust, cust: fromName.trim() || 'زبون عابر',
-    ...combo('f', fromName, setFromName, fromCust, setFromCust, fOpen, setFOpen, fromPhone, setFromPhone),
-    showRecv: true, fromAcc, onFromAcc: (e: { target: { value: string } }) => { setFromAcc(e.target.value); touch(); },
+    fromCustomer: 'on', fromIsCustomer: true, fromWalk: !fromCust, cust: custName, custHref: `/clients/${fromCust ?? ''}`,
+    ...combo('f', fromName, setFromName, fromCust, setFromCust, fOpen, setFOpen, fromPhone, setFromPhone, resetDebt),
+    // الدين وسداده
+    showKind: isCust && D.length > 0, custDebtCells: D.map((d) => ({ cur: d.currency, amt: m2(d.amount) })),
+    kNormal: repay ? '' : 'on', kRepay: repay ? 'on' : '',
+    setKNormal: () => { setKind('normal'); touch(); }, setKRepay: () => { setKind('repay'); setRecvState('full'); touch(); },
+    showRecvQ: isCust && !repay,
+    rFull: recv === 'full' ? 'on' : '', rPart: isPart ? 'on' : '', rNone: isNone ? 'on' : '',
+    setFull: () => { setRecvState('full'); touch(); },
+    setPart: () => { setRecvState('part'); keepInCurrency(toCur); touch(); },
+    setNone: () => { setRecvState('none'); touch(); },
+    showNone: isNone, isPart, isNone, showTotal: hasDebt,
+    total, onTotal: (e: { target: { value: string } }) => { setTotal(e.target.value); touch(); },
+    totalCur: toCur || '—', totalFmt: m2(totalV), remainFmt: m2(rest), fromGroups,
+    fromAccHint: isPart && toCur ? `حسابات ${toCur} فقط: بعملة ما سلّمناه` : 'كل الحسابات، مجمّعة حسب العملة',
+    hasDebt, debtIsEgp, debtRate, onDebtRate: (e: { target: { value: string } }) => { setDebtRate(e.target.value); touch(); },
+    debtFinal: `${m2(finalAmt)} ${finalCur}`, debtFinalCur: finalCur || '—', debtBefore: m2(dBefore),
+    debtAfter: `${m2(sumAmounts([dBefore, finalAmt]))} ${finalCur}`, debtError,
+    isRepay: repay, repBefore: `${m2(repBefore)} ${fromCur}`, repAfter: `${m2(repAfterRaw.startsWith('-') ? '0' : repAfterRaw)} ${fromCur}`, repError,
+    showRecv, fromAcc, onFromAcc: (e: { target: { value: string } }) => { setFromAcc(e.target.value); touch(); },
     fromAmt, onFromAmt: (e: { target: { value: string } }) => { setFromAmt(e.target.value); touch(); },
-    fromCur: fromCur || '—', fromAmtLbl: 'المبلغ المستلم', fromAmtHint: 'الصافي بعد رسوم المنصة', fromAmtFmt: m2(fa),
+    fromCur: fromCur || '—', fromAmtLbl: isPart ? 'المبلغ الذي دفعه الزبون' : repay ? 'المبلغ المسدَّد' : 'المبلغ المستلم', fromAmtHint: 'الصافي بعد رسوم المنصة', fromAmtFmt: m2(fa),
     // سلّمنا إلى
-    toCustomer: 'on', toIsCustomer: true, showDeliver: true, noDeliver: false, noDeliverText: '',
+    toCustomer: 'on', toIsCustomer: true, showDeliver, noDeliver: !showDeliver, noDeliverText: 'سداد دين: لا يوجد تسليم في هذه العملية.',
     ...combo('t', toName, setToName, toCust, setToCust, tOpen, setTOpen, toPhone, setToPhone),
-    toAcc, onToAcc: (e: { target: { value: string } }) => { setToAcc(e.target.value); touch(); },
+    toAcc, onToAcc: (e: { target: { value: string } }) => {
+      setToAcc(e.target.value);
+      if (isPart) keepInCurrency(accounts?.find((a) => a.id === e.target.value)?.currency ?? '');
+      touch();
+    },
     toAmtRo: false, toAmtEd: true, toAmtShown: toAmt, onToAmt: (e: { target: { value: string } }) => { setToAmt(e.target.value); touch(); },
     toAmtHint: outAccount ? `الرصيد المتاح ${m2(available)} ${toCur}` : '', toCur: toCur || '—', toAmtFmt: m2(ta),
     // الربح
-    showProfit: true, profit, onProfit: (e: { target: { value: string } }) => { setProfit(e.target.value); touch(); }, profitError,
+    showProfit: !repay, profit, onProfit: (e: { target: { value: string } }) => { setProfit(e.target.value); touch(); }, profitError,
     profitUnit: hasUsdt ? 'USDT' : 'USD', profitDest: hasUsdt ? 'صندوق ربح USDT' : 'الأرباح العادية',
     profitWhy: hasUsdt ? 'في الحوالة USDT، فالربح بالـ USDT' : 'لا يوجد USDT في الحوالة، فالربح بالدولار',
     hasDiff, diffFmt: m2(sumAmounts([fa, `-${ta}`])),

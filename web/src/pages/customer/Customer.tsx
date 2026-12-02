@@ -5,10 +5,11 @@ import { formatAmount } from '../../money';
 import '../../styles/customer.css';
 import '../../styles/customers-extra.css';
 import { errorMessage } from '../accounts/data';
+import { Statement } from './Statement';
 import { ageStr, CURRENCY_NAMES, CustomerDialog, daysBetween, fmtD, sortedDebts, type Customer as CustomerData } from '../customers/shared';
 
-// «ملف الزبون» (لوحة Customer.dc.html). المرحلة 4أ: العنوان، أرصدة الدين، وبطاقة «بيانات الزبون» مع «تعديل».
-// «إيقاف» و«حذف» بالقاعدة العامة (قرار 01/12/2026). كشف الحساب والإلغاء في 4ب، و«توحيد بالدولار» في 4ج.
+// «ملف الزبون» (لوحة Customer.dc.html): العنوان، أرصدة الدين، بطاقة «بيانات الزبون» مع «تعديل»، وكشف الحساب.
+// «إيقاف» و«حذف» بالقاعدة العامة (قرار 01/12/2026). «توحيد بالدولار» في 4ج.
 
 type Confirming = 'stop' | 'on' | 'del';
 
@@ -118,7 +119,7 @@ export function Customer() {
  })}
 </section>
 )}
-<p className="cap" style={{ margin: debts.length ? '-12px 0 0' : '0' }}>كل عملة دين مستقل ولا تُجمع العملات. الدين بالجنيه المصري يُسجَّل بالدولار.</p>
+<p className="cap" style={{ margin: debts.length ? '-12px 0 0' : '0' }}>كل عملة دين مستقل ولا تُجمع العملات. الدين بالجنيه المصري يُسجَّل بالدولار. تسديد دفعات الديون يتم من صفحة <Link to="/transfers/new" style={{ fontWeight: '600' }}>الحوالات</Link>، باختيار «سداد دين» في نموذج الحوالة.</p>
 
 <section className="card" style={{ overflow: 'hidden' }} aria-label="بيانات الزبون">
  <div className="tb"><h2 style={{ margin: '0', fontSize: '16px', lineHeight: '26px', fontWeight: '700' }}>بيانات الزبون</h2><div style={{ display: 'flex', gap: '6px' }}><button className="tb-b" type="button" onClick={() => { setEditing(true); setFlash(''); }}>تعديل</button></div></div>
@@ -131,6 +132,8 @@ export function Customer() {
   <div className="wide"><dt>ملاحظات</dt><dd style={{ fontWeight: '400', whiteSpace: 'pre-wrap' }}>{customer.notes ?? '—'}</dd></div>
  </dl>
 </section>
+
+<Statement customer={customer} today={today} onChanged={reload} />
 
 {editing && (
   <CustomerDialog

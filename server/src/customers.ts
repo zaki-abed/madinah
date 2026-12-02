@@ -6,7 +6,7 @@ import { compareAmounts, parseAmount } from './money.js';
 
 // الزبائن (المرحلة 4أ): لوحة Clients.dc.html وبطاقة «بيانات الزبون» من Customer.dc.html.
 // القواعد (الحذف لزبون بلا حركات، الزبون الموقوف، قفل الدين الافتتاحي) تفرضها القاعدة في migration 0016.
-// الدين من الحوالة وسداده وكشف الزبون في 4ب.
+// الدين من الحوالة وسداده (4ب) يُسجَّلان من نموذج الحوالة، وهنا كشف حساب الزبون.
 
 /** عملات دين الزبون بترتيب اللوحات. دين الجنيه يُسجَّل بالدولار. */
 export const DEBT_CURRENCIES = ['USD', 'ILS', 'JOD', 'EUR'] as const;
@@ -54,7 +54,14 @@ const SELECT_CUSTOMERS = `
                                                      'date', to_char(d.opening_date, 'YYYY-MM-DD'),
                                                      'locked', customer_currency_has_movements(c.id, d.currency)))
                    FROM customer_opening_debts d WHERE d.customer_id = c.id), '[]'::json) AS openings,
-         lt.date AS "lastDate", lt.number AS "lastNumber"
+         lt.date AS "lastDate", lt.number AS "lastNumber",
+         (SELECT json_build_object('date', to_char(m.business_date, 'YYYY-MM-DD'),
+                                   'kind', CASE m.kind WHEN 'DEBT' THEN 'debt' ELSE 'pay' END,
+                                   'amount', m.amount::text, 'currency', m.currency,
+                                   'sourceAmount', m.source_amount::text)
+          FROM customer_debt_movements m
+          WHERE m.customer_id = c.id AND m.cancelled_at IS NULL
+          ORDER BY m.movement_at DESC, m.id DESC LIMIT 1) AS "lastDebt"
   FROM customers c
   LEFT JOIN LATERAL (
     SELECT to_char(t.business_date, 'YYYY-MM-DD') AS date, g.number
@@ -144,6 +151,35 @@ export function registerCustomers(app: FastifyInstance, pool: Pool): void {
     const [found, now] = await Promise.all([pool.query(`${SELECT_CUSTOMERS} WHERE c.id = $1`, [request.params.id]), today()]);
     if (!found.rows[0]) return fail(reply, 404, 'NOT_FOUND', 'الزبون غير موجود.');
     return { today: now, customer: found.rows[0] };
+  });
+
+  // كشف حساب الزبون (لوحة Customer.dc.html): حركات الدين والسداد بكل العملات، ومعها الملغاة.
+  // الرصيد الجاري يُحسب في الواجهة من الدين الافتتاحي والحركات السارية بترتيبها.
+  app.get<{ Params: { id: string } }>('/api/customers/:id/statement', { preHandler: requireAuth }, async (request, reply) => {
+    if (!uuid.safeParse(request.params.id).success) return fail(reply, 404, 'NOT_FOUND', 'الزبون غير موجود.');
+    const exists = await pool.query('SELECT 1 FROM customers WHERE id = $1', [request.params.id]);
+    if (!exists.rowCount) return fail(reply, 404, 'NOT_FOUND', 'الزبون غير موجود.');
+    const entries = await pool.query(
+      `SELECT m.id, g.id AS "operationId", g.number AS ref,
+              to_char(m.business_date, 'YYYY-MM-DD') AS date,
+              to_char(m.movement_at AT TIME ZONE 'Asia/Jerusalem', 'HH24:MI') AS time,
+              CASE m.kind WHEN 'DEBT' THEN 'debt' ELSE 'pay' END AS kind,
+              m.currency, m.amount::text AS amount,
+              m.source_amount::text AS "sourceAmount", trim_scale(m.rate)::text AS rate,
+              (SELECT p.name || ' – ' || a.name
+               FROM transfers t
+               JOIN account_currencies ac ON ac.id = COALESCE(t.source_account_currency_id, t.destination_account_currency_id)
+               JOIN accounts a ON a.id = ac.account_id JOIN providers p ON p.id = a.provider_id
+               WHERE t.group_id = g.id AND t.type = (CASE m.kind WHEN 'DEBT' THEN 'OUT' ELSE 'IN' END)::movement_direction
+               ORDER BY t.id LIMIT 1) AS account,
+              m.cancelled_at IS NOT NULL AS cancelled, m.cancel_reason AS reason
+       FROM customer_debt_movements m
+       JOIN operation_groups g ON g.id = m.group_id
+       WHERE m.customer_id = $1
+       ORDER BY m.movement_at, m.id`,
+      [request.params.id],
+    );
+    return { entries: entries.rows };
   });
 
   app.post('/api/customers', { preHandler: requireAuth }, async (request, reply) => {
