@@ -29,7 +29,7 @@ export function TransferView({ vm }: { vm: any }) {
       <fieldset className="fs in">
         <legend style={{ padding: '0 8px', display: 'flex', alignItems: 'center', gap: '10px' }}><span className="dot" style={{ background: '#E2F4EC', color: '#136A43' }} aria-hidden="true">+</span><span style={{ fontSize: '18px', fontWeight: '700', color: '#136A43' }}>استلمنا من</span><span className="hint">أموال دخلت حسابات المكتب</span></legend>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'flex-start' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}><span style={{ fontSize: '13px', fontWeight: '600', color: '#4A5A70' }}>الطرف</span><div className="seg" role="group" aria-label="نوع الطرف المستلَم منه"><button type="button" className={fromParty} disabled title="يُضاف مع المكاتب في المرحلة الرابعة">مكتب · قريباً</button><button type="button" className={fromCustomer} onClick={setFromCustomer}>زبون</button></div></div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}><span style={{ fontSize: '13px', fontWeight: '600', color: '#4A5A70' }}>الطرف</span><div className="seg" role="group" aria-label="نوع الطرف المستلَم منه"><button type="button" className={fromParty} onClick={setFromParty}>مكتب</button><button type="button" className={fromCustomer} onClick={setFromCustomer}>زبون</button></div></div>
           {fromIsCustomer && (<>
             <div className="f" style={{ flex: '1 1 170px', minWidth: '0', position: 'relative' }} onBlur={fBlur}><span style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '20px' }}>الزبون<span className={fTagCls} style={{ height: '20px', fontSize: '11px', padding: '0 8px' }}>{fTag}</span>{showKind && (<><Link className="olnk" to={vm.custHref} target="_blank" style={{ marginInlineStart: 'auto' }}>ملف الزبون ←</Link></>)}</span>
               <div style={{ position: 'relative' }}><input type="search" value={fQ} onChange={fOnQ} onClick={fOpen} placeholder="اسم الزبون" autoComplete="off" /></div>
@@ -46,7 +46,7 @@ export function TransferView({ vm }: { vm: any }) {
             {fIsWalk && (<><label className="f" style={{ flex: '0 1 150px', minWidth: '0' }}>جوال الزبون العابر<input type="text" className="en" style={{ textAlign: 'left' }} value={fPhone} onChange={fOnPhone} placeholder="اختياري" /><span className="hint">يفيد إذا تكرر التعامل معه</span></label></>)}
           </>)}
           {fromIsParty && (<>
-            <label className="f" style={{ flex: '1 1 240px' }}><span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', height: '20px' }}>المكتب<a className="olnk" href="Office.dc.html">كشف المكتب ←</a></span><select value={fromOff} onChange={onFromOff}>{offNames.map((o: any, o_i: number) => (<Fragment key={o_i}><option value={o}>{o}</option></Fragment>))}</select></label>
+            <label className="f" style={{ flex: '1 1 240px' }}><span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', height: '20px' }}>المكتب<Link className="olnk" to={vm.fromOffHref} target="_blank">كشف المكتب ←</Link></span><select value={fromOff} onChange={onFromOff}>{vm.noOffices && <option value="">لا توجد مكاتب نشطة</option>}{offNames.map((o: any) => (<option key={o.id} value={o.id}>{o.name}</option>))}</select></label>
           </>)}
         </div>
 
@@ -74,7 +74,7 @@ export function TransferView({ vm }: { vm: any }) {
         </>)}
 
         {showNone && (<><div className="note" style={{ background: '#FFFCF3', border: '1px solid #F2D9A6', color: '#7A5200' }}>لم يدخل أي مبلغ. المبلغ الكلي كله يُسجَّل ديناً على <b>{cust}</b>.</div></>)}
-        {showFromBal && (<><div className="note" style={{ background: '#EEF3FA', border: '1px solid #CFDCEC', color: '#1F3F66' }}>لا يدخل أي مبلغ لحساباتنا. ما نسلّمه في الأسفل يُخصم من رصيد <b>{fromOff}</b> لدينا.</div></>)}
+        {showFromBal && (<><div className="note" style={{ background: '#EEF3FA', border: '1px solid #CFDCEC', color: '#1F3F66' }}>لا يدخل أي مبلغ لحساباتنا. ما نسلّمه في الأسفل يُخصم من رصيد <b>{vm.fromOffName}</b> لدينا.</div></>)}
 
         {showRecv && (<>
         <div className="grid3">
@@ -87,9 +87,14 @@ export function TransferView({ vm }: { vm: any }) {
         {isPart && (<><div className="calc"><span>المبلغ الكلي <b className="amt">{totalFmt}</b></span><span className="sub">−</span><span>دفع الزبون <b className="amt">{fromAmtFmt}</b></span><span className="sub">=</span><span>الباقي ديناً <b className="amt" style={{ color: '#A3291D' }}>{remainFmt} {totalCur}</b></span></div></>)}
 
         {showOffIn && (<>
-          {hasComm && (<><div className="calc"><span>المحوَّل <b className="amt">{grossFmt}</b></span><span className="sub">−</span><span>العمولة {fOffPct} <b className="amt">{commFmt}</b></span><span className="sub">=</span><span>الصافي للمكتب <b className="amt" style={{ color: '#136A43' }}>{netFmt} {fOffCur}</b></span></div></>)}
-          {noComm && (<><div className="calc"><span>المحوَّل <b className="amt">{grossFmt}</b></span><span className="sub">=</span><span>الصافي للمكتب <b className="amt" style={{ color: '#136A43' }}>{netFmt} {fOffCur}</b></span><span className="cap">بدون عمولة · العمولة على التحويل عبر PayPal فقط</span></div></>)}
-          {curMismatch && (<><div className="err" role="alert">عملة الحساب المستلِم ({fromCur}) تختلف عن عملة حساب المكتب ({fOffCur}). اختر حساباً بعملة المكتب.</div></>)}
+          {hasComm && (<><div className="calc"><span>المحوَّل <b className="amt">{grossFmt}</b></span><span className="sub">−</span><span>العمولة {fOffPct} <b className="amt">{commFmt}</b></span><span className="sub">=</span><span>الصافي للمكتب <b className="amt" style={{ color: '#136A43' }}>{netFmt} {fromCur}</b></span></div></>)}
+          {noComm && (<><div className="calc"><span>المحوَّل <b className="amt">{grossFmt}</b></span><span className="sub">=</span><span>الصافي للمكتب <b className="amt" style={{ color: '#136A43' }}>{netFmt} {fromCur}</b></span><span className="cap">بدون عمولة · العمولة على التحويل عبر PayPal فقط</span></div></>)}
+          {curMismatch && (<>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'flex-end' }}>
+              <label className="f" style={{ flex: '0 1 260px' }}><span>{vm.inRateLbl}</span><input type="text" value={vm.offInRate} onChange={vm.onOffInRate} className="amt" style={{ textAlign: 'left' }} placeholder="0.00" /><span className="hint">عملة الحساب المستلِم تختلف عن عملة حساب المكتب</span></label>
+              {vm.hasInRate ? (<div className="calc" style={{ flex: '1 1 280px' }}><span><b className="amt">{netFmt} {fromCur}</b> ÷ <b className="amt">{vm.inRateFmt}</b></span><span className="sub">=</span><span>يُضاف لرصيد المكتب <b className="amt" style={{ color: '#136A43' }}>{vm.netOffFmt} {fOffCur}</b></span></div>) : (<div className="calc" style={{ flex: '1 1 280px', color: '#4A5A70' }}>اكتب سعر الصرف ليُحسب الصافي بعملة المكتب تلقائياً</div>)}
+            </div>
+          </>)}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}><span style={{ fontSize: '13px', fontWeight: '600', color: '#4A5A70' }}>ماذا يريد المكتب بالصافي؟</span><div className="seg" role="group" aria-label="التصرف بالصافي"><button type="button" className={ouAll} onClick={setOuAll}>نسلّمه كاملاً</button><button type="button" className={ouPart} onClick={setOuPart}>نسلّم جزءاً والباقي لرصيده</button><button type="button" className={ouBal} onClick={setOuBal}>كله يُضاف لرصيده</button></div></div>
         </>)}
       </fieldset>
@@ -102,7 +107,7 @@ export function TransferView({ vm }: { vm: any }) {
         {noDeliver && (<><div className="note" style={{ background: '#F8FAFC', border: '1px dashed #D3DAE5', color: '#4A5A70' }}>{noDeliverText}</div></>)}
         {showDeliver && (<>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'flex-start' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}><span style={{ fontSize: '13px', fontWeight: '600', color: '#4A5A70' }}>الطرف</span><div className="seg" role="group" aria-label="نوع الطرف المسلَّم إليه"><button type="button" className={toParty} disabled title="يُضاف مع المكاتب في المرحلة الرابعة">مكتب · قريباً</button><button type="button" className={toCustomer} onClick={setToCustomer}>زبون</button></div></div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}><span style={{ fontSize: '13px', fontWeight: '600', color: '#4A5A70' }}>الطرف</span><div className="seg" role="group" aria-label="نوع الطرف المسلَّم إليه"><button type="button" className={toParty} onClick={setToParty}>مكتب</button><button type="button" className={toCustomer} onClick={setToCustomer}>زبون</button></div></div>
           {toIsCustomer && (<>
             <div className="f" style={{ flex: '1 1 170px', minWidth: '0', position: 'relative' }} onBlur={tBlur}><span style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '20px' }}>الزبون<span className={tTagCls} style={{ height: '20px', fontSize: '11px', padding: '0 8px' }}>{tTag}</span></span>
               <div style={{ position: 'relative' }}><input type="search" value={tQ} onChange={tOnQ} onClick={tOpen} placeholder="اسم الزبون" autoComplete="off" /></div>
@@ -119,7 +124,7 @@ export function TransferView({ vm }: { vm: any }) {
             {tIsWalk && (<><label className="f" style={{ flex: '0 1 150px', minWidth: '0' }}>جوال الزبون العابر<input type="text" className="en" style={{ textAlign: 'left' }} value={tPhone} onChange={tOnPhone} placeholder="اختياري" /><span className="hint">يفيد إذا تكرر التعامل معه</span></label></>)}
           </>)}
           {toIsParty && (<>
-            <label className="f" style={{ flex: '1 1 240px' }}><span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', height: '20px' }}>المكتب<a className="olnk" href="Office.dc.html">كشف المكتب ←</a></span><select value={toOff} onChange={onToOff}>{offNames.map((o: any, o_i: number) => (<Fragment key={o_i}><option value={o}>{o}</option></Fragment>))}</select></label>
+            <label className="f" style={{ flex: '1 1 240px' }}><span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', height: '20px' }}>المكتب<Link className="olnk" to={vm.toOffHref} target="_blank">كشف المكتب ←</Link></span><select value={toOff} onChange={onToOff}>{vm.noOffices && <option value="">لا توجد مكاتب نشطة</option>}{offNames.map((o: any) => (<option key={o.id} value={o.id}>{o.name}</option>))}</select></label>
           </>)}
         </div>
         {showToStrip && (<><div className="ost"><div className="oc" style={tOffLine}><span className="cap"><i className="dot"></i>رصيده لدينا الآن</span><b className="amt" style={tOffBalStyle}>{tOffBal}</b><span className="cap">{tOffSideText}</span></div><div className="oc" style={{ ['--c' as any]: '#C9D2DE' }}><span className="cap"><i className="dot"></i>العمولة</span><b style={{ fontSize: '15px', lineHeight: '30px' }}>بدون عمولة</b><span className="cap">ما نسلّمه يُنقص رصيده لدينا</span></div></div></>)}
@@ -153,7 +158,7 @@ export function TransferView({ vm }: { vm: any }) {
       <section className="rb" style={{ ['--c' as any]: '#6E86A8' }} aria-labelledby="off-t">
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
           <h2 id="off-t" className="rbh">رصيد {offBoxName}</h2>
-          <a href="Office.dc.html" style={{ fontSize: '13px', fontWeight: '600' }}>كشف المكتب ←</a>
+          <Link to={vm.offBoxHref} target="_blank" style={{ fontSize: '13px', fontWeight: '600' }}>كشف المكتب ←</Link>
         </div>
         {offLines.map((l: any, l_i: number) => (<Fragment key={l_i}><div className="row" style={{ padding: '4px 0', fontSize: '14px' }}><span className="sub">{l.k}</span><b className="amt" style={l.s}>{l.v}</b></div></Fragment>))}
         <div className="row" style={{ borderTop: '1px solid #EDF1F5', paddingTop: '10px' }}><span style={{ fontWeight: '600' }}>رصيده بعد الحوالة</span><span><b className="amt">{offBefore}</b> ← <b className="amt" style={offAfterStyle}>{offAfter}</b> <span className={offAfterPill}>{offAfterSide}</span></span></div>

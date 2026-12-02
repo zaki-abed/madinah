@@ -220,3 +220,33 @@ export const DEMO_OFFICES: { name: string; phone: string; currency: string; pct:
   { name: 'أبو كريم – مكتب القاسم', phone: '+970 592 000 202', currency: 'USDT', pct: '0', opening: '-200', openingDaysAgo: 45 },
   { name: 'مكتب الأمل', phone: '+970 595 000 203', currency: 'USD', pct: '3', opening: '0', openingDaysAgo: 12 },
 ];
+
+/**
+ * حوالة مكتب تجريبية (4د-2)، كما يسجّلها نموذج الحوالة:
+ *  - in فقط:   «حوّل لنا مبلغاً» وكله يُضاف لرصيده (العمولة عبر PayPal فقط).
+ *  - in و out: حوّل لنا وسلّمنا منه. المستلم null = المكتب نفسه.
+ *  - out فقط:  خصم من رصيده لدينا.
+ *  - rate:     سعر الصرف عند التسليم بغير عملة المكتب.
+ */
+export interface DemoOfficeOp {
+  daysAgo: number;
+  hour: number;
+  office: string;
+  in?: [account: string, amount: string];
+  out?: [account: string, amount: string, party: string | null];
+  rate?: string;
+  cancel?: string;
+}
+
+export const DEMO_OFFICE_OPS: DemoOfficeOp[] = [
+  { daysAgo: 20, hour: 11, office: 'محمد أبو حامدة', in: ['pp.zaki.USD', '1898'] },
+  { daysAgo: 14, hour: 12, office: 'محمد أبو حامدة', out: ['bop.ahmad.USD', '1000', null] },
+  { daysAgo: 6, hour: 10, office: 'محمد أبو حامدة', in: ['pp.zaki.USD', '1500'], out: ['bop.karam.USD', '600', 'يوسف النجار'] },
+  { daysAgo: 3, hour: 15, office: 'محمد أبو حامدة', in: ['pp.office.USD', '400'], cancel: 'حوالة مكررة' },
+  { daysAgo: 2, hour: 13, office: 'محمد أبو حامدة', out: ['vf.ahmad.EGP', '5000', 'مستلم في القاهرة'], rate: '50' },
+  { daysAgo: 18, hour: 10, office: 'أبو كريم – مكتب القاسم', out: ['bin.main.USDT', '2000', null] },
+  { daysAgo: 9, hour: 11, office: 'أبو كريم – مكتب القاسم', in: ['kraken.USDT', '1500'] },
+  { daysAgo: 2, hour: 9, office: 'أبو كريم – مكتب القاسم', in: ['bin.main.USDT', '400'] },
+  { daysAgo: 8, hour: 10, office: 'مكتب الأمل', in: ['pp.office.USD', '650'] },
+  { daysAgo: 4, hour: 12, office: 'مكتب الأمل', out: ['bop.karam.ILS', '2000', null], rate: '3.25' },
+];

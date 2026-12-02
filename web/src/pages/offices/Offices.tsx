@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../api';
-import { formatAmount } from '../../money';
+import { useSearchParams } from 'react-router-dom';
+import { formatAmount, sumAmounts } from '../../money';
 import '../../styles/offices.css';
 import '../../styles/offices-extra.css';
 import { errorMessage } from '../accounts/data';
@@ -9,7 +10,7 @@ import { OfficesView } from './OfficesView';
 
 // شاشة «المكاتب» (لوحة Office.dc.html). المنطق منقول من منطق اللوحة بنفس الأسماء.
 // المرحلة 4د-1: البيانات، الرصيد الافتتاحي، نسبة العمولة بسجلها، الإيقاف والحذف، وكشف الحساب.
-// حركات المكتب من الحوالات تدخل الكشف في 4د-2، و«صفحة المكتب الخارجية» في 4هـ.
+// 4د-2: حركات المكتب من الحوالات في الكشف وإحصاء الشهر. «صفحة المكتب الخارجية» في 4هـ.
 
 interface Office {
   id: string;
@@ -26,6 +27,25 @@ interface Office {
   /** النسبة السارية اليوم. */
   pct: string;
   rates: { pct: string; from: string }[];
+  /** حركات الحوالات السارية، الأقدم أولاً. المبلغ بعملة المكتب. */
+  moves: Move[];
+}
+interface Move {
+  id: string;
+  kind: 'in' | 'out';
+  date: string;
+  number: string;
+  amount: string;
+  /** المبلغ المستلَم أو المسلَّم بعملة الحساب المقابل. */
+  source: string;
+  sourceCurrency: string;
+  pct: string;
+  commission: string;
+  rate: string | null;
+  account: string | null;
+  party: string | null;
+  /** الخروج سُلّم للمكتب نفسه (وإلا سُلّم لغيره من رصيده). */
+  toOffice: boolean;
 }
 type Modal = 'add' | 'edit' | 'pct' | 'stop' | 'del' | null;
 type Form = Record<string, string>;
@@ -40,7 +60,9 @@ export function Offices() {
   const [offices, setOffices] = useState<Office[] | null>(null);
   const [curs, setCurs] = useState<string[]>([]);
   const [today, setToday] = useState('');
-  const [sel, setSel] = useState('');
+  const [params] = useSearchParams();
+  // ?o=… يفتح الشاشة على مكتب بعينه (رابط «كشف المكتب» في نموذج الحوالة)
+  const [sel, setSel] = useState(() => params.get('o') ?? '');
   const [modal, setModal] = useState<Modal>(null);
   const [m, setM] = useState<Form>({});
   const [err, setErr] = useState('');
@@ -109,8 +131,31 @@ export function Offices() {
     ['هذا الشهر', month ? `${month}-01` : '', today],
     ['الشهر الماضي', lastMonthEnd ? `${lastMonthEnd.slice(0, 7)}-01` : '', lastMonthEnd],
   ];
-  const openBal = O && (!bsFrom || bsFrom > O.openingDate) ? O.openingBalance : '0';
-  const noTransfers = 'لا توجد حوالات';
+  // دفتر المكتب: كل حركة بأثرها (دائن = داخل لرصيده، مدين = خارج منه) والرصيد الجاري بعدها
+  let running = O?.openingBalance ?? '0';
+  const L = (O?.moves ?? []).map((t) => {
+    const delta = t.kind === 'in' ? t.amount : `-${t.amount}`;
+    running = sumAmounts([running, delta]);
+    const other = t.sourceCurrency !== O!.currency ? ` · ${formatAmount(t.source)} ${t.sourceCurrency} بسعر ${t.rate ?? ''}` : '';
+    const net = sumAmounts([t.source, `-${t.commission}`]);
+    return {
+      ...t, delta, bal: running,
+      l1: t.kind === 'in' ? 'حوالة واردة من المكتب' : t.toOffice ? 'حوالة صادرة للمكتب' : 'حوالة صادرة من رصيد المكتب',
+      l2: `رقم العملية ${t.number} · الحساب المقابل: ${t.account ?? '—'}${t.kind === 'out' && !t.toOffice && t.party ? ` · المستلم: ${t.party}` : ''}${other}`,
+      l3: t.kind === 'in' && sign(t.commission) > 0 ? `المبلغ ${formatAmount(t.source)} − عمولة ${t.pct}% = ${formatAmount(net)}${t.rate ? ` ${t.sourceCurrency}` : ''}` : '',
+    };
+  });
+  const before = bsFrom ? L.filter((t) => t.date < bsFrom) : [];
+  const openBal = !O ? '0' : !bsFrom ? O.openingBalance : before.length ? before[before.length - 1]!.bal : bsFrom > O.openingDate ? O.openingBalance : '0';
+  const inRange = L.filter((t) => (!bsFrom || t.date >= bsFrom) && (!bsTo || t.date <= bsTo));
+  const closeBal = inRange.length ? inRange[inRange.length - 1]!.bal : openBal;
+  const query = bsQ.trim().toLowerCase();
+  const found = inRange.filter((t) => !query || `${t.l1} ${t.l2} ${t.l3}`.toLowerCase().includes(query));
+  const shown = bsDesc ? [...found].reverse() : found;
+  const total = (negative: boolean) => sumAmounts(shown.filter((t) => t.delta.startsWith('-') === negative).map((t) => t.amount));
+  // إحصاء الشهر الحالي
+  const ofMonth = (kind: 'in' | 'out') => L.filter((t) => t.kind === kind && t.date.slice(0, 7) === month);
+  const count = (n: number) => (n === 0 ? 'لا توجد حوالات' : n === 1 ? 'حوالة واحدة' : n === 2 ? 'حوالتان' : n <= 10 ? `${n} حوالات` : `${n} حوالة`);
 
   const rates = O?.rates ?? [];
   const vm: any = {
@@ -128,7 +173,8 @@ export function Offices() {
       balAbs: `${fmt(O.balance)} ${O.currency}`,
       balHint: sign(O.balance) > 0 ? 'له · مستحق للمكتب' : sign(O.balance) < 0 ? 'عليه · مستحق لنا' : 'لا يوجد رصيد',
       balCss: sign(O.balance) > 0 ? { '--c': '#16B8A6', '--t': '#136A43' } : sign(O.balance) < 0 ? { '--c': '#D2493A', '--t': '#A3291D' } : { '--c': '#9FB0C6', '--t': '#142B4A' },
-      inM: `${fmt('0')} ${O.currency}`, outM: `${fmt('0')} ${O.currency}`, inN: noTransfers, outN: noTransfers,
+      inM: `${fmt(sumAmounts(ofMonth('in').map((t) => t.amount)))} ${O.currency}`, outM: `${fmt(sumAmounts(ofMonth('out').map((t) => t.amount)))} ${O.currency}`,
+      inN: count(ofMonth('in').length), outN: count(ofMonth('out').length),
       pct: `${O.pct}%`, pctSince: fd(rates.filter((r) => r.from <= today).pop()?.from ?? rates[0]?.from ?? ''),
       pctHist: [...rates].reverse().map((x, i, arr) => {
         const next = i > 0 ? arr[i - 1]!.from : null;
@@ -152,8 +198,13 @@ export function Offices() {
     bsSortLabel: bsDesc ? 'الترتيب: الأحدث أولاً' : 'الترتيب: الأقدم أولاً', bsToggleSort: () => setBsDesc((v) => !v),
     bsSearching: !!bsQ.trim(),
     bsOpenDate: fd(bsFrom && O && bsFrom > O.openingDate ? bsFrom : O?.openingDate ?? ''), bsOpenBal: fmt(openBal), bsOpenSide: side(openBal),
-    bsRows: [], bsEmpty: true, bsDr: fmt('0'), bsCr: fmt('0'), bsCount: 'لا حركات',
-    bsClose: fmt(openBal), bsCloseSide: side(openBal), bsCloseDate: fd(bsTo || today),
+    bsRows: shown.map((t) => ({
+      d: fd(t.date), l1: t.l1, l2: t.l2, l3: t.l3, hasL3: !!t.l3,
+      dr: t.delta.startsWith('-') ? fmt(t.amount) : '', cr: t.delta.startsWith('-') ? '' : fmt(t.amount), bal: fmt(t.bal), side: side(t.bal),
+    })),
+    bsEmpty: !shown.length, bsDr: fmt(total(true)), bsCr: fmt(total(false)),
+    bsCount: shown.length === 0 ? 'لا حركات' : shown.length === 1 ? 'حركة واحدة' : shown.length === 2 ? 'حركتان' : shown.length <= 10 ? `${shown.length} حركات` : `${shown.length} حركة`,
+    bsClose: fmt(closeBal), bsCloseSide: side(closeBal), bsCloseDate: fd(bsTo || today),
     // النوافذ
     m, hasErr: !!err, err, closeM,
     isAdd: modal === 'add', isEdit: modal === 'edit', isPct: modal === 'pct',

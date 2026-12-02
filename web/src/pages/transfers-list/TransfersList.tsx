@@ -8,11 +8,13 @@ import { TransfersListView } from './TransfersListView';
 
 // شاشة «الحوالات» (لوحة TransfersList.dc.html): سجل الحوالات والنقل الداخلي، والإلغاء مع سبب إلزامي.
 // المنطق منقول من منطق اللوحة بنفس الأسماء. لا تعديل ولا حذف: التصحيح بالإلغاء ثم إدخال عملية جديدة.
-// الأطراف زبائن مسجّلون أو عابرون (المكاتب في 4د). الدين وسداده يظهران بشارة على العملية.
+// الأطراف زبائن مسجّلون أو عابرون أو مكاتب. الدين وسداده وأثر الحوالة على رصيد المكتب تظهر على العملية.
 
 interface Side {
   /** معرّف الزبون المسجّل، أو null للزبون العابر. */
   customerId: string | null;
+  /** معرّف المكتب إن كان الطرف مكتباً. */
+  officeId: string | null;
   name: string | null;
   phone: string | null;
   amount: string;
@@ -49,6 +51,14 @@ interface Operation {
     sourceAmount: string | null;
     sourceCurrency: string | null;
     rate: string | null;
+  } | null;
+  /** أثر الحوالة على رصيد المكتب: الإضافة (الصافي بعد العمولة) والخصم (ما سلّمناه)، بعملة المكتب. */
+  office: {
+    id: string;
+    name: string;
+    currency: string;
+    in: { amount: string; gross: string; grossCurrency: string; pct: string; commission: string; rate: string | null } | null;
+    out: { amount: string; source: string; sourceCurrency: string; rate: string | null } | null;
   } | null;
 }
 
@@ -130,14 +140,16 @@ export function TransfersList() {
   const list = all.filter((r) => {
     if (filter !== 'all' && r.kind !== filter) return false;
     if (!showCancelled && r.cancelReason !== null) return false;
-    // طرف الحوالة زبون مسجّل أو عابر (المكاتب في 4د)، والنقل الداخلي بلا طرف
+    // طرف الحوالة زبون مسجّل أو عابر أو مكتب، والنقل الداخلي بلا طرف
     const sides = r.kind === 'tr' ? [r.in, r.out].filter((side) => side !== null) : [];
-    if (party === '@walk' && !sides.some((side) => !side.customerId)) return false;
+    if (party === '@office' && !r.office) return false;
+    if (party.startsWith('o:') && r.office?.id !== party.slice(2)) return false;
+    if (party === '@walk' && !sides.some((side) => !side.customerId && !side.officeId)) return false;
     if (party === '@customer' && !r.debt && !sides.some((side) => !!side.customerId)) return false;
     if (plat && r.in?.provider !== plat && r.out?.provider !== plat) return false;
     if (cur && r.in?.currency !== cur && r.out?.currency !== cur) return false;
     if (text) {
-      const hay = [r.number, r.in?.name, r.out?.name, r.debt?.name, r.in?.phone, r.out?.phone, r.debt?.phone, r.in?.account, r.out?.account].filter(Boolean).join(' ').toLowerCase();
+      const hay = [r.number, r.in?.name, r.out?.name, r.debt?.name, r.office?.name, r.in?.phone, r.out?.phone, r.debt?.phone, r.in?.account, r.out?.account].filter(Boolean).join(' ').toLowerCase();
       if (!hay.includes(text)) return false;
     }
     return true;
@@ -168,16 +180,28 @@ export function TransfersList() {
     const debtText = !r.debt ? ''
       : r.debt.kind === 'pay' ? `سداد دين ${m2(r.debt.amount)} ${r.debt.currency}`
         : `دين ${m2(r.debt.amount)} ${r.debt.currency}${r.debt.rate ? ` · ${m2(r.debt.sourceAmount!)} ${r.debt.sourceCurrency} بسعر ${r.debt.rate}` : ''}`;
+    // المكتب: «خصم من رصيده» بلا حركة دخول، و«كله يُضاف لرصيده» بلا حركة خروج. الطرف الناقص هو رصيد المكتب.
+    const off = r.office;
+    const fromOff = !!off && (!!r.in?.officeId || (!r.in && !r.debt));
+    const toOff = !!off && (!!r.out?.officeId || !r.out);
+    const offHref = `/offices?o=${off?.id ?? ''}`;
+    const fromLinked = fromOff || !!fromId;
+    const toLinked = toOff || !!r.out?.customerId;
     return {
       id: r.number, type: isInt ? 'نقل داخلي' : 'حوالة', tcls: isInt ? 'tp in' : 'tp tr',
       date: showDate(r.date), time: r.time, by: r.by ?? '—',
-      fName: isInt ? 'حساب المكتب' : (r.in?.name ?? r.debt?.name ?? '—'), fKind: isInt ? r.in?.currency : fromId ? 'زبون مسجّل' : 'زبون عابر',
-      fLink: !isInt && !!fromId, fNoLink: isInt || !fromId, fHref: `/clients/${fromId ?? ''}`,
-      tName: isInt ? 'حساب المكتب' : (r.out?.name ?? '—'), tKind: isInt ? r.out?.currency : !r.out ? '' : r.out.customerId ? 'زبون مسجّل' : 'زبون عابر',
-      tLink: !isInt && !!r.out?.customerId, tNoLink: isInt || !r.out?.customerId, tHref: `/clients/${r.out?.customerId ?? ''}`,
-      hasDebt: !!r.debt && !x, debt: debtText,
-      inAmt: r.in ? `${m2(r.in.amount)} ${r.in.currency}` : '—', inAcc: r.in?.account ?? (r.debt?.kind === 'debt' ? 'لم نستلم · سُجّل ديناً' : ''),
-      outAmt: r.out ? `${m2(r.out.amount)} ${r.out.currency}` : '—', outAcc: r.out?.account ?? (r.debt?.kind === 'pay' ? 'دفعة على دين' : ''),
+      fName: isInt ? 'حساب المكتب' : fromOff ? off!.name : (r.in?.name ?? r.debt?.name ?? '—'),
+      fKind: isInt ? r.in?.currency : fromOff ? 'مكتب' : fromId ? 'زبون مسجّل' : 'زبون عابر',
+      fLink: !isInt && fromLinked, fNoLink: isInt || !fromLinked, fHref: fromOff ? offHref : `/clients/${fromId ?? ''}`,
+      tName: isInt ? 'حساب المكتب' : toOff ? off!.name : (r.out?.name ?? '—'),
+      tKind: isInt ? r.out?.currency : toOff ? 'مكتب' : !r.out ? '' : r.out.customerId ? 'زبون مسجّل' : 'زبون عابر',
+      tLink: !isInt && toLinked, tNoLink: isInt || !toLinked, tHref: toOff ? offHref : `/clients/${r.out?.customerId ?? ''}`,
+      hasDebt: (!!r.debt || isPositive(off?.in?.commission ?? null)) && !x,
+      debt: off?.in && isPositive(off.in.commission) ? `عمولة ${off.in.pct}% · ${m2(off.in.commission)} ${off.in.grossCurrency} · الصافي للمكتب ${m2(off.in.amount)} ${off.currency}` : debtText,
+      inAmt: r.in ? `${m2(r.in.amount)} ${r.in.currency}` : off?.out && fromOff ? `${m2(off.out.amount)} ${off.currency}` : '—',
+      inAcc: r.in?.account ?? (off?.out && fromOff ? 'رصيد المكتب' : r.debt?.kind === 'debt' ? 'لم نستلم · سُجّل ديناً' : ''),
+      outAmt: r.out ? `${m2(r.out.amount)} ${r.out.currency}` : off?.in ? `${m2(off.in.amount)} ${off.currency}` : '—',
+      outAcc: r.out?.account ?? (off?.in ? 'رصيد المكتب' : r.debt?.kind === 'pay' ? 'دفعة على دين' : ''),
       reason: x ? `السبب: ${r.cancelReason}` : '',
       inStyle: x ? STRIKE : { color: '#136A43' }, outStyle: x ? STRIKE : { color: '#A3291D' },
       pAmt, pNote, pStyle,
@@ -248,6 +272,20 @@ export function TransfersList() {
                   vT.debt.rate ? `الباقي ${m2(vT.debt.sourceAmount!)} ${vT.debt.sourceCurrency} بسعر ${vT.debt.rate}` : null].filter(Boolean).join(' · '),
               }
             : null,
+          vT.office?.in
+            ? {
+                k: 'أُضيف لرصيد المكتب', amt: `+${m2(vT.office.in.amount)} ${vT.office.currency}`,
+                sub: [vT.office.name, `المحوَّل ${m2(vT.office.in.gross)} ${vT.office.in.grossCurrency}`,
+                  `عمولة ${vT.office.in.pct}% = ${m2(vT.office.in.commission)} ${vT.office.in.grossCurrency}`,
+                  vT.office.in.rate ? `بسعر ${vT.office.in.rate}` : null].filter(Boolean).join(' · '),
+              }
+            : null,
+          vT.office?.out
+            ? {
+                k: 'خُصم من رصيد المكتب', amt: `−${m2(vT.office.out.amount)} ${vT.office.currency}`,
+                sub: [vT.office.name, vT.office.out.rate ? `${m2(vT.office.out.source)} ${vT.office.out.sourceCurrency} بسعر ${vT.office.out.rate}` : null].filter(Boolean).join(' · '),
+              }
+            : null,
           isPositive(vT.profit) ? { k: 'ربح صافي', amt: `+${m2(vT.profit!)} ${vT.profitCurrency}`, sub: `${profitDest(vT.profitCurrency)} · خارج رأس المال` } : null,
           vT.kind === 'int' ? { k: 'الخصم', amt: isPositive(vT.discount) ? `${m2(vT.discount!)} ${vT.out?.currency ?? ''}` : '—', sub: isPositive(vT.discount) ? 'تكلفة · ليس ربحاً' : 'بدون خصم' } : null,
           { k: 'المنفّذ', v: vT.by ?? '—' },
@@ -267,7 +305,7 @@ export function TransfersList() {
     // الربح بالدولار (حوالات بلا USDT) لا يُجمع مع ربح USDT: يُذكر بجانبه
     tProfitMore: usdProfits.length ? `+${m2(sumAmounts(usdProfits.map((r) => r.profit!)))} USD` : '',
     q, onQ: (e: { target: { value: string } }) => { setQ(e.target.value); reset(); },
-    party, onParty: (e: { target: { value: string } }) => { setParty(e.target.value); reset(); }, officeOpts: [],
+    party, onParty: (e: { target: { value: string } }) => { setParty(e.target.value); reset(); }, officeOpts: [...new Map(all.filter((r) => r.office).map((r) => [r.office!.id, r.office!.name])).entries()].map(([id, name]) => ({ id, name })),
     plat, onPlat: (e: { target: { value: string } }) => { setPlat(e.target.value); reset(); }, platOpts: data?.providers ?? [],
     cur, onCur: (e: { target: { value: string } }) => { setCur(e.target.value); reset(); }, curOpts: CURRENCIES,
     dateChips: [

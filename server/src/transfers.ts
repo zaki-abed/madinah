@@ -24,6 +24,8 @@ const internalBody = z.object({
 const party = z.object({
   /** زبون مسجّل: اسمه وجواله يؤخذان من ملفه. بدونه: زبون عابر بالاسم المكتوب. */
   customerId: uuid.optional(),
+  /** الطرف مكتب (4د-2). لا يجتمع مع زبون. */
+  officeId: uuid.optional(),
   name: z.string().trim().max(120).default(''),
   phone: z.string().trim().max(40).nullish(),
   accountId: uuid.optional(),
@@ -42,6 +44,14 @@ const transferBody = z.object({
   total: amountInput,
   /** سعر الصرف (جنيه لكل 1 دولار) لدين الجنيه. */
   debtRate: amountInput,
+  /** «استلمنا من» مكتب: حوّل لنا مبلغاً (in) أو خصم من رصيده لدينا (bal). */
+  officeMode: z.enum(['in', 'bal']).default('in'),
+  /** ماذا يريد المكتب بالصافي؟ نسلّمه كاملاً (all)، جزءاً والباقي لرصيده (part)، أو كله لرصيده (bal). */
+  officeUse: z.enum(['all', 'part', 'bal']).default('all'),
+  /** سعر الصرف عند اختلاف عملة الحساب المستلِم عن عملة المكتب (عملة الحساب لكل 1 من عملة المكتب). */
+  officeInRate: amountInput,
+  /** سعر الصرف عند اختلاف عملة ما سلّمناه عن عملة المكتب. */
+  officeRate: amountInput,
   profit: amountInput,
   notes: z.string().trim().max(1000).nullish(),
 });
@@ -58,12 +68,23 @@ const cancelBody = z.object({ reason: z.string().trim().max(500).default('') });
 interface OperationSide {
   /** معرّف الزبون المسجّل، أو null للزبون العابر. */
   customerId: string | null;
+  /** معرّف المكتب إن كان الطرف مكتباً. */
+  officeId: string | null;
   name: string | null;
   phone: string | null;
   amount: string;
   currency: string;
   account: string;
   provider: string;
+}
+
+/** أثر الحوالة على رصيد المكتب: الإضافة (الصافي بعد العمولة) والخصم (ما سلّمناه). */
+interface OperationOffice {
+  id: string;
+  name: string;
+  currency: string;
+  in: { amount: string; gross: string; grossCurrency: string; pct: string; commission: string; rate: string | null } | null;
+  out: { amount: string; source: string; sourceCurrency: string; rate: string | null } | null;
 }
 
 /** حركة الدين المربوطة بالعملية: دين على الزبون، أو سداد دين. */
@@ -91,6 +112,7 @@ interface MoveRow {
   name: string | null;
   phone: string | null;
   customerId: string | null;
+  officeId: string | null;
   source: string | null;
   sourceProvider: string | null;
   destination: string | null;
@@ -103,7 +125,7 @@ async function loadOperations(pool: Pool, from: string, to: string) {
     id: string; number: string; kind: 'TRANSFER' | 'INTERNAL_TRANSFER'; date: string; time: string; by: string | null;
     profit: string | null; profitCurrency: string | null; notes: string | null;
     cancelReason: string | null; cancelledBy: string | null; cancelledAt: string | null; moves: MoveRow[];
-    debt: OperationDebt | null;
+    debt: OperationDebt | null; office: OperationOffice | null;
   }>(
     `SELECT g.id, g.number, g.kind,
             to_char(g.operation_at AT TIME ZONE 'Asia/Jerusalem', 'YYYY-MM-DD') AS date,
@@ -114,7 +136,7 @@ async function loadOperations(pool: Pool, from: string, to: string) {
             (SELECT json_agg(json_build_object(
                       'type', t.type, 'amount', t.amount::text, 'net', (t.amount - t.commission)::text,
                       'commission', t.commission::text, 'currency', t.currency,
-                      'name', t.party_name, 'phone', t.party_phone, 'customerId', t.customer_id,
+                      'name', t.party_name, 'phone', t.party_phone, 'customerId', t.customer_id, 'officeId', t.office_id,
                       'source', sp.name || ' – ' || sa.name, 'sourceProvider', sp.name,
                       'destination', dp.name || ' – ' || da.name, 'destinationProvider', dp.name) ORDER BY t.id)
              FROM transfers t
@@ -132,7 +154,18 @@ async function loadOperations(pool: Pool, from: string, to: string) {
                       'sourceAmount', m.source_amount::text, 'sourceCurrency', m.source_currency,
                       'rate', trim_scale(m.rate)::text)
              FROM customer_debt_movements m JOIN customers c ON c.id = m.customer_id
-             WHERE m.group_id = g.id) AS debt
+             WHERE m.group_id = g.id) AS debt,
+            (SELECT json_build_object(
+                      'id', o.id, 'name', o.name, 'currency', o.currency,
+                      'in', (SELECT json_build_object('amount', m.amount::text, 'gross', m.source_amount::text,
+                                      'grossCurrency', m.source_currency, 'pct', trim_scale(m.commission_rate)::text,
+                                      'commission', m.commission::text, 'rate', trim_scale(m.rate)::text)
+                             FROM office_movements m WHERE m.group_id = g.id AND m.kind = 'IN'),
+                      'out', (SELECT json_build_object('amount', m.amount::text, 'source', m.source_amount::text,
+                                       'sourceCurrency', m.source_currency, 'rate', trim_scale(m.rate)::text)
+                              FROM office_movements m WHERE m.group_id = g.id AND m.kind = 'OUT'))
+             FROM offices o
+             WHERE o.id = (SELECT m.office_id FROM office_movements m WHERE m.group_id = g.id LIMIT 1)) AS office
      FROM operation_groups g
      LEFT JOIN users u ON u.id = g.created_by
      LEFT JOIN users cu ON cu.id = g.cancelled_by
@@ -148,14 +181,14 @@ async function loadOperations(pool: Pool, from: string, to: string) {
     const outgoing = list.find((move) => move.type === 'OUT');
     // النقل الداخلي حركة واحدة: خرج المبلغ من المصدر، ووصل الصافي (بعد الخصم) إلى الوجهة.
     const received: OperationSide | null = internal
-      ? { customerId: null, name: null, phone: null, amount: internal.net, currency: internal.currency, account: internal.destination!, provider: internal.destinationProvider! }
+      ? { customerId: null, officeId: null, name: null, phone: null, amount: internal.net, currency: internal.currency, account: internal.destination!, provider: internal.destinationProvider! }
       : incoming
-        ? { customerId: incoming.customerId, name: incoming.name, phone: incoming.phone, amount: incoming.amount, currency: incoming.currency, account: incoming.destination!, provider: incoming.destinationProvider! }
+        ? { customerId: incoming.customerId, officeId: incoming.officeId, name: incoming.name, phone: incoming.phone, amount: incoming.amount, currency: incoming.currency, account: incoming.destination!, provider: incoming.destinationProvider! }
         : null;
     const delivered: OperationSide | null = internal
-      ? { customerId: null, name: null, phone: null, amount: internal.amount, currency: internal.currency, account: internal.source!, provider: internal.sourceProvider! }
+      ? { customerId: null, officeId: null, name: null, phone: null, amount: internal.amount, currency: internal.currency, account: internal.source!, provider: internal.sourceProvider! }
       : outgoing
-        ? { customerId: outgoing.customerId, name: outgoing.name, phone: outgoing.phone, amount: outgoing.amount, currency: outgoing.currency, account: outgoing.source!, provider: outgoing.sourceProvider! }
+        ? { customerId: outgoing.customerId, officeId: outgoing.officeId, name: outgoing.name, phone: outgoing.phone, amount: outgoing.amount, currency: outgoing.currency, account: outgoing.source!, provider: outgoing.sourceProvider! }
         : null;
     return {
       ...row,
@@ -213,8 +246,19 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
     const routes = await pool.query<{ from: string; to: string }>(
       'SELECT from_provider_id AS "from", to_provider_id AS "to" FROM internal_transfer_routes',
     );
+    // المكاتب النشطة لطرف الحوالة، برصيدها ونسبها (النسبة السارية تُختار حسب تاريخ الحوالة)
+    const offices = await pool.query(
+      `SELECT o.id, o.name, o.currency, b.balance::text AS balance, to_char(o.opening_date, 'YYYY-MM-DD') AS "openingDate",
+              (SELECT json_agg(json_build_object('pct', trim_scale(r.rate)::text, 'from', to_char(r.effective_from, 'YYYY-MM-DD'))
+                               ORDER BY r.effective_from)
+               FROM office_commission_rates r WHERE r.office_id = o.id) AS rates
+       FROM offices o JOIN v_office_balances b ON b.office_id = o.id
+       WHERE o.is_active
+       ORDER BY o.created_at, o.id`,
+    );
     return {
       accounts: accounts.rows,
+      offices: offices.rows,
       routes: routes.rows,
       nextNumbers: {
         transfer: `TR-${next.rows[0]!.transfer}`,
@@ -274,7 +318,7 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
   });
 
   // ───────────── حوالة جديدة (لوحة Transfer.dc.html) ─────────────
-  // كل طرف زبون عابر (بالاسم) أو زبون مسجّل. المكتب في 4د.
+  // كل طرف زبون عابر (بالاسم) أو زبون مسجّل أو مكتب (4د-2: حوّل لنا مبلغاً، خصم من رصيده، سلّمنا لمكتب).
   // الدين (4ب، قرار 02/12/2026): بعملة ما سلّمناه. «استلمنا جزءاً» بنفس العملة والباقي دين،
   // و«لم نستلم شيئاً» كله دين. الجنيه يُسجَّل ديناً بالدولار بسعر صرف. «سداد دين» بنفس عملة الدين وبلا تسليم.
   app.post('/api/transfers', { preHandler: requireAuth }, async (request, reply) => {
@@ -283,18 +327,32 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
     const body = parsed.data;
     try {
       return await withTransaction(pool, request.user!.id, async (client) => {
-        const repay = body.kind === 'repay';
-        const received = repay ? 'full' : body.received;
+        // الطرف مكتب (4د-2): لا دين ولا سداد على المكتب، وأثر الحوالة على رصيده في office_movements
+        if (body.from.officeId) body.from.customerId = undefined;
+        if (body.to.officeId) body.to.customerId = undefined;
+        const fromOffice = !!body.from.officeId;
+        // المكتب نفسه في الطرفين مسموح (حوّل لنا ونسلّمه، أو يسحب من رصيده). مكتبان مختلفان: ممنوع.
+        if (fromOffice && body.to.officeId && body.to.officeId !== body.from.officeId) {
+          throw new InputError(['الحوالة بين مكتبين غير متاحة حالياً.']);
+        }
+        const offIn = fromOffice && body.officeMode === 'in';
+        const offBal = fromOffice && body.officeMode === 'bal';
+        const repay = !fromOffice && body.kind === 'repay';
+        const received = repay || fromOffice ? 'full' : body.received;
         const hasDebt = received !== 'full';
-        const takesIn = received !== 'none';
-        const delivers = !repay;
+        const takesIn = received !== 'none' && !offBal;
+        // «كله يُضاف لرصيده»: لا تسليم
+        const delivers = !repay && !(offIn && body.officeUse === 'bal');
+        const toOffice = delivers && !!body.to.officeId;
+        const officeId = fromOffice ? body.from.officeId! : toOffice ? body.to.officeId! : null;
 
         // الزبون صاحب الدين أو السداد: يُقفل صفه أولاً، فحركات دينه تُسجَّل واحدة بعد الأخرى
         if ((repay || hasDebt) && body.from.customerId) {
           await client.query('SELECT 1 FROM customers WHERE id = $1 FOR UPDATE', [body.from.customerId]);
         }
-        const found = await client.query<AccountRow>(
-          `SELECT b.account_currency_id AS id, b.currency, p.name || ' – ' || a.name AS title, b.balance::text AS balance
+        const found = await client.query<AccountRow & { paypal: boolean }>(
+          `SELECT b.account_currency_id AS id, b.currency, p.name || ' – ' || a.name AS title, b.balance::text AS balance,
+                  p.type = 'PAYPAL' AS paypal
            FROM v_account_currency_balances b
            JOIN accounts a ON a.id = b.account_id JOIN providers p ON p.id = a.provider_id
            WHERE b.account_currency_id = ANY ($1)`,
@@ -312,6 +370,26 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
             )).rows
           : [];
         const errors: string[] = [];
+        // المكتب: اسمه وجواله من ملفه. الموقوف لا تُسجَّل عليه حركة جديدة.
+        const office = officeId
+          ? (await client.query<{ id: string; name: string; phone: string | null; currency: string; active: boolean; pct: string }>(
+              `SELECT o.id, o.name, o.phone, o.currency, o.is_active AS active,
+                      trim_scale(office_rate_at(o.id, COALESCE($2::timestamp::date, (now() AT TIME ZONE 'Asia/Jerusalem')::date)))::text AS pct
+               FROM offices o WHERE o.id = $1`,
+              [officeId, body.at ?? null],
+            )).rows[0]
+          : undefined;
+        if (officeId) {
+          const label = fromOffice ? 'استلمنا من' : 'سلّمنا إلى';
+          if (!office) errors.push(`${label}: المكتب غير موجود في قائمة المكاتب.`);
+          else if (!office.active) errors.push(`${label}: المكتب «${office.name}» موقوف، فلا تُسجَّل عليه حركة جديدة.`);
+          else {
+            for (const each of [body.from, body.to].filter((x) => x.officeId)) {
+              each.name = office.name;
+              each.phone = office.phone;
+            }
+          }
+        }
         const sides = delivers ? ([['استلمنا من', body.from], ['سلّمنا إلى', body.to]] as const) : ([['استلمنا من', body.from]] as const);
         for (const [label, side] of sides) {
           if (!side.customerId) continue;
@@ -325,7 +403,7 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
         }
         const debtor = customers.find((row) => row.id === body.from.customerId && row.active);
         // استلمنا من
-        if (!body.from.name) errors.push('استلمنا من: اسم الزبون إلزامي، حتى لو كان عابراً.');
+        if (!fromOffice && !body.from.name) errors.push('استلمنا من: اسم الزبون إلزامي، حتى لو كان عابراً.');
         if ((repay || hasDebt) && !body.from.customerId) {
           errors.push('الزبون العابر يدفع كامل المبلغ. لتسجيل دين على شخص، أضفه كزبون أولاً.');
         }
@@ -335,16 +413,49 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
           errors.push(
             repay ? 'أدخل المبلغ المسدَّد.'
               : received === 'part' ? 'أدخل المبلغ الذي دفعه الزبون، أو اختر «لم نستلم شيئاً».'
-                : 'استلمنا من: أدخل المبلغ المستلم.',
+                : offIn ? 'استلمنا من: أدخل المبلغ المحوَّل.'
+                  : 'استلمنا من: أدخل المبلغ المستلم.',
           );
+        }
+        // «حوّل لنا مبلغاً»: العمولة من المبلغ كله وبعملته، وفقط إذا كان الحساب المستلِم PayPal.
+        // الصافي يُحوَّل لعملة المكتب بسعر الصرف إن اختلفت العملة. (القاعدة تعيد حسابه وتحفظه.)
+        const okOffice = office?.active ? office : undefined;
+        let inRate: string | null = null;
+        let netOffice: string | null = null;
+        if (offIn && okOffice && inAccount && inAmount !== null) {
+          const needRate = inAccount.currency !== okOffice.currency;
+          inRate = needRate ? positive(body.officeInRate) : null;
+          if (needRate && inRate === null) errors.push(`أدخل سعر الصرف (${inAccount.currency} لكل 1 ${okOffice.currency}).`);
+          else {
+            netOffice = (await client.query<{ net: string }>(
+              `SELECT (CASE WHEN $3::numeric IS NULL THEN x.net ELSE round(x.net / $3::numeric, 2) END)::numeric(18,4)::text AS net
+               FROM (SELECT $1::numeric - round($1::numeric * $2::numeric / 100, 2) AS net) x`,
+              [inAmount, inAccount.paypal ? okOffice.pct : '0', inRate],
+            )).rows[0]!.net;
+            if (compareAmounts(netOffice, '0') <= 0) {
+              errors.push('الصافي للمكتب بعد العمولة وسعر الصرف يجب أن يكون أكبر من صفر.');
+              netOffice = null;
+            }
+          }
         }
         // سلّمنا إلى
         let outAmount: string | null = null;
         if (delivers) {
-          if (!body.to.name) errors.push('سلّمنا إلى: اسم الزبون إلزامي، حتى لو كان عابراً.');
+          if (!toOffice && !body.to.name) errors.push('سلّمنا إلى: اسم الزبون إلزامي، حتى لو كان عابراً.');
           if (!outAccount) errors.push('سلّمنا إلى: اختر الحساب الذي خرج منه المبلغ.');
-          outAmount = positive(body.to.amount);
-          if (outAmount === null) errors.push('سلّمنا إلى: أدخل المبلغ المسلَّم.');
+          // «نسلّمه الصافي كاملاً» بعملة المكتب: المسلَّم = الصافي، ولا يُكتب يدوياً
+          const autoNet = offIn && body.officeUse === 'all' && !!okOffice && outAccount?.currency === okOffice.currency;
+          if (autoNet) outAmount = netOffice;
+          else {
+            outAmount = positive(body.to.amount);
+            if (outAmount === null) errors.push('سلّمنا إلى: أدخل المبلغ المسلَّم.');
+          }
+        }
+        // ما سلّمناه بغير عملة المكتب: سعر الصرف يُكتب كل مرة
+        let outRate: string | null = null;
+        if (delivers && okOffice && outAccount && outAccount.currency !== okOffice.currency) {
+          outRate = positive(body.officeRate);
+          if (outRate === null) errors.push(`أدخل سعر الصرف (${outAccount.currency} لكل 1 ${okOffice.currency}).`);
         }
 
         // سداد دين: بنفس عملة الدين، ولا يتجاوزه
@@ -413,17 +524,26 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
            RETURNING id, number`,
           [at, profit, profit ? (hasUsdt ? 'USDT' : 'USD') : null, body.notes || null],
         );
-        const insert = (type: 'IN' | 'OUT', amount: string, account: AccountRow, party: { name: string; phone?: string | null; customerId?: string }) =>
+        const insert = (type: 'IN' | 'OUT', amount: string, account: AccountRow, party: { name: string; phone?: string | null; customerId?: string; officeId?: string }) =>
           client.query(
             `INSERT INTO transfers (group_id, type, amount, currency, party_name, party_phone,
-                                    source_account_currency_id, destination_account_currency_id, transfer_at, customer_id)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE(($9::timestamp AT TIME ZONE 'Asia/Jerusalem'), now()), $10)`,
+                                    source_account_currency_id, destination_account_currency_id, transfer_at, customer_id, office_id)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE(($9::timestamp AT TIME ZONE 'Asia/Jerusalem'), now()), $10, $11)`,
             [group.rows[0]!.id, type, amount, account.currency, party.name, party.phone || null,
-             type === 'OUT' ? account.id : null, type === 'IN' ? account.id : null, at, party.customerId ?? null],
+             type === 'OUT' ? account.id : null, type === 'IN' ? account.id : null, at, party.customerId ?? null, party.officeId ?? null],
           );
         // الدخول أولاً، فيُحتسب في رصيد التسليم إن كان الحساب نفسه
         if (takesIn) await insert('IN', inAmount!, inAccount!, body.from);
         if (delivers) await insert('OUT', outAmount!, outAccount!, body.to);
+        // أثر الحوالة على رصيد المكتب بعد حركتيها: القاعدة تحسب العمولة والمبلغ بعملة المكتب (MD028)
+        if (office) {
+          const move = (kind: 'IN' | 'OUT', rate: string | null) =>
+            client.query('INSERT INTO office_movements (group_id, office_id, kind, rate) VALUES ($1, $2, $3, $4)', [
+              group.rows[0]!.id, office.id, kind, rate,
+            ]);
+          if (offIn) await move('IN', inRate);
+          if (delivers) await move('OUT', outRate);
+        }
         // حركة الدين أو السداد بعد حركتي الحوالة: القاعدة تطابقها معهما (MD027)
         if (repay) {
           await client.query(
