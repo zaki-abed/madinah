@@ -34,7 +34,7 @@ try {
     const password = !missing.length ? '' : (process.env.MADINAH_DEMO_PASSWORD ?? (await askPassword()));
     if (missing.length && password.length < 8) throw new Error('كلمة المرور يجب ألا تقل عن 8 أحرف.');
     const report = await seedDemo(pool, { password, log: console.log });
-    const nothing = !report.members && !report.providers && !report.accounts && !report.operations;
+    const nothing = !report.members && !report.providers && !report.accounts && !report.operations && !report.customers && !report.offices;
     console.log(nothing ? 'لا جديد: البيانات التجريبية موجودة.' : 'تمت التعبئة.');
   } finally {
     await pool.end();

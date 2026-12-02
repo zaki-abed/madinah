@@ -169,3 +169,54 @@ export const DEMO_INTERNALS: DemoInternal[] = [
   { daysAgo: 10, hour: 10, from: 'cp.wallet.USDT', to: 'bin.main.USDT', amount: '1200', discount: '2' },
   { daysAgo: 4, hour: 12, from: 'kraken.USDT', to: 'bin.main.USDT', amount: '500', discount: '1' },
 ];
+
+// ───────────── الزبائن وديونهم (المرحلة الرابعة) ─────────────
+/** زبون تجريبي بديونه الافتتاحية: [العملة، المبلغ، قبل كم يوم]. */
+export interface DemoCustomer {
+  name: string;
+  phone: string;
+  work?: string;
+  address?: string;
+  notes?: string;
+  openings?: [currency: string, amount: string, daysAgo: number][];
+}
+
+export const DEMO_CUSTOMERS: DemoCustomer[] = [
+  { name: 'علاء منصور', phone: '+970 599 000 101', work: 'تجارة ملابس', address: 'غزة – الرمال', notes: 'زبون تجريبي، يسدّد على دفعات شهرية.', openings: [['USD', '3200', 60], ['ILS', '2000', 40], ['JOD', '1000', 35]] },
+  { name: 'سامر خليل', phone: '+970 597 000 102', work: 'مقاولات', address: 'خانيونس', openings: [['USD', '700', 50]] },
+  { name: 'ياسر أبو شعبان', phone: '+970 592 000 103', work: 'سوبرماركت', address: 'دير البلح', openings: [['ILS', '8000', 20]] },
+  { name: 'منى الحلو', phone: '+20 100 000 0104', work: 'تصميم أزياء', address: 'القاهرة – مدينة نصر' },
+  { name: 'أبو محمد السقا', phone: '+970 599 000 105', work: 'مواد بناء', address: 'غزة – الشجاعية', openings: [['USD', '10000', 120], ['EUR', '1000', 45]] },
+  { name: 'خالد درويش', phone: '+970 599 000 106', work: 'محل أدوات منزلية', address: 'غزة – النصر', openings: [['USD', '2500', 400]] },
+  { name: 'هيثم الأغا', phone: '+970 595 000 107', work: 'نقل وشحن', address: 'خانيونس' },
+];
+
+/**
+ * حوالة بدين أو سداد دين على زبون تجريبي. الدين بعملة ما سلّمناه (قرار 02/12/2026).
+ *  - lend:  «لم نستلم شيئاً» (بلا paid) أو «استلمنا جزءاً» (مع paid بنفس العملة). total = المبلغ الكلي.
+ *  - repay: سداد بنفس عملة الدين، بلا تسليم.
+ */
+export type DemoDebtOp = { daysAgo: number; hour: number; customer: string; cancel?: string } & (
+  | { kind: 'lend'; out: [account: string, amount: string, party: string]; total: string; paid?: [account: string, amount: string]; rate?: string }
+  | { kind: 'repay'; in: [account: string, amount: string] }
+);
+
+export const DEMO_DEBT_OPS: DemoDebtOp[] = [
+  { daysAgo: 30, hour: 11, customer: 'خالد درويش', kind: 'repay', in: ['bop.ahmad.USD', '200'] },
+  { daysAgo: 15, hour: 10, customer: 'أبو محمد السقا', kind: 'repay', in: ['bop.office.USD', '1000'] },
+  { daysAgo: 12, hour: 12, customer: 'علاء منصور', kind: 'lend', out: ['bop.karam.USD', '800', 'مستلم تجريبي 1'], total: '800' },
+  { daysAgo: 10, hour: 14, customer: 'سامر خليل', kind: 'lend', out: ['bop.karam.USD', '500', 'مستلم تجريبي 2'], total: '500', paid: ['bop.heba.USD', '400'] },
+  { daysAgo: 9, hour: 15, customer: 'منى الحلو', kind: 'lend', out: ['vf.ahmad.EGP', '5000', 'مستلم تجريبي 3'], total: '5000', rate: '50' },
+  { daysAgo: 8, hour: 9, customer: 'علاء منصور', kind: 'repay', in: ['bop.ahmad.USD', '300'] },
+  { daysAgo: 6, hour: 13, customer: 'ياسر أبو شعبان', kind: 'repay', in: ['bop.ahmad.ILS', '500'] },
+  { daysAgo: 5, hour: 16, customer: 'علاء منصور', kind: 'repay', in: ['bop.ahmad.USD', '500'], cancel: 'سُجّلت على الزبون الخطأ' },
+  { daysAgo: 4, hour: 10, customer: 'سامر خليل', kind: 'repay', in: ['bop.ahmad.USD', '100'] },
+];
+
+// ───────────── المكاتب ─────────────
+/** مكتب تجريبي: الرصيد الافتتاحي موجب = له، سالب = عليه. اسم المكتب الأول بقرار 02/12/2026. */
+export const DEMO_OFFICES: { name: string; phone: string; currency: string; pct: string; opening: string; openingDaysAgo: number }[] = [
+  { name: 'محمد أبو حامدة', phone: '+970 599 000 201', currency: 'USD', pct: '7', opening: '1485', openingDaysAgo: 45 },
+  { name: 'أبو كريم – مكتب القاسم', phone: '+970 592 000 202', currency: 'USDT', pct: '0', opening: '-200', openingDaysAgo: 45 },
+  { name: 'مكتب الأمل', phone: '+970 595 000 203', currency: 'USD', pct: '3', opening: '0', openingDaysAgo: 12 },
+];

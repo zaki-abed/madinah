@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { seedDemo, type SeedReport } from '../src/demo-seed.js';
 import { assertDevDatabase, NotDevDatabaseError } from '../src/scripts/dev-guard.js';
-import { DEMO_ACCOUNTS, DEMO_INTERNALS, DEMO_TRANSFERS } from '../src/scripts/demo-data.js';
+import { DEMO_ACCOUNTS, DEMO_CUSTOMERS, DEMO_DEBT_OPS, DEMO_INTERNALS, DEMO_OFFICES, DEMO_TRANSFERS } from '../src/scripts/demo-data.js';
 import { openTestDb, type TestDb } from './helpers.js';
 
 // الأمر نفسه محروس ليعمل على madinah_dev فقط. هنا تُختبر دالة التعبئة مباشرة على قاعدة الاختبار.
@@ -56,7 +56,10 @@ describe('البيانات التجريبية', () => {
     expect(first.members).toBeLessThanOrEqual(3);
     expect(first.accounts).toBe(DEMO_ACCOUNTS.length);
     expect(first.operations).toBe(DEMO_TRANSFERS.length + DEMO_INTERNALS.length);
-    expect(first.cancelled).toBe([...DEMO_TRANSFERS, ...DEMO_INTERNALS].filter((o) => o.cancel).length);
+    expect(first.cancelled).toBe([...DEMO_TRANSFERS, ...DEMO_INTERNALS, ...DEMO_DEBT_OPS].filter((o) => o.cancel).length);
+    expect(first.customers).toBe(DEMO_CUSTOMERS.length);
+    expect(first.debtOps).toBe(DEMO_DEBT_OPS.length);
+    expect(first.offices).toBe(DEMO_OFFICES.length);
     expect(first.cancelled).toBeGreaterThanOrEqual(4);
   });
 
@@ -70,7 +73,7 @@ describe('البيانات التجريبية', () => {
       );
     const before = (await count()).rows[0];
     const second = await seedDemo(db.owner, { password: 'another-pass-1' });
-    expect(second).toEqual({ members: 0, providers: 0, accounts: 0, documents: 0, operations: 0, cancelled: 0, skipped: [] });
+    expect(second).toEqual({ members: 0, providers: 0, accounts: 0, documents: 0, operations: 0, cancelled: 0, customers: 0, debtOps: 0, offices: 0, skipped: [] });
     expect((await count()).rows[0]).toEqual(before);
   });
 
@@ -130,6 +133,37 @@ describe('البيانات التجريبية', () => {
     );
     expect(cancelled.rowCount).toBe(first.cancelled);
     expect(cancelled.rows.every((r) => r.cancel_reason.length > 3 && r.entries === 0)).toBe(true);
+  });
+
+  it('الزبائن بديونهم: افتتاحي، دين من حوالة، سداد، ودين جنيه بالدولار', async () => {
+    const debt = async (name: string) => {
+      const rows = await db.owner.query<{ currency: string; balance: string }>(
+        `SELECT b.currency, b.balance::text FROM v_customer_balances b JOIN customers c ON c.id = b.customer_id
+         WHERE c.full_name = $1 AND b.balance > 0`,
+        [name],
+      );
+      return Object.fromEntries(rows.rows.map((r) => [r.currency, r.balance]));
+    };
+    // 3200 + 800 − 300 (والسداد الملغى 500 لا يُحتسب)
+    expect(await debt('علاء منصور')).toEqual({ USD: '3700.0000', ILS: '2000.0000', JOD: '1000.0000' });
+    // 700 + (500 − 400) − 100
+    expect(await debt('سامر خليل')).toEqual({ USD: '700.0000' });
+    // 5000 جنيه ÷ 50
+    expect(await debt('منى الحلو')).toEqual({ USD: '100.0000' });
+    expect(await debt('هيثم الأغا')).toEqual({});
+  });
+
+  it('المكاتب بأسمائها ونسبها وأرصدتها الافتتاحية', async () => {
+    const rows = await db.owner.query<{ name: string; currency: string; balance: string; pct: string }>(
+      `SELECT o.name, o.currency, b.balance::text, trim_scale(office_rate_at(o.id, current_date))::text AS pct
+       FROM offices o JOIN v_office_balances b ON b.office_id = o.id WHERE o.name = ANY ($1) ORDER BY o.created_at, o.id`,
+      [DEMO_OFFICES.map((o) => o.name)],
+    );
+    expect(rows.rows).toEqual([
+      { name: 'محمد أبو حامدة', currency: 'USD', balance: '1485.0000', pct: '7' },
+      { name: 'أبو كريم – مكتب القاسم', currency: 'USDT', balance: '-200.0000', pct: '0' },
+      { name: 'مكتب الأمل', currency: 'USD', balance: '0.0000', pct: '3' },
+    ]);
   });
 
   it('وثائق بالحالات الثلاث: سارية، تنتهي قريباً، منتهية', async () => {

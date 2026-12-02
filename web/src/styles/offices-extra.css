@@ -1,0 +1,15 @@
+/* إضافات على لوحة Office: رسائل الصفحة، زر الحذف (قرار 02/12/2026)، والأزرار المعطّلة. */
+@layer board {
+.pg-offices {
+.btn.danger{background:#A3291D;border-color:#A3291D;color:#fff}
+.btn.danger:hover{background:#8A2318;color:#fff}
+.btn.del{color:#A3291D}
+.btn.del:hover{background:#FBE7E5;color:#A3291D}
+.btn:disabled{opacity:.6;cursor:default}
+.tb-b:disabled{color:#8795A8;cursor:default;background:transparent}
+/* النص المخفي (.vh) يبقى داخل عنصره، فلا يوسّع الصفحة على الموبايل */
+.bss, .bst th{position:relative}
+.ov{align-items:flex-start;overflow:auto}
+.modal{max-height:none}
+}
+}
