@@ -1,0 +1,9 @@
+/* إضافات على لوحة Transfer: سطر رصيد المكتب في الملخص أطول من عرض العمودين على الموبايل. */
+@layer board {
+.pg-transfer {
+@media (max-width: 560px) {
+  .sbs{grid-template-columns:minmax(0,1fr)}
+  .srow .sv{white-space:normal;flex-wrap:wrap}
+}
+}
+}

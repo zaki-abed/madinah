@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { seedDemo, type SeedReport } from '../src/demo-seed.js';
 import { assertDevDatabase, NotDevDatabaseError } from '../src/scripts/dev-guard.js';
-import { DEMO_ACCOUNTS, DEMO_CUSTOMERS, DEMO_DEBT_OPS, DEMO_INTERNALS, DEMO_OFFICES, DEMO_TRANSFERS } from '../src/scripts/demo-data.js';
+import { DEMO_ACCOUNTS, DEMO_CUSTOMERS, DEMO_DEBT_OPS, DEMO_INTERNALS, DEMO_OFFICES, DEMO_OFFICE_OPS, DEMO_TRANSFERS } from '../src/scripts/demo-data.js';
 import { openTestDb, type TestDb } from './helpers.js';
 
 // الأمر نفسه محروس ليعمل على madinah_dev فقط. هنا تُختبر دالة التعبئة مباشرة على قاعدة الاختبار.
@@ -56,10 +56,11 @@ describe('البيانات التجريبية', () => {
     expect(first.members).toBeLessThanOrEqual(3);
     expect(first.accounts).toBe(DEMO_ACCOUNTS.length);
     expect(first.operations).toBe(DEMO_TRANSFERS.length + DEMO_INTERNALS.length);
-    expect(first.cancelled).toBe([...DEMO_TRANSFERS, ...DEMO_INTERNALS, ...DEMO_DEBT_OPS].filter((o) => o.cancel).length);
+    expect(first.cancelled).toBe([...DEMO_TRANSFERS, ...DEMO_INTERNALS, ...DEMO_DEBT_OPS, ...DEMO_OFFICE_OPS].filter((o) => o.cancel).length);
     expect(first.customers).toBe(DEMO_CUSTOMERS.length);
     expect(first.debtOps).toBe(DEMO_DEBT_OPS.length);
     expect(first.offices).toBe(DEMO_OFFICES.length);
+    expect(first.officeOps).toBe(DEMO_OFFICE_OPS.length);
     expect(first.cancelled).toBeGreaterThanOrEqual(4);
   });
 
@@ -73,7 +74,7 @@ describe('البيانات التجريبية', () => {
       );
     const before = (await count()).rows[0];
     const second = await seedDemo(db.owner, { password: 'another-pass-1' });
-    expect(second).toEqual({ members: 0, providers: 0, accounts: 0, documents: 0, operations: 0, cancelled: 0, customers: 0, debtOps: 0, offices: 0, skipped: [] });
+    expect(second).toEqual({ members: 0, providers: 0, accounts: 0, documents: 0, operations: 0, cancelled: 0, customers: 0, debtOps: 0, offices: 0, officeOps: 0, skipped: [] });
     expect((await count()).rows[0]).toEqual(before);
   });
 
@@ -153,16 +154,19 @@ describe('البيانات التجريبية', () => {
     expect(await debt('هيثم الأغا')).toEqual({});
   });
 
-  it('المكاتب بأسمائها ونسبها وأرصدتها الافتتاحية', async () => {
+  it('المكاتب بأسمائها ونسبها، وأرصدتها بعد حوالاتها التجريبية', async () => {
     const rows = await db.owner.query<{ name: string; currency: string; balance: string; pct: string }>(
       `SELECT o.name, o.currency, b.balance::text, trim_scale(office_rate_at(o.id, current_date))::text AS pct
        FROM offices o JOIN v_office_balances b ON b.office_id = o.id WHERE o.name = ANY ($1) ORDER BY o.created_at, o.id`,
       [DEMO_OFFICES.map((o) => o.name)],
     );
     expect(rows.rows).toEqual([
-      { name: 'محمد أبو حامدة', currency: 'USD', balance: '1485.0000', pct: '7' },
-      { name: 'أبو كريم – مكتب القاسم', currency: 'USDT', balance: '-200.0000', pct: '0' },
-      { name: 'مكتب الأمل', currency: 'USD', balance: '0.0000', pct: '3' },
+      // 1,485 + (1,898 − 7%) − 1,000 + (1,500 − 7%) − 600 − (5,000 جنيه ÷ 50). الحوالة الملغاة بلا أثر.
+      { name: 'محمد أبو حامدة', currency: 'USD', balance: '2945.1400', pct: '7' },
+      // بالدولار، وحوالاته على حسابات USDT بسعر صرف: −200 − 2,000 + 1,500 + (400 ÷ 1.002)، بلا عمولة (ليست PayPal)
+      { name: 'أبو كريم – مكتب القاسم', currency: 'USD', balance: '-300.8000', pct: '0' },
+      // (650 − 3%) − (2,000 شيكل ÷ 3.25)
+      { name: 'مكتب الأمل', currency: 'USD', balance: '15.1200', pct: '3' },
     ]);
   });
 

@@ -6,10 +6,10 @@ import { compareAmounts, parseAmount } from './money.js';
 
 // المكاتب (المرحلة 4د-1، لوحة Office.dc.html): البيانات، الرصيد الافتتاحي، ونسبة العمولة بسجلها.
 // القواعد (العملة لا تتغير، قفل الرصيد الافتتاحي، الحذف لمكتب بلا حركات، تاريخ سريان النسبة)
-// تفرضها القاعدة في migration 0021 (MD028). حركات المكتب في الحوالة تأتي في 4د-2.
+// تفرضها القاعدة في migration 0021 (MD028). حركات المكتب تُسجَّل من نموذج الحوالة (4د-2، migration 0023) وتظهر هنا في الكشف.
 
-/** عملات حساب المكتب كما في اللوحة. */
-export const OFFICE_CURRENCIES = ['USD', 'USDT', 'ILS', 'EUR'] as const;
+/** حساب المكتب بالدولار فقط (قرار 02/12/2026، يحل محل عملات اللوحة). تفرضه القاعدة أيضاً (0024). */
+export const OFFICE_CURRENCIES = ['USD'] as const;
 
 const uuid = z.string().uuid();
 const amountInput = z.union([z.string().max(40), z.number()]).optional();
@@ -18,7 +18,7 @@ const officeBody = z.object({
   name: z.string().trim().max(120).default(''),
   phone: z.string().trim().max(40).nullish(),
   /** عند الإضافة فقط. */
-  currency: z.enum(OFFICE_CURRENCIES).optional(),
+  currency: z.string().trim().max(10).optional(),
   /** نسبة العمولة الأولى، عند الإضافة فقط. */
   pct: amountInput,
   /** الرصيد الافتتاحي: مبلغ موجب مع «له» أو «عليه»، وتاريخه. */
@@ -52,7 +52,27 @@ const SELECT_OFFICES = `
          trim_scale(office_rate_at(o.id, (now() AT TIME ZONE 'Asia/Jerusalem')::date))::text AS pct,
          (SELECT json_agg(json_build_object('pct', trim_scale(r.rate)::text, 'from', to_char(r.effective_from, 'YYYY-MM-DD'))
                           ORDER BY r.effective_from)
-          FROM office_commission_rates r WHERE r.office_id = o.id) AS rates
+          FROM office_commission_rates r WHERE r.office_id = o.id) AS rates,
+         -- كشف الحساب: حركات الحوالات السارية (الملغاة ينعكس أثرها فلا تظهر)، الأقدم أولاً
+         COALESCE((SELECT json_agg(json_build_object(
+                     'id', m.id, 'kind', lower(m.kind::text), 'date', to_char(m.business_date, 'YYYY-MM-DD'),
+                     'number', g.number, 'amount', m.amount::text,
+                     'source', m.source_amount::text, 'sourceCurrency', m.source_currency,
+                     'pct', trim_scale(m.commission_rate)::text, 'commission', m.commission::text,
+                     'rate', trim_scale(m.rate)::text,
+                     'account', x.account, 'party', x.party, 'toOffice', COALESCE(x.to_office, false))
+                     ORDER BY m.movement_at, m.id)
+                   FROM office_movements m
+                   JOIN operation_groups g ON g.id = m.group_id
+                   LEFT JOIN LATERAL (
+                     SELECT p.name || ' – ' || a.name AS account, t.party_name AS party, (m.kind = 'OUT' AND t.office_id = m.office_id) AS to_office
+                     FROM transfers t
+                     JOIN account_currencies ac ON ac.id = COALESCE(t.source_account_currency_id, t.destination_account_currency_id)
+                     JOIN accounts a ON a.id = ac.account_id
+                     JOIN providers p ON p.id = a.provider_id
+                     WHERE t.group_id = m.group_id AND t.type::text = m.kind::text
+                     ORDER BY t.id LIMIT 1) x ON true
+                   WHERE m.office_id = o.id AND m.cancelled_at IS NULL), '[]'::json) AS moves
   FROM offices o
   JOIN v_office_balances b ON b.office_id = o.id`;
 
@@ -93,7 +113,7 @@ export function registerOffices(app: FastifyInstance, pool: Pool): void {
     return { balance: body.side === 'عليه' && !zero ? `-${amount}` : amount, date };
   }
 
-  // كل المكاتب بأرصدتها ونسبها. الكشف وإحصاء الشهر من حركات الحوالات في 4د-2.
+  // كل المكاتب بأرصدتها ونسبها وحركات كشفها.
   app.get('/api/offices', { preHandler: requireAuth }, async () => {
     const [offices, now] = await Promise.all([pool.query(`${SELECT_OFFICES} ORDER BY o.created_at, o.id`), today()]);
     return { today: now, currencies: OFFICE_CURRENCIES, offices: offices.rows };
@@ -105,13 +125,14 @@ export function registerOffices(app: FastifyInstance, pool: Pool): void {
     const body = parsed.data;
     return guarded(reply, async () => {
       const name = await readName(body.name, null);
+      if (body.currency && body.currency !== 'USD') throw new InputError('حساب المكتب بالدولار فقط.');
       const pct = readPct(body.pct === undefined || String(body.pct).trim() === '' ? '0' : body.pct);
       if (pct === null) throw new InputError('نسبة العمولة يجب أن تكون بين 0 و100.');
       const opening = await readOpening(body);
       const id = await withTransaction(pool, request.user!.id, async (client) => {
         const created = await client.query<{ id: string }>(
           'INSERT INTO offices (name, phone, currency, opening_balance, opening_date) VALUES ($1, $2, $3, $4, $5) RETURNING id',
-          [name, body.phone ?? null, body.currency ?? 'USD', opening.balance, opening.date],
+          [name, body.phone ?? null, 'USD', opening.balance, opening.date],
         );
         // النسبة الأولى تسري من تاريخ الرصيد الافتتاحي: تغطي كل حوالات المكتب
         await client.query('INSERT INTO office_commission_rates (office_id, rate, effective_from) VALUES ($1, $2, $3)', [

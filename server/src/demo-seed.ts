@@ -8,6 +8,8 @@ import {
   DEMO_MEMBERS,
   DEMO_NOTE,
   DEMO_OFFICES,
+  DEMO_OFFICE_OPS,
+  type DemoOfficeOp,
   DEMO_TRANSFERS,
   EXTRA_PROVIDERS,
   type DemoDebtOp,
@@ -34,6 +36,8 @@ export interface SeedReport {
   /** حوالات الدين والسداد على الزبائن التجريبيين. */
   debtOps: number;
   offices: number;
+  /** حوالات المكاتب (4د-2). */
+  officeOps: number;
   /** حركات لم تُضف (مثلاً بسبب بيانات موجودة غيّرت الأرصدة). */
   skipped: string[];
 }
@@ -54,7 +58,7 @@ export async function missingDemoMembers(pool: Pool): Promise<string[]> {
 
 export async function seedDemo(pool: Pool, options: SeedOptions): Promise<SeedReport> {
   const log = options.log ?? (() => undefined);
-  const report: SeedReport = { members: 0, providers: 0, accounts: 0, documents: 0, operations: 0, cancelled: 0, customers: 0, debtOps: 0, offices: 0, skipped: [] };
+  const report: SeedReport = { members: 0, providers: 0, accounts: 0, documents: 0, operations: 0, cancelled: 0, customers: 0, debtOps: 0, offices: 0, officeOps: 0, skipped: [] };
 
   // ───────────── فريق العمل: أحمد وهبة وزكي ─────────────
   for (const member of DEMO_MEMBERS) {
@@ -201,18 +205,18 @@ export async function seedDemo(pool: Pool, options: SeedOptions): Promise<SeedRe
       report.customers += 1;
     });
   }
+  const accountIds = await pool.query<{ id: string; provider: string; name: string; currency: string }>(
+    `SELECT ac.id, p.name AS provider, a.name, ac.currency
+     FROM account_currencies ac JOIN accounts a ON a.id = ac.account_id JOIN providers p ON p.id = a.provider_id`,
+  );
+  const accountOf = (key: string) => {
+    const currency = key.split('.').pop()!;
+    const account = DEMO_ACCOUNTS.find((a) => `${a.key}.${currency}` === key);
+    const row = accountIds.rows.find((r) => r.provider === account?.provider && r.name === account?.name && r.currency === currency);
+    if (!row) throw new Error(`الحساب ${key} غير موجود`);
+    return { id: row.id, currency };
+  };
   if (newCustomers.size) {
-    const accountIds = await pool.query<{ id: string; provider: string; name: string; currency: string }>(
-      `SELECT ac.id, p.name AS provider, a.name, ac.currency
-       FROM account_currencies ac JOIN accounts a ON a.id = ac.account_id JOIN providers p ON p.id = a.provider_id`,
-    );
-    const accountOf = (key: string) => {
-      const currency = key.split('.').pop()!;
-      const account = DEMO_ACCOUNTS.find((a) => `${a.key}.${currency}` === key);
-      const row = accountIds.rows.find((r) => r.provider === account?.provider && r.name === account?.name && r.currency === currency);
-      if (!row) throw new Error(`الحساب ${key} غير موجود`);
-      return { id: row.id, currency };
-    };
     const ordered = [...DEMO_DEBT_OPS].sort((x, y) => y.daysAgo - x.daysAgo || x.hour - y.hour);
     for (const op of ordered.filter((o) => newCustomers.has(o.customer))) {
       try {
@@ -241,6 +245,22 @@ export async function seedDemo(pool: Pool, options: SeedOptions): Promise<SeedRe
     });
   }
 
+  // ───────────── حوالات المكاتب: للمكتب التجريبي الذي ما زال بلا حركات ─────────────
+  const emptyOffices = await pool.query<{ id: string; name: string }>(
+    'SELECT id, name FROM offices WHERE name = ANY ($1) AND is_active AND NOT office_has_movements(id)',
+    [DEMO_OFFICES.map((o) => o.name)],
+  );
+  const officeIds = new Map(emptyOffices.rows.map((o) => [o.name, o.id]));
+  for (const op of [...DEMO_OFFICE_OPS].sort((x, y) => y.daysAgo - x.daysAgo || x.hour - y.hour).filter((o) => officeIds.has(o.office))) {
+    try {
+      await withTransaction(pool, actor, (client) => insertOfficeOp(client, op, officeIds.get(op.office)!, accountOf));
+      report.officeOps += 1;
+      if (op.cancel) report.cancelled += 1;
+    } catch (error) {
+      report.skipped.push(`حوالة مكتب «${op.office}» قبل ${op.daysAgo} يوماً: ${(error as Error).message}`);
+    }
+  }
+
   // ───────────── الحالات والجهة الموقوفة (بعد الحركات، وللحسابات التي أُنشئت الآن فقط) ─────────────
   await withTransaction(pool, actor, async (client) => {
     for (const account of DEMO_ACCOUNTS.filter((a) => a.status && created.has(a.key))) {
@@ -259,7 +279,7 @@ export async function seedDemo(pool: Pool, options: SeedOptions): Promise<SeedRe
 
   log(
     `أُضيف: ${report.members} أعضاء، ${report.providers} جهات، ${report.accounts} حسابات، ${report.documents} وثائق، ` +
-      `${report.operations} عملية، ${report.customers} زبائن، ${report.debtOps} حوالة دين وسداد، ${report.offices} مكاتب ` +
+      `${report.operations} عملية، ${report.customers} زبائن، ${report.debtOps} حوالة دين وسداد، ${report.offices} مكاتب، ${report.officeOps} حوالة مكتب ` +
       `(الملغاة ${report.cancelled}).`,
   );
   for (const line of report.skipped) log(`لم تُضف: ${line}`);
@@ -272,6 +292,40 @@ async function insertGroup(client: PoolClient, kind: string, at: Date, profit?: 
     [kind, at, profit?.[0] ?? null, profit?.[1] ?? null, DEMO_NOTE],
   );
   return row.rows[0]!.id;
+}
+
+/** حوالة مكتب: نفس ما يسجّله نموذج الحوالة. العمولة والمبلغ بعملة المكتب تحسبهما القاعدة. */
+async function insertOfficeOp(
+  client: PoolClient,
+  op: DemoOfficeOp,
+  officeId: string,
+  accountOf: (key: string) => { id: string; currency: string },
+): Promise<void> {
+  const when = await client.query<{ at: Date }>(
+    `SELECT (date_trunc('day', now() AT TIME ZONE 'Asia/Jerusalem') - make_interval(days => $1::int) + make_interval(hours => $2::int)) AT TIME ZONE 'Asia/Jerusalem' AS at`,
+    [op.daysAgo, op.hour],
+  );
+  const moment = when.rows[0]!.at;
+  const group = await insertGroup(client, 'TRANSFER', moment);
+  const move = (type: 'IN' | 'OUT', key: string, amount: string, party: string | null) => {
+    const account = accountOf(key);
+    return client.query(
+      `INSERT INTO transfers (group_id, type, amount, currency, party_name, source_account_currency_id, destination_account_currency_id, transfer_at, office_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [group, type, amount, account.currency, party ?? 'مكتب', type === 'OUT' ? account.id : null, type === 'IN' ? account.id : null, moment, party === null ? officeId : null],
+    );
+  };
+  if (op.in) {
+    await move('IN', op.in[0], op.in[1], null);
+    await client.query("INSERT INTO office_movements (group_id, office_id, kind, rate) VALUES ($1, $2, 'IN', $3)", [group, officeId, op.inRate ?? null]);
+  }
+  if (op.out) {
+    await move('OUT', op.out[0], op.out[1], op.out[2]);
+    await client.query("INSERT INTO office_movements (group_id, office_id, kind, rate) VALUES ($1, $2, 'OUT', $3)", [group, officeId, op.rate ?? null]);
+  }
+  if (op.cancel) {
+    await client.query("UPDATE operation_groups SET cancelled_at = $2::timestamptz + interval '2 hours', cancel_reason = $3 WHERE id = $1", [group, moment, op.cancel]);
+  }
 }
 
 /** حوالة بدين أو سداد دين: نفس ما يسجّله نموذج الحوالة، عبر قواعد القاعدة نفسها. */
