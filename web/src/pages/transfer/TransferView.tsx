@@ -31,7 +31,7 @@ export function TransferView({ vm }: { vm: any }) {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'flex-start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}><span style={{ fontSize: '13px', fontWeight: '600', color: '#4A5A70' }}>الطرف</span><div className="seg" role="group" aria-label="نوع الطرف المستلَم منه"><button type="button" className={fromParty} disabled title="يُضاف مع المكاتب في المرحلة الرابعة">مكتب · قريباً</button><button type="button" className={fromCustomer} onClick={setFromCustomer}>زبون</button></div></div>
           {fromIsCustomer && (<>
-            <div className="f" style={{ flex: '1 1 170px', minWidth: '0', position: 'relative' }} onBlur={fBlur}><span style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '20px' }}>الزبون<span className={fTagCls} style={{ height: '20px', fontSize: '11px', padding: '0 8px' }}>{fTag}</span>{showKind && (<><a className="olnk" href="Customer.dc.html" style={{ marginInlineStart: 'auto' }}>ملف الزبون ←</a></>)}</span>
+            <div className="f" style={{ flex: '1 1 170px', minWidth: '0', position: 'relative' }} onBlur={fBlur}><span style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '20px' }}>الزبون<span className={fTagCls} style={{ height: '20px', fontSize: '11px', padding: '0 8px' }}>{fTag}</span>{showKind && (<><Link className="olnk" to={vm.custHref} target="_blank" style={{ marginInlineStart: 'auto' }}>ملف الزبون ←</Link></>)}</span>
               <div style={{ position: 'relative' }}><input type="search" value={fQ} onChange={fOnQ} onClick={fOpen} placeholder="اسم الزبون" autoComplete="off" /></div>
               {fShow && (<>
                 <div role="listbox" onMouseDown={(e) => e.preventDefault()} style={{ position: 'absolute', top: '100%', insetInline: '0', marginTop: '4px', background: '#fff', border: '1px solid #D3DAE5', borderRadius: '12px', boxShadow: '0 12px 28px rgba(11,22,38,.14)', zIndex: '20', overflow: 'hidden' }}>
@@ -69,8 +69,7 @@ export function TransferView({ vm }: { vm: any }) {
         {showTotal && (<>
           <div className="grid3">
             <label className="f">المبلغ الكلي للحوالة<input type="text" value={total} onChange={onTotal} className="amt" style={{ textAlign: 'left' }} placeholder="0.00" /><span className="hint">ما يجب أن يدفعه الزبون مقابل الحوالة</span></label>
-            {isNone && (<><label className="f">عملة المبلغ<select value={totalCur} onChange={onTotalCur}>{curList.map((c: any, c_i: number) => (<Fragment key={c_i}><option value={c}>{c}</option></Fragment>))}</select><span className="hint">لا يوجد حساب مستلِم، فاختر العملة</span></label></>)}
-            {isPart && (<><div className="f">العملة<input type="text" value={fromCur} readOnly className="en ro" style={{ fontWeight: '600' }} /><span className="hint">نفس عملة الحساب المستلِم</span></div></>)}
+            <div className="f">العملة<input type="text" value={totalCur} readOnly className="en ro" style={{ fontWeight: '600' }} /><span className="hint">عملة ما سلّمناه · تتحدد من حساب التسليم</span></div>
           </div>
         </>)}
 
@@ -79,13 +78,13 @@ export function TransferView({ vm }: { vm: any }) {
 
         {showRecv && (<>
         <div className="grid3">
-          <label className="f">الحساب الذي دخلت عليه<select value={fromAcc} onChange={onFromAcc}><option value="">اختر الحساب</option>{groups.map((g: any, g_i: number) => (<Fragment key={g_i}><optgroup label={g.label}>{g.accs.map((a: any, a_i: number) => (<Fragment key={a_i}><option value={a.id}>{a.name}</option></Fragment>))}</optgroup></Fragment>))}</select><span className="hint">كل الحسابات، مجمّعة حسب العملة</span></label>
+          <label className="f">الحساب الذي دخلت عليه<select value={fromAcc} onChange={onFromAcc}><option value="">اختر الحساب</option>{vm.fromGroups.map((g: any, g_i: number) => (<Fragment key={g_i}><optgroup label={g.label}>{g.accs.map((a: any, a_i: number) => (<Fragment key={a_i}><option value={a.id}>{a.name}</option></Fragment>))}</optgroup></Fragment>))}</select><span className="hint">{vm.fromAccHint}</span></label>
           <label className="f">{fromAmtLbl}<input type="text" value={fromAmt} onChange={onFromAmt} className="amt" style={{ textAlign: 'left' }} /><span className="hint">{fromAmtHint}</span></label>
           <label className="f">العملة<input type="text" value={fromCur} readOnly className="en ro" style={{ fontWeight: '600' }} /><span className="hint">تتحدد تلقائياً من الحساب</span></label>
         </div>
         </>)}
 
-        {isPart && (<><div className="calc"><span>المبلغ الكلي <b className="amt">{totalFmt}</b></span><span className="sub">−</span><span>دفع الزبون <b className="amt">{fromAmtFmt}</b></span><span className="sub">=</span><span>الباقي ديناً <b className="amt" style={{ color: '#A3291D' }}>{remainFmt} {fromCur}</b></span></div></>)}
+        {isPart && (<><div className="calc"><span>المبلغ الكلي <b className="amt">{totalFmt}</b></span><span className="sub">−</span><span>دفع الزبون <b className="amt">{fromAmtFmt}</b></span><span className="sub">=</span><span>الباقي ديناً <b className="amt" style={{ color: '#A3291D' }}>{remainFmt} {totalCur}</b></span></div></>)}
 
         {showOffIn && (<>
           {hasComm && (<><div className="calc"><span>المحوَّل <b className="amt">{grossFmt}</b></span><span className="sub">−</span><span>العمولة {fOffPct} <b className="amt">{commFmt}</b></span><span className="sub">=</span><span>الصافي للمكتب <b className="amt" style={{ color: '#136A43' }}>{netFmt} {fOffCur}</b></span></div></>)}
@@ -167,7 +166,7 @@ export function TransferView({ vm }: { vm: any }) {
       <section className="rb" style={{ ['--c' as any]: '#E0A12B' }} aria-labelledby="debt-t">
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
           <h2 id="debt-t" className="rbh">دين على الزبون</h2>
-          <a href="Customer.dc.html" style={{ fontSize: '13px', fontWeight: '600' }}>ملف {cust} ←</a>
+          <Link to={vm.custHref} target="_blank" style={{ fontSize: '13px', fontWeight: '600' }}>ملف {cust} ←</Link>
         </div>
         {debtIsEgp && (<>
           <label className="f" style={{ maxWidth: '320px' }}>سعر الصرف (جنيه لكل 1 دولار)<input type="text" value={debtRate} onChange={onDebtRate} className="amt" style={{ textAlign: 'left' }} /><span className="hint">الدين بالجنيه يُسجَّل بالدولار</span></label>
@@ -183,7 +182,7 @@ export function TransferView({ vm }: { vm: any }) {
       <section className="rb" style={{ ['--c' as any]: '#16B8A6' }} aria-labelledby="rep-t">
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
           <h2 id="rep-t" className="rbh">سداد دين</h2>
-          <a href="Customer.dc.html" style={{ fontSize: '13px', fontWeight: '600' }}>ملف {cust} ←</a>
+          <Link to={vm.custHref} target="_blank" style={{ fontSize: '13px', fontWeight: '600' }}>ملف {cust} ←</Link>
         </div>
         <div className="row" style={{ fontSize: '15px' }}><span>دين {cust} بـ {fromCur}</span><span><b className="amt">{repBefore}</b> ← <b className="amt" style={{ color: '#136A43' }}>{repAfter}</b></span></div>
         {repError && (<><div className="err" role="alert">{repError}</div></>)}

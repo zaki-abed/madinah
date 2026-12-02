@@ -5,10 +5,12 @@ import { formatAmount } from '../../money';
 import '../../styles/customer.css';
 import '../../styles/customers-extra.css';
 import { errorMessage } from '../accounts/data';
+import { Statement } from './Statement';
+import { UnifyDialog } from './UnifyDialog';
 import { ageStr, CURRENCY_NAMES, CustomerDialog, daysBetween, fmtD, sortedDebts, type Customer as CustomerData } from '../customers/shared';
 
-// «ملف الزبون» (لوحة Customer.dc.html). المرحلة 4أ: العنوان، أرصدة الدين، وبطاقة «بيانات الزبون» مع «تعديل».
-// «إيقاف» و«حذف» بالقاعدة العامة (قرار 01/12/2026). كشف الحساب والإلغاء في 4ب، و«توحيد بالدولار» في 4ج.
+// «ملف الزبون» (لوحة Customer.dc.html): العنوان، أرصدة الدين، بطاقة «بيانات الزبون» مع «تعديل»، وكشف الحساب.
+// «إيقاف» و«حذف» بالقاعدة العامة (قرار 01/12/2026). «توحيد بالدولار» يجمع ديون العملات الأخرى في دين واحد بالدولار.
 
 type Confirming = 'stop' | 'on' | 'del';
 
@@ -22,6 +24,8 @@ export function Customer() {
   const [flash, setFlash] = useState('');
   const [pageErr, setPageErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [unifying, setUnifying] = useState(false);
+  const [version, setVersion] = useState(0);
 
   const reload = useCallback(async () => {
     try {
@@ -64,6 +68,7 @@ export function Customer() {
     del: ['حذف الزبون', `يُحذف «${name}» نهائياً من قائمة الزبائن. لا توجد عليه أي حركة.${customer.openings.length ? ' ويُحذف معه دينه الافتتاحي.' : ''}`, 'حذف', 'btn danger'],
   };
   const confirmText = c ? CONFIRM[c] : null;
+  const canUnify = debts.some((d) => d.currency !== 'USD');
 
   async function confirm() {
     if (!c || busy) return;
@@ -99,6 +104,7 @@ export function Customer() {
   <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}><h1 style={{ margin: '0', fontSize: '30px', lineHeight: '42px', fontWeight: '700' }}>{name}</h1>{!customer.active && (<span className="pill neutral">موقوف</span>)}<span className={ageCls}><i className="dot"></i>{ageText}</span></div>
  </div>
  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+  {customer.active && (<button className="btn" type="button" disabled={!canUnify} title={canUnify ? undefined : 'لا يوجد دين بالشيكل أو الدينار أو اليورو لتوحيده'} onClick={() => { setUnifying(true); setFlash(''); }}>توحيد بالدولار</button>)}
   {customer.active
     ? (<button className="btn" type="button" onClick={ask('stop')}>إيقاف الزبون</button>)
     : (<button className="btn" type="button" onClick={ask('on')}>إعادة تفعيل</button>)}
@@ -118,7 +124,7 @@ export function Customer() {
  })}
 </section>
 )}
-<p className="cap" style={{ margin: debts.length ? '-12px 0 0' : '0' }}>كل عملة دين مستقل ولا تُجمع العملات. الدين بالجنيه المصري يُسجَّل بالدولار.</p>
+<p className="cap" style={{ margin: debts.length ? '-12px 0 0' : '0' }}>كل عملة دين مستقل ولا تُجمع العملات. الدين بالجنيه المصري يُسجَّل بالدولار. لجمع الديون في رقم واحد استخدم «توحيد بالدولار». تسديد دفعات الديون يتم من صفحة <Link to="/transfers/new" style={{ fontWeight: '600' }}>الحوالات</Link>، باختيار «سداد دين» في نموذج الحوالة.</p>
 
 <section className="card" style={{ overflow: 'hidden' }} aria-label="بيانات الزبون">
  <div className="tb"><h2 style={{ margin: '0', fontSize: '16px', lineHeight: '26px', fontWeight: '700' }}>بيانات الزبون</h2><div style={{ display: 'flex', gap: '6px' }}><button className="tb-b" type="button" onClick={() => { setEditing(true); setFlash(''); }}>تعديل</button></div></div>
@@ -131,6 +137,21 @@ export function Customer() {
   <div className="wide"><dt>ملاحظات</dt><dd style={{ fontWeight: '400', whiteSpace: 'pre-wrap' }}>{customer.notes ?? '—'}</dd></div>
  </dl>
 </section>
+
+<Statement customer={customer} today={today} version={version} onChanged={reload} />
+
+{unifying && (
+  <UnifyDialog
+    customer={customer}
+    onClose={() => setUnifying(false)}
+    onSaved={async (number, agreed) => {
+      setUnifying(false);
+      await reload();
+      setVersion((v) => v + 1);
+      setFlash(`تم توحيد الديون ${number}: دين الدولار صار ${formatAmount(agreed)} USD.`);
+    }}
+  />
+)}
 
 {editing && (
   <CustomerDialog

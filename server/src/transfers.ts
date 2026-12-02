@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { requireAuth } from './auth.js';
 import { withTransaction, type Pool } from './db.js';
+import { DEBT_CURRENCIES } from './customers.js';
 import { compareAmounts, formatAmount, parseAmount, sumAmounts } from './money.js';
 
 // الحوالات والنقل الداخلي (المرحلة الثالثة).
@@ -33,6 +34,14 @@ const transferBody = z.object({
   at: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).optional(),
   from: party,
   to: party,
+  /** «حوالة» أو «سداد دين» (للزبون المسجّل الذي عليه دين). */
+  kind: z.enum(['normal', 'repay']).default('normal'),
+  /** هل استلمنا المبلغ؟ كاملاً، أو جزءاً والباقي دين، أو لا شيء والكل دين. */
+  received: z.enum(['full', 'part', 'none']).default('full'),
+  /** المبلغ الكلي للحوالة: ما يجب أن يدفعه الزبون، بعملة ما سلّمناه. */
+  total: amountInput,
+  /** سعر الصرف (جنيه لكل 1 دولار) لدين الجنيه. */
+  debtRate: amountInput,
   profit: amountInput,
   notes: z.string().trim().max(1000).nullish(),
 });
@@ -57,6 +66,22 @@ interface OperationSide {
   provider: string;
 }
 
+/** حركة الدين المربوطة بالعملية: دين على الزبون، أو سداد دين. */
+interface OperationDebt {
+  kind: 'debt' | 'pay';
+  customerId: string;
+  name: string;
+  phone: string;
+  amount: string;
+  currency: string;
+  /** المبلغ الكلي للحوالة (للدين فقط). */
+  total: string | null;
+  /** دين الجنيه: الباقي بالجنيه وسعر الصرف. */
+  sourceAmount: string | null;
+  sourceCurrency: string | null;
+  rate: string | null;
+}
+
 interface MoveRow {
   type: 'IN' | 'OUT' | 'INTERNAL';
   amount: string;
@@ -78,6 +103,7 @@ async function loadOperations(pool: Pool, from: string, to: string) {
     id: string; number: string; kind: 'TRANSFER' | 'INTERNAL_TRANSFER'; date: string; time: string; by: string | null;
     profit: string | null; profitCurrency: string | null; notes: string | null;
     cancelReason: string | null; cancelledBy: string | null; cancelledAt: string | null; moves: MoveRow[];
+    debt: OperationDebt | null;
   }>(
     `SELECT g.id, g.number, g.kind,
             to_char(g.operation_at AT TIME ZONE 'Asia/Jerusalem', 'YYYY-MM-DD') AS date,
@@ -98,11 +124,20 @@ async function loadOperations(pool: Pool, from: string, to: string) {
              LEFT JOIN account_currencies dc ON dc.id = t.destination_account_currency_id
              LEFT JOIN accounts da ON da.id = dc.account_id
              LEFT JOIN providers dp ON dp.id = da.provider_id
-             WHERE t.group_id = g.id) AS moves
+             WHERE t.group_id = g.id) AS moves,
+            (SELECT json_build_object(
+                      'kind', CASE m.kind WHEN 'DEBT' THEN 'debt' ELSE 'pay' END,
+                      'customerId', m.customer_id, 'name', c.full_name, 'phone', c.phone,
+                      'amount', m.amount::text, 'currency', m.currency, 'total', m.total_amount::text,
+                      'sourceAmount', m.source_amount::text, 'sourceCurrency', m.source_currency,
+                      'rate', trim_scale(m.rate)::text)
+             FROM customer_debt_movements m JOIN customers c ON c.id = m.customer_id
+             WHERE m.group_id = g.id) AS debt
      FROM operation_groups g
      LEFT JOIN users u ON u.id = g.created_by
      LEFT JOIN users cu ON cu.id = g.cancelled_by
-     WHERE (g.operation_at AT TIME ZONE 'Asia/Jerusalem')::date BETWEEN $1::date AND $2::date
+     WHERE g.kind <> 'DEBT_UNIFY'  -- توحيد الديون يظهر في كشف الزبون، لا في سجل الحوالات
+       AND (g.operation_at AT TIME ZONE 'Asia/Jerusalem')::date BETWEEN $1::date AND $2::date
      ORDER BY g.operation_at DESC, g.created_at DESC, g.id DESC`,
     [from, to],
   );
@@ -239,25 +274,37 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
   });
 
   // ───────────── حوالة جديدة (لوحة Transfer.dc.html) ─────────────
-  // كل طرف زبون عابر (بالاسم) أو زبون مسجّل (4أ). الدين وسداده في 4ب، والمكتب في 4د.
+  // كل طرف زبون عابر (بالاسم) أو زبون مسجّل. المكتب في 4د.
+  // الدين (4ب، قرار 02/12/2026): بعملة ما سلّمناه. «استلمنا جزءاً» بنفس العملة والباقي دين،
+  // و«لم نستلم شيئاً» كله دين. الجنيه يُسجَّل ديناً بالدولار بسعر صرف. «سداد دين» بنفس عملة الدين وبلا تسليم.
   app.post('/api/transfers', { preHandler: requireAuth }, async (request, reply) => {
     const parsed = transferBody.safeParse(request.body ?? {});
     if (!parsed.success) return fail(reply, 400, 'INVALID_INPUT', 'البيانات المدخلة غير صالحة.');
     const body = parsed.data;
     try {
       return await withTransaction(pool, request.user!.id, async (client) => {
+        const repay = body.kind === 'repay';
+        const received = repay ? 'full' : body.received;
+        const hasDebt = received !== 'full';
+        const takesIn = received !== 'none';
+        const delivers = !repay;
+
+        // الزبون صاحب الدين أو السداد: يُقفل صفه أولاً، فحركات دينه تُسجَّل واحدة بعد الأخرى
+        if ((repay || hasDebt) && body.from.customerId) {
+          await client.query('SELECT 1 FROM customers WHERE id = $1 FOR UPDATE', [body.from.customerId]);
+        }
         const found = await client.query<AccountRow>(
           `SELECT b.account_currency_id AS id, b.currency, p.name || ' – ' || a.name AS title, b.balance::text AS balance
            FROM v_account_currency_balances b
            JOIN accounts a ON a.id = b.account_id JOIN providers p ON p.id = a.provider_id
            WHERE b.account_currency_id = ANY ($1)`,
-          [[body.from.accountId, body.to.accountId].filter(Boolean)],
+          [[takesIn ? body.from.accountId : undefined, delivers ? body.to.accountId : undefined].filter(Boolean)],
         );
-        const inAccount = found.rows.find((row) => row.id === body.from.accountId);
-        const outAccount = found.rows.find((row) => row.id === body.to.accountId);
+        const inAccount = takesIn ? found.rows.find((row) => row.id === body.from.accountId) : undefined;
+        const outAccount = delivers ? found.rows.find((row) => row.id === body.to.accountId) : undefined;
 
         // الزبون المسجّل: اسمه وجواله من ملفه. الموقوف لا تُسجَّل عليه حركة جديدة.
-        const customerIds = [body.from.customerId, body.to.customerId].filter(Boolean);
+        const customerIds = [body.from.customerId, delivers ? body.to.customerId : undefined].filter(Boolean);
         const customers = customerIds.length
           ? (await client.query<{ id: string; name: string; phone: string; active: boolean }>(
               'SELECT id, full_name AS name, phone, is_active AS active FROM customers WHERE id = ANY ($1)',
@@ -265,7 +312,8 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
             )).rows
           : [];
         const errors: string[] = [];
-        for (const [label, side] of [['استلمنا من', body.from], ['سلّمنا إلى', body.to]] as const) {
+        const sides = delivers ? ([['استلمنا من', body.from], ['سلّمنا إلى', body.to]] as const) : ([['استلمنا من', body.from]] as const);
+        for (const [label, side] of sides) {
           if (!side.customerId) continue;
           const customer = customers.find((row) => row.id === side.customerId);
           if (!customer) errors.push(`${label}: الزبون غير موجود في قائمة الزبائن.`);
@@ -275,19 +323,76 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
             side.phone = customer.phone;
           }
         }
+        const debtor = customers.find((row) => row.id === body.from.customerId && row.active);
         // استلمنا من
         if (!body.from.name) errors.push('استلمنا من: اسم الزبون إلزامي، حتى لو كان عابراً.');
-        if (!inAccount) errors.push('استلمنا من: اختر الحساب الذي دخل عليه المبلغ.');
-        const inAmount = positive(body.from.amount);
-        if (inAmount === null) errors.push('استلمنا من: أدخل المبلغ المستلم.');
+        if ((repay || hasDebt) && !body.from.customerId) {
+          errors.push('الزبون العابر يدفع كامل المبلغ. لتسجيل دين على شخص، أضفه كزبون أولاً.');
+        }
+        if (takesIn && !inAccount) errors.push('استلمنا من: اختر الحساب الذي دخل عليه المبلغ.');
+        const inAmount = takesIn ? positive(body.from.amount) : null;
+        if (takesIn && inAmount === null) {
+          errors.push(
+            repay ? 'أدخل المبلغ المسدَّد.'
+              : received === 'part' ? 'أدخل المبلغ الذي دفعه الزبون، أو اختر «لم نستلم شيئاً».'
+                : 'استلمنا من: أدخل المبلغ المستلم.',
+          );
+        }
         // سلّمنا إلى
-        if (!body.to.name) errors.push('سلّمنا إلى: اسم الزبون إلزامي، حتى لو كان عابراً.');
-        if (!outAccount) errors.push('سلّمنا إلى: اختر الحساب الذي خرج منه المبلغ.');
-        const outAmount = positive(body.to.amount);
-        if (outAmount === null) errors.push('سلّمنا إلى: أدخل المبلغ المسلَّم.');
-        // الربح اليدوي الاختياري
-        const profitText = body.profit === undefined || String(body.profit).trim() === '' ? null : parseAmount(body.profit);
-        if (body.profit !== undefined && String(body.profit).trim() !== '' && profitText === null) errors.push('قيمة الربح ليست رقماً.');
+        let outAmount: string | null = null;
+        if (delivers) {
+          if (!body.to.name) errors.push('سلّمنا إلى: اسم الزبون إلزامي، حتى لو كان عابراً.');
+          if (!outAccount) errors.push('سلّمنا إلى: اختر الحساب الذي خرج منه المبلغ.');
+          outAmount = positive(body.to.amount);
+          if (outAmount === null) errors.push('سلّمنا إلى: أدخل المبلغ المسلَّم.');
+        }
+
+        // سداد دين: بنفس عملة الدين، ولا يتجاوزه
+        if (repay && debtor && inAccount) {
+          const debts = await client.query<{ currency: string; balance: string }>(
+            `SELECT currency, balance::text AS balance FROM v_customer_balances
+             WHERE customer_id = $1 AND balance > 0 ORDER BY array_position(ARRAY['USD','ILS','JOD','EUR'], currency)`,
+            [debtor.id],
+          );
+          const debt = debts.rows.find((row) => row.currency === inAccount.currency);
+          if (!debts.rowCount) errors.push('لا يوجد دين مفتوح على الزبون.');
+          else if (!debt) {
+            errors.push(`لا يوجد على الزبون دين بـ ${inAccount.currency}. اختر حساباً بعملة الدين (${debts.rows.map((row) => row.currency).join('، ')}).`);
+          } else if (inAmount !== null && compareAmounts(inAmount, debt.balance) > 0) {
+            errors.push(`المبلغ أكبر من الدين (${formatAmount(debt.balance)} ${inAccount.currency}).`);
+          }
+        }
+
+        // الدين: بعملة ما سلّمناه
+        let debt: { amount: string; currency: string; total: string; sourceAmount: string | null; rate: string | null } | null = null;
+        if (hasDebt && outAccount) {
+          const currency = outAccount.currency;
+          const total = positive(body.total);
+          const rate = currency === 'EGP' ? positive(body.debtRate) : null;
+          if (currency !== 'EGP' && !(DEBT_CURRENCIES as readonly string[]).includes(currency)) {
+            errors.push(`لا يُسجَّل دين بعملة ${currency}. عملات الدين: USD · ILS · JOD · EUR، والجنيه يُسجَّل بالدولار.`);
+          } else if (received === 'part' && inAccount && inAccount.currency !== currency) {
+            errors.push(`«استلمنا جزءاً» يكون بعملة ما سلّمناه (${currency})، والباقي دين بنفس العملة. اختر حساب استلام بـ ${currency}.`);
+          } else if (total === null) errors.push('أدخل المبلغ الكلي للحوالة.');
+          else if (received === 'part' && inAmount !== null && compareAmounts(inAmount, total) >= 0) {
+            errors.push('المبلغ المدفوع يساوي الكلي أو أكبر منه. اختر «استلمنا كامل المبلغ».');
+          } else if (currency === 'EGP' && rate === null) errors.push('أدخل سعر صرف صحيح.');
+          else if (received === 'none' || inAmount !== null) {
+            const rest = received === 'part' ? sumAmounts([total, `-${inAmount!}`]) : total;
+            if (rate === null) debt = { amount: rest, currency, total, sourceAmount: null, rate: null };
+            else {
+              // الجنيه: الباقي ÷ السعر، بحساب numeric في القاعدة
+              const usd = (await client.query<{ usd: string }>('SELECT round($1::numeric / $2::numeric, 2)::text AS usd', [rest, rate])).rows[0]!.usd;
+              if (compareAmounts(usd, '0') <= 0) errors.push('أدخل سعر صرف صحيح.');
+              else debt = { amount: usd, currency: 'USD', total, sourceAmount: rest, rate };
+            }
+          }
+        }
+
+        // الربح اليدوي الاختياري (لا ربح في سداد الدين)
+        const profitInput = repay ? undefined : body.profit;
+        const profitText = profitInput === undefined || String(profitInput).trim() === '' ? null : parseAmount(profitInput);
+        if (profitInput !== undefined && String(profitInput).trim() !== '' && profitText === null) errors.push('قيمة الربح ليست رقماً.');
         else if (profitText !== null && compareAmounts(profitText, '0') < 0) errors.push('الربح لا يمكن أن يكون سالباً.');
         // التسليم لا يتجاوز رصيد الحساب (مع ما دخل عليه في الحوالة نفسها)
         if (outAccount && outAmount !== null) {
@@ -299,7 +404,7 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
         if (errors.length) throw new InputError(errors);
 
         // في الحوالة USDT بأي طرف: الربح بالـ USDT (صندوق ربح USDT). وإلا بالدولار (الأرباح العادية).
-        const hasUsdt = inAccount!.currency === 'USDT' || outAccount!.currency === 'USDT';
+        const hasUsdt = inAccount?.currency === 'USDT' || outAccount?.currency === 'USDT';
         const profit = profitText !== null && compareAmounts(profitText, '0') > 0 ? profitText : null;
         const at = body.at ?? null;
         const group = await client.query<{ id: string; number: string }>(
@@ -317,8 +422,21 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
              type === 'OUT' ? account.id : null, type === 'IN' ? account.id : null, at, party.customerId ?? null],
           );
         // الدخول أولاً، فيُحتسب في رصيد التسليم إن كان الحساب نفسه
-        await insert('IN', inAmount!, inAccount!, body.from);
-        await insert('OUT', outAmount!, outAccount!, body.to);
+        if (takesIn) await insert('IN', inAmount!, inAccount!, body.from);
+        if (delivers) await insert('OUT', outAmount!, outAccount!, body.to);
+        // حركة الدين أو السداد بعد حركتي الحوالة: القاعدة تطابقها معهما (MD027)
+        if (repay) {
+          await client.query(
+            `INSERT INTO customer_debt_movements (group_id, customer_id, kind, currency, amount) VALUES ($1, $2, 'PAYMENT', $3, $4)`,
+            [group.rows[0]!.id, body.from.customerId, inAccount!.currency, inAmount],
+          );
+        } else if (debt) {
+          await client.query(
+            `INSERT INTO customer_debt_movements (group_id, customer_id, kind, currency, amount, total_amount, source_amount, source_currency, rate)
+             VALUES ($1, $2, 'DEBT', $3, $4, $5, $6, $7, $8)`,
+            [group.rows[0]!.id, body.from.customerId, debt.currency, debt.amount, debt.total, debt.sourceAmount, debt.rate ? 'EGP' : null, debt.rate],
+          );
+        }
         reply.code(201);
         return { id: group.rows[0]!.id, number: group.rows[0]!.number };
       });
