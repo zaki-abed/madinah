@@ -5,6 +5,7 @@ import { formatAmount, sumAmounts } from '../../money';
 import '../../styles/transfer.css';
 import '../../styles/transfer-extra.css';
 import { errorMessage } from '../accounts/data';
+import { limitWarnings, type LimitsData } from '../limits/shared';
 import { TransferView } from './TransferView';
 
 // شاشة «حوالة جديدة» (لوحة Transfer.dc.html). المنطق منقول من منطق اللوحة بنفس الأسماء.
@@ -85,6 +86,8 @@ export function Transfer() {
   const [accounts, setAccounts] = useState<TransferAccount[] | null>(null);
   const [customers, setCustomers] = useState<RegisteredCustomer[]>([]);
   const [offices, setOffices] = useState<TransferOffice[]>([]);
+  // حدود الحسابات: للتنبيه فقط قبل الحفظ، بلا منع
+  const [limits, setLimits] = useState<LimitsData | null>(null);
   // الطرف في كل جهة: زبون أو مكتب
   const [fromKind, setFromKind] = useState<'customer' | 'office'>('customer');
   const [toKind, setToKind] = useState<'customer' | 'office'>('customer');
@@ -128,6 +131,7 @@ export function Transfer() {
       ]);
       setAccounts(data.accounts);
       setOffices(data.offices);
+      api<LimitsData>('GET', '/api/limits').then(setLimits).catch(() => undefined);
       setNumber(data.nextNumbers.transfer);
       setCustomers(people.customers.filter((c) => c.active));
     } catch (caught) {
@@ -470,6 +474,10 @@ export function Transfer() {
     profitWhy: hasUsdt ? 'في الحوالة USDT، فالربح بالـ USDT' : 'لا يوجد USDT في الحوالة، فالربح بالدولار',
     hasDiff, diffFmt: m2(sumAmounts([fa, `-${ta}`])),
     sumRows, moves,
+    limitWarns: [
+      ...(showRecv && fromAcc ? limitWarnings(limits, fromAcc, 'in', fa) : []),
+      ...(showDeliver && toAcc ? limitWarnings(limits, toAcc, 'out', ta) : []),
+    ],
   };
   return <TransferView vm={vm} />;
 }

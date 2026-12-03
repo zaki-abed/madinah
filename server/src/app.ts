@@ -4,6 +4,7 @@ import { registerAccountPages } from './account-pages.js';
 import { registerAccounts } from './accounts.js';
 import { registerAuth } from './auth.js';
 import { registerCustomers } from './customers.js';
+import { registerLimits } from './limits.js';
 import { registerOffices } from './offices.js';
 import { businessRuleMessage, type Pool } from './db.js';
 import { registerTeam } from './team.js';
@@ -51,6 +52,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   registerTransfers(app, options.pool);
   registerCustomers(app, options.pool);
   registerOffices(app, options.pool);
+  registerLimits(app, options.pool);
 
   app.get('/api/health', async () => {
     await options.pool.query('SELECT 1');

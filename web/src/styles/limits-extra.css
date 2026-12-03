@@ -1,0 +1,12 @@
+/* إضافات على لوحة Limits: رسائل الصفحة، سطر «تقريبي» تحت شريط الحد، وتمرير الجدول على الموبايل. */
+@layer board {
+.pg-limits {
+.flash{background:#E2F4EC;border:1px solid #BFE5D2;color:#136A43;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600}
+.lt-n{display:block;margin-top:3px;font-size:11px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* الجدول يتمرّر أفقياً داخل الكارد على الشاشات الضيقة، ولا يوسّع الصفحة */
+.main>section{min-width:0;max-width:100%}
+/* position:relative: النص المخفي للقارئات (.vh) موضعه مطلق، فيبقى داخل منطقة التمرير */
+.lt{min-width:0;max-width:100%;position:relative}
+}
+}

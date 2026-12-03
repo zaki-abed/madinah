@@ -164,7 +164,8 @@ describe('خزنة PayPal', () => {
     const views = await db.owner.query<{ viewname: string }>(
       "SELECT viewname FROM pg_views WHERE schemaname = 'public' AND definition ILIKE '%exchange_rates%'",
     );
-    expect(views.rows).toEqual([]);
+    // الاستثناء الوحيد (قرار 03/12/2026): عرض «المستعمل من حد الحساب»، وهو للتنبيه فقط ولا يدخل في أي رصيد أو قيد
+    expect(views.rows).toEqual([{ viewname: 'v_account_limit_usage' }]);
     const functions = await db.owner.query<{ proname: string }>(
       `SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
        WHERE n.nspname = 'public' AND p.prosrc ILIKE '%exchange_rates%'`,
