@@ -213,7 +213,6 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
   <section class="stats" aria-label="ملخص الصندوق">
     <div class="st"><span class="sub" style="font-size:14px;font-weight:600">المخزون المتبقي</span><span class="v">{{stock}}</span><span class="cap" style="text-align:end">جنيه مصري (EGP) · التكلفة <b class="amt" style="color:#142B4A">{{stockUsd}}</b></span></div>
     <div class="st"><span style="font-size:14px;font-weight:600;color:#0E7C70">متوسط التكلفة</span><span class="v" style="color:#0E7C70">{{avg}}</span><span class="cap" style="text-align:end">جنيه لكل دولار · <b class="amt" style="color:#0E7C70">{{perEgp}}</b> لكل جنيه</span></div>
-    <div class="st"><span style="font-size:14px;font-weight:600;{{pnlColor}}">{{pnlLabel}}</span><span class="v" style="{{pnlColor}}">{{pnl}}</span><span class="cap" style="text-align:end">USD · الربح المحقق من البيع فقط</span></div>
   </section>
 
   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:12px 16px;border-radius:14px;background:#fff;border:1px solid #E1E6EE;font-size:13px" aria-label="توزيع المخزون على المحافظ">
@@ -454,9 +453,6 @@ class Component extends DCLogic {
       stock: m2(c.stock), stockUsd: 'USD $' + m2(c.cost),
       avg: avgRate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }),
       perEgp: '$' + unit.toFixed(4),
-      pnl: (c.pnl < 0 ? '−$' : '+$') + m2(Math.abs(c.pnl)),
-      pnlLabel: c.pnl < 0 ? 'خسارة الفترة الحالية' : 'أرباح الفترة الحالية',
-      pnlColor: c.pnl < 0 ? 'color:#A3291D' : 'color:#136A43',
       savedCount: live.length, draftCount: drafts, hasDrafts: drafts > 0,
       rows: rows, error: st.error,
       clearError: function () { self.setState({ error: '' }); },
