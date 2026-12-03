@@ -4,6 +4,7 @@ import { api, ApiError } from '../../api';
 import { formatAmount, sumAmounts } from '../../money';
 import '../../styles/internal.css';
 import { errorMessage } from '../accounts/data';
+import { limitWarnings, type LimitsData } from '../limits/shared';
 import { InternalView } from './InternalView';
 
 // شاشة «نقل داخلي» (لوحة Internal.dc.html): من حساب للمكتب إلى حساب آخر، بنفس العملة فقط،
@@ -51,9 +52,12 @@ export function Internal() {
   const [pageErr, setPageErr] = useState('');
   const [serverErrors, setServerErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  // حدود الحسابات: للتنبيه فقط قبل الحفظ، بلا منع
+  const [limits, setLimits] = useState<LimitsData | null>(null);
 
   const load = useCallback(async () => {
     try {
+      api<LimitsData>('GET', '/api/limits').then(setLimits).catch(() => undefined);
       const data = await api<{ accounts: TransferAccount[]; routes: Route[]; nextNumbers: { internal: string } }>('GET', '/api/transfer-accounts');
       setAccounts(data.accounts);
       setRoutes(data.routes);
@@ -148,7 +152,12 @@ export function Internal() {
     ? errors.filter((e) => e.t.startsWith('لا يوجد حساب يمكن النقل إليه') || e.t.includes('تاريخ'))
     : errors;
 
+  const limitWarns = [
+    ...(source ? limitWarnings(limits, source.id, 'out', amountValue ?? '0') : []),
+    ...(destination ? limitWarnings(limits, destination.id, 'in', net) : []),
+  ];
   const vm: any = {
+    limitWarns,
     number, done, pageErr,
     currencies: CURRENCIES.map((code) => ({
       code, cls: code === cur ? 'on' : '',

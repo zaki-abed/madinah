@@ -214,6 +214,7 @@ export function TransferView({ vm }: { vm: any }) {
       </div>
 
       {done && (<div className="note" role="status" style={{ background: '#E2F4EC', border: '1px solid #BFE5D2', color: '#136A43', fontWeight: '600' }}>{done}</div>)}
+      {vm.limitWarns.length > 0 && (<div className="note" role="status" style={{ background: '#FFFCF3', border: '1px solid #F2D9A6', color: '#7A5200' }}>{vm.limitWarns.map((w: string, w_i: number) => (<div key={w_i}>{w}</div>))}</div>)}
       {errors.length > 0 && (<div className="err" role="alert">{errors.map((e: string, e_i: number) => (<div key={e_i}>{e}</div>))}</div>)}
       <label className="f">ملاحظات<textarea placeholder="أي ملاحظة عن الحوالة" value={notes} onChange={onNotes}></textarea></label>
 

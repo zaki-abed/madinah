@@ -302,7 +302,7 @@ export function useAddAccount(initialProviderId: string | null) {
       isNa: curGroup === 'na', naNote: T.naNote[cur] ?? 'هذا القسم لا ينطبق على هذه الجهة.', canEnable: false, canDisable: false,
       isSoon: curGroup === 'soon',
       soonNote: cur === 'limits'
-        ? 'تسجيل الحدود يُضاف مع صفحة «حدود الحسابات». يُحفظ الحساب الآن بدون ليميت، ويُحدَّد لاحقاً من هناك.'
+        ? 'يُحفظ الحساب الآن بدون ليميت (يظهر «غير معرّف»)، ثم يُحدَّد الليميت من صفحة «حدود الحسابات».'
         : 'تسجيل البطاقات يُضاف مع صفحة «البطاقات والربط». يُحفظ الحساب الآن بدون بطاقات، وتُضاف لاحقاً من هناك.',
       isForm: active && (cur === 'ident' || cur === 'ops'), groups: G[cur] ?? [],
       isCurs: active && cur === 'curs', isDocs: active && cur === 'docs', isLimits: false, isCards: false, isLinks: false,

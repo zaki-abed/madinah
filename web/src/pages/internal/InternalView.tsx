@@ -78,6 +78,7 @@ export function InternalView({ vm }: { vm: any }) {
         <textarea id="notes" className="inp" style={{ height: '84px', padding: '10px 14px', resize: 'vertical' }} placeholder="أي تفاصيل خاصة بعملية النقل" value={notes} onChange={onNotes}></textarea>
       </div>
 
+      {vm.limitWarns.length > 0 && (<div role="status" style={{ background: '#FFFCF3', border: '1px solid #F2D9A6', color: '#7A5200', borderRadius: '12px', padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '14px' }}>{vm.limitWarns.map((w: string, w_i: number) => (<span key={w_i}>{w}</span>))}</div>)}
       {hasErrors && (<>
         <div role="alert" style={{ background: '#FBE7E5', color: '#A3291D', borderRadius: '12px', padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '14px' }}>
           <b style={{ fontWeight: '600' }}>لا يمكن تنفيذ النقل:</b>

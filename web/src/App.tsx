@@ -10,6 +10,7 @@ import { Clients } from './pages/customers/Clients';
 import { Debts } from './pages/debts/Debts';
 import { Vault } from './pages/accounts/Vault';
 import { Internal } from './pages/internal/Internal';
+import { Limits } from './pages/limits/Limits';
 import { Login } from './pages/Login';
 import { Offices } from './pages/offices/Offices';
 import { Portal } from './pages/portal/Portal';
@@ -50,8 +51,9 @@ export function App() {
         <Route path="/clients/:id" element={<Customer />} />
         <Route path="/debts" element={<Debts />} />
         <Route path="/offices" element={<Offices />} />
+        <Route path="/limits" element={<Limits />} />
         {navItems.map((item) =>
-          item.kind === 'link' && !['/accounts', '/team', '/transfers', '/clients', '/debts', '/offices', ...Object.keys(ACCOUNT_PAGES)].includes(item.to) ? (
+          item.kind === 'link' && !['/accounts', '/team', '/transfers', '/clients', '/debts', '/offices', '/limits', ...Object.keys(ACCOUNT_PAGES)].includes(item.to) ? (
             <Route key={item.to} path={item.to} element={<Placeholder title={item.label} />} />
           ) : null,
         )}
