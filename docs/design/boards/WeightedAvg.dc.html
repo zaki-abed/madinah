@@ -45,6 +45,13 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
 .kpi{padding:20px 24px;display:flex;flex-direction:column;gap:6px}
 .chipf{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;border:1px solid #D3DAE5;background:#fff;font:inherit;font-size:13px;font-weight:600;color:#3A4A60;cursor:pointer}
 .chipf.on{background:#142B4A;border-color:#142B4A;color:#fff}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:8px 10px;border-radius:12px;background:#F4F6F9;border:1px solid #E1E6EE}
+.fseg{display:inline-flex;background:#E6EAF0;border-radius:9px;padding:3px;gap:2px}
+.fseg button{font:inherit;font-size:13px;font-weight:600;border:0;border-radius:7px;height:30px;padding:0 14px;background:transparent;color:#4A5A70;cursor:pointer}
+.fseg button.on{background:#fff;color:#142B4A;box-shadow:0 1px 2px rgba(20,43,74,.10)}
+.fsel{height:36px;border:1px solid #D3DAE5;border-radius:9px;padding:0 10px;font:inherit;font-size:13px;font-weight:600;background:#fff;color:#142B4A;min-width:130px}
+.fsep{width:1px;height:22px;background:#D3DAE5}
+.fchk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#4A5A70;cursor:pointer}
 .btn.pri{background:#142B4A;border-color:#142B4A;color:#fff}
 .btn.pri:hover{background:#1C3A60;color:#fff}
 .btn.sm{min-height:36px;padding:0 12px;font-size:13px}
@@ -75,9 +82,6 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px dashed #E1E6EE;font-size:13px}
 .add{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border:1.5px dashed #9FD9D1;border-radius:16px;background:transparent;color:#0E7C70;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .add:hover{background:#F2FBFA}
-.atabs{display:flex;gap:4px;background:#EEF1F5;border-radius:14px;padding:4px;align-self:flex-start}
-.atabs button{font:inherit;font-size:15px;border:0;border-radius:11px;min-height:42px;padding:0 20px;background:transparent;color:#3A4A60;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.atabs button.on{background:#fff;color:#142B4A;font-weight:700;box-shadow:0 1px 2px rgba(20,43,74,.08)}
 .anote{display:flex;gap:10px;align-items:flex-start;background:#DDF5F2;color:#0A5F56;border-radius:14px;padding:12px 16px;font-size:14px}
 .tp.cn{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;background:#D2493A14;color:#A3291D}
 .cxr{margin-top:4px;font-size:11px;line-height:16px;color:#A3291D;white-space:normal;max-width:150px}
@@ -216,12 +220,16 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
       <div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0;font-size:22px;line-height:32px;font-weight:700">سجل العمليات</h2><span class="pill info amt">{{savedCount}}</span><sc-if value="{{hasDrafts}}" hint-placeholder-val="{{ false }}"><span class="pill warn">{{draftCount}} مسودة</span></sc-if></div>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
-        <label class="sel" style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#4A5A70;cursor:pointer;margin-inline-end:6px"><input type="checkbox" checked="{{showCancelled}}" onChange="{{toggleCancelled}}" style="width:18px;height:18px;accent-color:#16B8A6">إظهار الملغاة</label>
-        <button class="btn sm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/></svg>أرشفة فترة</button>
         <button class="btn sm" type="button">CSV</button>
         <button class="btn sm" type="button">PDF</button>
         <button class="btn acc sm" type="button" onClick="{{addDraft}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>إضافة صفقة</button>
       </div>
+    </div>
+    <div class="fbar" role="toolbar" aria-label="فلاتر سجل العمليات">
+      <div class="fseg" role="group" aria-label="نوع العملية"><sc-for list="{{typeChips}}" as="c" hint-placeholder-count="3"><button type="button" class="{{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.go}}">{{c.label}}</button></sc-for></div>
+      <select class="fsel" aria-label="الشهر" value="{{fMonth}}" onChange="{{onMonth}}"><sc-for list="{{monthOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.label}}</option></sc-for></select>
+      <span class="fsep" aria-hidden="true"></span>
+      <label class="fchk"><input type="checkbox" checked="{{showCancelled}}" onChange="{{toggleCancelled}}" style="width:17px;height:17px;accent-color:#16B8A6">إظهار الملغاة</label>
     </div>
 
     <sc-if value="{{cxOpen}}" hint-placeholder-val="{{ false }}">
@@ -287,14 +295,14 @@ class Component extends DCLogic {
     super(props);
     this.seq = 10;
     this.state = {
-      showCancelled: false, error: '', cxId: null, cxReason: '', cxErr: '', asset: 'USDT',
+      showCancelled: false, fType: 'all', fMonth: 'all', error: '', cxId: null, cxReason: '', cxErr: '',
       rows: [
-        { id: 'u5', asset: 'USDT', date: '2026-11-10', type: 'BUY', party: 'محمد أبو حامدة', amount: 1575, rate: 7, mode: 'saved', cancelled: false, createdAt: 15 },
-        { id: 'u4', asset: 'USDT', date: '2026-11-10', type: 'BUY', party: 'أم مالك', amount: 135, rate: 1, mode: 'saved', cancelled: false, createdAt: 14 },
-        { id: 'u3', asset: 'USDT', date: '2026-11-09', type: 'SELL', party: 'بنك فلسطين – أحمد', amount: 2000, rate: 0, mode: 'saved', cancelled: false, createdAt: 13 },
-        { id: 'u2', asset: 'USDT', date: '2026-11-08', type: 'BUY', party: 'فايز عرفات', amount: 2000, rate: 4.5, mode: 'saved', cancelled: false, createdAt: 12 },
-        { id: 'u1', asset: 'USDT', date: '2026-11-01', type: 'BUY', party: 'Binance', amount: 8790, rate: 5, mode: 'saved', cancelled: false, createdAt: 11 },
-        { id: 'u0c', asset: 'USDT', date: '2026-11-08', type: 'BUY', party: 'فايز عرفات', amount: 3000, rate: 4.5, mode: 'saved', cancelled: true, reason: 'سُجّلت مرتين بالخطأ', createdAt: 11.5 }
+        { id: 'u5', date: '2026-11-10', type: 'BUY', party: 'محمد أبو حامدة', amount: 1575, rate: 7, mode: 'saved', cancelled: false, createdAt: 15 },
+        { id: 'u4', date: '2026-11-10', type: 'BUY', party: 'أم مالك', amount: 135, rate: 1, mode: 'saved', cancelled: false, createdAt: 14 },
+        { id: 'u3', date: '2026-11-09', type: 'SELL', party: 'بنك فلسطين – أحمد', amount: 2000, rate: 0, mode: 'saved', cancelled: false, createdAt: 13 },
+        { id: 'u2', date: '2026-11-08', type: 'BUY', party: 'فايز عرفات', amount: 2000, rate: 4.5, mode: 'saved', cancelled: false, createdAt: 12 },
+        { id: 'u1', date: '2026-11-01', type: 'BUY', party: 'Binance', amount: 8790, rate: 5, mode: 'saved', cancelled: false, createdAt: 11 },
+        { id: 'u0c', date: '2026-11-08', type: 'BUY', party: 'فايز عرفات', amount: 3000, rate: 4.5, mode: 'saved', cancelled: true, reason: 'سُجّلت مرتين بالخطأ', createdAt: 11.5 }
       ]
     };
   }
@@ -330,8 +338,8 @@ class Component extends DCLogic {
     var self = this, st = this.state;
     var money = function (n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
     var pct = function (n) { return (Math.round(n * 10000) / 10000).toLocaleString('en-US', { maximumFractionDigits: 4 }) + '%'; };
-    var A = st.asset, U = A === 'USDT' ? 'USDT' : '$';
-    var live = st.rows.filter(function (r) { return r.asset === A && r.mode !== 'draft' && !r.cancelled; });
+    var U = 'USDT';
+    var live = st.rows.filter(function (r) { return r.mode !== 'draft' && !r.cancelled; });
     var c = this.calc(live);
     var upd = function (id, fn) { self.setState({ error: '', rows: st.rows.map(function (r) { return r.id === id ? fn(Object.assign({}, r)) : r; }) }); };
     var setF = function (id, k) { return function (e) { var v = e.target.value; upd(id, function (r) { r.f = Object.assign({}, r.f); r.f[k] = v; return r; }); }; };
@@ -344,7 +352,7 @@ class Component extends DCLogic {
       if (self.calc(cand).deficit) return 'مبلغ البيع أكبر من الرصيد المتاح في ذلك التاريخ.';
       return { amount: amount, rate: rate };
     };
-    var shown = st.rows.filter(function (r) { return r.asset === A && (st.showCancelled || !r.cancelled); }).slice().sort(function (a, b) {
+    var shown = st.rows.filter(function (r) { return (st.showCancelled || !r.cancelled) && (r.mode === 'draft' || ((st.fType === 'all' || r.type === st.fType) && (st.fMonth === 'all' || String(r.date).slice(0, 7) === st.fMonth))); }).slice().sort(function (a, b) {
       var da = a.mode === 'draft' ? 1 : 0, db = b.mode === 'draft' ? 1 : 0;
       if (da !== db) return db - da;
       if (a.date !== b.date) return a.date < b.date ? 1 : -1;
@@ -398,13 +406,13 @@ class Component extends DCLogic {
       }
       return o;
     });
-    var drafts = st.rows.filter(function (r) { return r.asset === A && r.mode === 'draft'; }).length;
+    var drafts = st.rows.filter(function (r) { return r.mode === 'draft'; }).length;
     var PLAT = [['Binance – الحساب الرئيسي', 6000], ['Bybit', 3000], ['Kraken', 1500]];
     var platSum = PLAT.reduce(function (s, w) { return s + w[1]; }, 0), pdiff = c.bal - platSum;
     var cxRow = st.cxId ? st.rows.filter(function (x) { return x.id === st.cxId; })[0] : null;
     return {
       cxOpen: !!cxRow, cxReason: st.cxReason || '', cxErr: st.cxErr || '',
-      cxDesc: cxRow ? (cxRow.type === 'BUY' ? 'شراء' : 'بيع') + ' · ' + cxRow.party + ' · ' + String(cxRow.date).split('-').reverse().join('/') + ' · ' + cxRow.amount.toLocaleString('en-US') + ' ' + A : '',
+      cxDesc: cxRow ? (cxRow.type === 'BUY' ? 'شراء' : 'بيع') + ' · ' + cxRow.party + ' · ' + String(cxRow.date).split('-').reverse().join('/') + ' · ' + cxRow.amount.toLocaleString('en-US') + ' USDT' : '',
       cxClose: function () { self.setState({ cxId: null, cxReason: '', cxErr: '' }); },
       cxOnReason: function (e) { self.setState({ cxReason: e.target.value, cxErr: '' }); },
       cxSave: function () {
@@ -416,8 +424,7 @@ class Component extends DCLogic {
       platRows: PLAT.map(function (w) { return { name: w[0], bal: money(w[1]) }; }),
       matchPill: Math.abs(pdiff) < 0.01 ? 'pill ok' : 'pill warn',
       matchTxt: Math.abs(pdiff) < 0.01 ? '✓ مطابق لرصيد الصندوق' : 'فرق ' + money(Math.abs(pdiff)) + ' USDT عن رصيد الصندوق',
-      assets: [['USDT', 'USDT'], ['USD', 'الدولار']].map(function (a) { var on = A === a[0]; return { label: a[1], n: st.rows.filter(function (r) { return r.asset === a[0] && r.mode !== 'draft' && !r.cancelled; }).length, cls: on ? 'on' : '', sel: on ? 'true' : 'false', go: function () { self.setState({ asset: a[0], error: '' }); } }; }),
-      isUsdt: A === 'USDT', unit: A === 'USDT' ? 'USDT' : 'USD', amtLbl: 'الكمية (' + (A === 'USDT' ? 'USDT' : 'USD') + ')',
+      isUsdt: true, unit: 'USDT', amtLbl: 'الكمية (USDT)',
       balance: money(c.bal), avg: pct(c.avg), pnl: (c.pnl < 0 ? '−' : '+') + money(Math.abs(c.pnl)) + ' $',
       pnlLabel: c.pnl < 0 ? 'خسارة الفترة الحالية' : 'أرباح الفترة الحالية',
       pnlColor: c.pnl < 0 ? 'color:#A3291D' : 'color:#136A43',
@@ -425,11 +432,14 @@ class Component extends DCLogic {
       rows: rows, error: st.error,
       clearError: function () { self.setState({ error: '' }); },
       showCancelled: st.showCancelled,
+      typeChips: [['all', 'الكل'], ['BUY', 'شراء'], ['SELL', 'بيع']].map(function (t) { var on = st.fType === t[0]; return { label: t[1], on: on ? 'true' : 'false', cls: on ? 'on' : '', go: function () { self.setState({ fType: t[0] }); } }; }),
+      fMonth: st.fMonth, onMonth: function (e) { self.setState({ fMonth: e.target.value }); },
+      monthOpts: [{ v: 'all', label: 'كل الأشهر' }].concat(st.rows.filter(function (r) { return r.mode !== 'draft' && r.date; }).map(function (r) { return String(r.date).slice(0, 7); }).filter(function (m, i, arr) { return arr.indexOf(m) === i; }).sort().reverse().map(function (m) { return { v: m, label: m.slice(5, 7) + '/' + m.slice(0, 4) }; })),
       toggleCancelled: function () { self.setState({ showCancelled: !st.showCancelled }); },
       addDraft: function () {
         self.seq += 1;
         var id = 'd' + self.seq;
-        self.setState({ error: '', rows: [{ id: id, asset: A, mode: 'draft', cancelled: false, createdAt: 100 + self.seq, date: '', type: 'BUY', party: '', amount: 0, rate: 0,
+        self.setState({ error: '', rows: [{ id: id, mode: 'draft', cancelled: false, createdAt: 100 + self.seq, date: '', type: 'BUY', party: '', amount: 0, rate: 0,
           f: { date: '2026-11-11', type: 'BUY', party: '', amount: '', rate: '' } }].concat(st.rows) });
       }
     };
