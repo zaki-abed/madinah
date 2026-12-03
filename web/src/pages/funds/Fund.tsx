@@ -169,7 +169,6 @@ function Fund({ fund }: { fund: FundKey }) {
 
   const cxRow = cxId ? deals.find((d) => d.id === cxId) : undefined;
   const matched = Number(data?.diff ?? '0') === 0;
-  const pnlLoss = negative(S.pnl);
   const accountRows = (data?.accounts ?? []).map((w) => ({ name: w.name, bal: m2(w.balance) }));
   const months = [...new Set(deals.map((d) => d.date.slice(0, 7)))].sort().reverse();
 
@@ -204,10 +203,6 @@ function Fund({ fund }: { fund: FundKey }) {
     isUsdt, unit: 'USDT', amtLbl: 'الكمية (USDT)',
     balance: m2(S.stock), stock: m2(S.stock), stockUsd: `USD $${m2(S.cost)}`,
     avg: isUsdt ? pct(S.avg) : trimZeros(S.avg, 2),
-    perEgp: `$${S.perUnit}`,
-    pnl: `${pnlLoss ? '−$' : '+$'}${m2(abs(S.pnl))}`,
-    pnlLabel: pnlLoss ? 'خسارة الفترة الحالية' : 'أرباح الفترة الحالية',
-    pnlColor: { color: pnlLoss ? '#A3291D' : '#136A43' },
     savedCount: live.length, draftCount: drafts.length, hasDrafts: drafts.length > 0,
     // المسودات تبقى ظاهرة دائماً أعلى السجل، ولا تمسّها الفلاتر
     rows: [...draftRows, ...savedRows],

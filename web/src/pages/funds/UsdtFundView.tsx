@@ -19,7 +19,7 @@ export function UsdtFundView({ vm }: { vm: any }) {
   </header>
   {vm.pageErr && (<div className="err" role="alert">{vm.pageErr}</div>)}
 
-  {isUsdt && (<><div className="anote"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ flex: 'none', marginTop: '3px' }}><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>حوالات USDT مقابل USDT لا تدخل في المتوسط، وربحها يُسجَّل من خانة «الربح» في الحوالة ويذهب إلى صندوق ربح USDT.</span></div></>)}
+  {isUsdt && (<><div className="anote"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ flex: 'none', marginTop: '3px' }}><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>حوالات USDT مقابل USDT لا تدخل في المتوسط، وربحها يُسجَّل في خانة «الربح» داخل الحوالة.</span></div></>)}
   <section className="stats" aria-label="ملخص المتوسط">
     <div className="st"><span className="sub" style={{ fontSize: '14px', fontWeight: '600' }}>الرصيد المتبقي</span><span className="v">{balance}</span><span className="cap" style={{ textAlign: 'end' }}>{unit} · مجموع الشراء ناقص البيع</span></div>
     <div className="st"><span style={{ fontSize: '14px', fontWeight: '600', color: '#0E7C70' }}>متوسط التكلفة</span><span className="v" style={{ color: '#0E7C70' }}>{avg}</span><span className="cap" style={{ textAlign: 'end' }}>مرجّح حسب الكمية · يتغيّر مع الشراء فقط</span></div>
