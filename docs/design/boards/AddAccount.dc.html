@@ -636,7 +636,7 @@ class Component extends DCLogic {
     var NOTE_HINT = 'مثلاً: الهدف من فتح الحساب، والعمل أو النشاط، وحجم التعامل المتوقع، والعنوان المسجّل، ومن يحتفظ بكلمة المرور ورمز PIN.';
     var TPL = {
       bank: {
-        mergeBasic: true, statusOpts: ['نشط', 'مقيّد', 'مجمّد', 'مغلق'], ownerHelp: 'هو نفسه صاحب تطبيق البنك على جواله', enableable: ['docs', 'cards'],
+        mergeBasic: true, statusOpts: ['نشط', 'مقيّد', 'مجمّد', 'مغلق'], ownerHelp: 'هو نفسه صاحب تطبيق البنك على جواله', enableable: ['docs'],
         secs: { limits: 'na', docs: 'na', cards: 'na', links: 'na' },
         naNote: { docs: 'حسب القرار الحالي: البنوك بدون وثائق. يمكن تفعيل القسم لحساب بعينه عند الحاجة.', cards: 'البطاقات لا تُسجَّل عادةً مع الحسابات البنكية. يمكن تفعيل القسم لحساب بعينه عند الحاجة.', links: 'الحساب البنكي لا يُربط ببطاقات أو حسابات أخرى.' },
         curOpts: ['ILS', 'USD', 'JOD'], curDef: ['ILS', 'USD'], limCur: 'USD',
@@ -668,7 +668,7 @@ class Component extends DCLogic {
         sample: function (p) { return { v: { name: 'حساب ' + p.name + ' 2', owner: 'المكتب', status: 'نشط', email: 'office2@example.com', holder: 'Madina Office' }, open: { USD: '500', EUR: '250' }, docs: [{ dtype: 'إقامة', who: 'هبة' }, { dtype: 'إثبات عنوان', who: 'هبة', dnote: 'عقد إيجار', file: 'إثبات_عنوان_هبة.pdf' }] }; }
       },
       cardapp: {
-        secs: { curs: 'na', limits: 'na', docs: 'core', cards: 'opt', links: 'na' },
+        secs: { curs: 'na', limits: 'na', docs: 'core', cards: 'na', links: 'na' },
         naNote: { curs: 'تطبيقات البطاقات بدون أرصدة في النظام. تُسجَّل بيانات الحساب والبطاقات فقط.', limits: 'لا يُسجَّل ليميت لتطبيقات البطاقات.' },
         noteHint: NOTE_HINT,
         curOpts: ['USD'], curDef: ['USD'], limCur: 'USD', presets: [],
@@ -904,7 +904,7 @@ class Component extends DCLogic {
         }) };
       }).filter(function (g) { return g.items.length; });
       var secMeta = T.mergeBasic && cur === 'ident' ? MERGED : SECS.filter(function (s) { return s[0] === cur; })[0];
-      var S = { title: secMeta[1], desc: secMeta[2], lvl: LVL[curL][0], pill: LVL[curL][1], isNa: curL === 'na', naNote: (T.naNote || {})[cur] || (cur === 'limits' ? 'يُحدَّد الليميت من شاشة «حدود الحسابات» بعد حفظ الحساب.' : 'هذا القسم لا ينطبق على هذه الجهة.'), canEnable: curL === 'na' && (T.enableable || []).indexOf(cur) >= 0, canDisable: T.secs[cur] === 'na' && !!(st.secOn || {})[cur],
+      var S = { title: secMeta[1], desc: secMeta[2], lvl: LVL[curL][0], pill: LVL[curL][1], isNa: curL === 'na', naNote: (T.naNote || {})[cur] || (cur === 'limits' ? 'يُحدَّد الليميت من شاشة «حدود الحسابات» بعد حفظ الحساب.' : cur === 'cards' ? 'تُضاف البطاقات من صفحة «البطاقات والربط» بعد حفظ الحساب.' : 'هذا القسم لا ينطبق على هذه الجهة.'), canEnable: curL === 'na' && (T.enableable || []).indexOf(cur) >= 0, canDisable: T.secs[cur] === 'na' && !!(st.secOn || {})[cur],
         isForm: curL !== 'na' && (cur === 'basic' || cur === 'ident' || cur === 'ops'), groups: G[cur] || [],
         isCurs: cur === 'curs' && curL !== 'na', isLimits: cur === 'limits' && curL !== 'na', isDocs: cur === 'docs' && curL !== 'na', isCards: cur === 'cards' && curL !== 'na', isLinks: cur === 'links' && curL !== 'na',
         canAddGroup: cur === 'ident' && !!T.addGroup, addGroupLabel: '+ ' + (T.addGroup || ''), addGroup: function () { var n = self.state.seq + 1; set({ ib: self.state.ib.concat([n]), seq: n }); } };
