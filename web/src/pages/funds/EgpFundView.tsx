@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 /** العرض منقول من لوحة Egp.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function EgpFundView({ vm }: { vm: any }) {
-  const { addDraft, avg, clearError, cxClose, cxDesc, cxErr, cxOnReason, cxOpen, cxReason, cxSave, draftCount, error, fMonth, hasDrafts, matchPill, matchTxt, monthOpts, onMonth, perEgp, pnl, pnlColor, pnlLabel, rows, savedCount, showCancelled, stock, stockUsd, toggleCancelled, typeChips, walRows } = vm;
+  const { addDraft, avg, clearError, cxClose, cxDesc, cxErr, cxOnReason, cxOpen, cxReason, cxSave, draftCount, error, fMonth, hasDrafts, matchPill, matchTxt, monthOpts, onMonth, rows, savedCount, showCancelled, stock, stockUsd, toggleCancelled, typeChips, walRows } = vm;
   return (
     <div className="pg-fund pg-fund-egp" style={{ display: 'contents' }}>
 <main className="main">
@@ -21,8 +21,7 @@ export function EgpFundView({ vm }: { vm: any }) {
 
   <section className="stats" aria-label="ملخص الصندوق">
     <div className="st"><span className="sub" style={{ fontSize: '14px', fontWeight: '600' }}>المخزون المتبقي</span><span className="v">{stock}</span><span className="cap" style={{ textAlign: 'end' }}>جنيه مصري (EGP) · التكلفة <b className="amt" style={{ color: '#142B4A' }}>{stockUsd}</b></span></div>
-    <div className="st"><span style={{ fontSize: '14px', fontWeight: '600', color: '#0E7C70' }}>متوسط التكلفة</span><span className="v" style={{ color: '#0E7C70' }}>{avg}</span><span className="cap" style={{ textAlign: 'end' }}>جنيه لكل دولار · <b className="amt" style={{ color: '#0E7C70' }}>{perEgp}</b> لكل جنيه</span></div>
-    <div className="st"><span style={{ fontSize: '14px', fontWeight: '600', ...pnlColor }}>{pnlLabel}</span><span className="v" style={pnlColor}>{pnl}</span><span className="cap" style={{ textAlign: 'end' }}>USD · الربح المحقق من البيع فقط</span></div>
+    <div className="st"><span style={{ fontSize: '14px', fontWeight: '600', color: '#0E7C70' }}>متوسط التكلفة</span><span className="v" style={{ color: '#0E7C70' }}>{avg}</span><span className="cap" style={{ textAlign: 'end' }}>جنيه لكل دولار</span></div>
   </section>
 
   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 18px', padding: '12px 16px', borderRadius: '14px', background: '#fff', border: '1px solid #E1E6EE', fontSize: '13px' }} aria-label="توزيع المخزون على المحافظ">
