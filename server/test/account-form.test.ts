@@ -54,7 +54,8 @@ describe('قوالب الحقول المشتركة', () => {
     expect(sectionLevel(TEMPLATES.bank, 'limits')).toBe('na');
     expect(sectionLevel(TEMPLATES.crypto, 'limits')).toBe('na');
     expect(sectionLevel(TEMPLATES.cardapp, 'curs')).toBe('na');
-    expect(sectionLevel(TEMPLATES.cardapp, 'cards')).toBe('opt');
+    // البطاقات تُضاف من صفحة «البطاقات والربط» بعد حفظ الحساب (C5)
+    expect(sectionLevel(TEMPLATES.cardapp, 'cards')).toBe('na');
     expect(sectionLevel(TEMPLATES.vf, 'docs')).toBe('opt');
     expect(sectionLevel(TEMPLATES.plw, 'ident')).toBe('core');
   });

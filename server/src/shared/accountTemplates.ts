@@ -154,8 +154,10 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     ],
   },
   cardapp: {
-    secs: { curs: 'na', limits: 'na', cards: 'opt' },
+    // البطاقات تُضاف من صفحة «البطاقات والربط» بعد حفظ الحساب (C5)
+    secs: { curs: 'na', limits: 'na', cards: 'na' },
     naNote: {
+      cards: 'تُضاف البطاقات من صفحة «البطاقات والربط» بعد حفظ الحساب.',
       curs: 'تطبيقات البطاقات بدون أرصدة في النظام. تُسجَّل بيانات الحساب والبطاقات فقط.',
       limits: 'لا يُسجَّل ليميت لتطبيقات البطاقات.',
     },
@@ -300,8 +302,8 @@ export const SECTIONS: { id: SectionId; title: string; desc: string }[] = [
 ];
 
 /** أقسام تُبنى في المرحلة الخامسة: تظهر في النموذج بوسم «قريباً» بدون حقول. */
-// الحدود ليست منها: الليميت يُحدَّد من شاشة «حدود الحسابات» فقط (قرار 03/12/2026).
-export const SOON_SECTIONS: SectionId[] = ['cards'];
+// لا شيء الآن: الليميت يُحدَّد من شاشة «حدود الحسابات»، والبطاقات تُضاف من «البطاقات والربط».
+export const SOON_SECTIONS: SectionId[] = [];
 
 /** أرقام الحسابات البنكية المربوطة (إنستاباي) الموجودة في القيم. */
 export function linkedIds(values: FormValues): number[] {
