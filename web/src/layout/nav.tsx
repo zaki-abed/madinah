@@ -20,6 +20,7 @@ export const navItems: NavItem[] = [
   { kind: 'link', to: '/egyptian-wallets', label: 'المحافظ المصرية', icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2"/></svg> },
   { kind: 'link', to: '/palestinian-wallets', label: 'المحافظ الفلسطينية', icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h11v4M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2zM16 14.5h.01"/></svg> },
   { kind: 'link', to: '/usdt-platforms', label: 'منصات USDT', icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM8.5 9h7M12 9v7"/></svg> },
+  { kind: 'link', to: '/cards', label: 'البطاقات والربط', icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h18v10H3zM3 11h18M7 15h3"/></svg> },
   { kind: 'section', label: 'الصناديق' },
   { kind: 'link', to: '/usdt-fund', label: 'صندوق USDT', icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h3.5"/></svg> },
   { kind: 'link', to: '/egp-fund', label: 'صندوق الجنيه', icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M15.4 10.2A6 6 0 1 1 10.2 15.4"/></svg> },
@@ -30,7 +31,6 @@ export const navItems: NavItem[] = [
   { kind: 'link', to: '/team', label: 'فريق العمل', icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg> },
   { kind: 'section', label: 'قريباً' },
   { kind: 'off', label: 'PayPal', tag: 'قريباً' },
-  { kind: 'off', label: 'البطاقات والربط', tag: 'قريباً' },
   { kind: 'off', label: 'المصاريف', tag: 'قريباً' },
   { kind: 'off', label: 'التقارير والجرد', tag: 'قريباً' },
 ];

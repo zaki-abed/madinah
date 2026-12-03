@@ -65,16 +65,17 @@ export function LimitsView({ vm }: { vm: any }) {
  </div>
  {noRows && (<><div className="note" style={{ textAlign: 'center' }}>لا توجد حسابات ضمن هذا الاختيار</div></>)}
 </section>
-<p className="cap" style={{ margin: '0', fontSize: '13px' }}>المستخدم يُحسب من حركات النظام نفسه (حوالات، نقل داخلي). في «الدخول والخروج» يُجمع الداخل والخارج في عداد واحد. الحد للحساب كله وبالدولار: حركات العملات الأخرى تُحسب بعد تحويلها للدولار ويظهر بجانبها «≈ تقريبي» · {vm.ratesNote}. الحد تنبيه فقط ولا يمنع أي عملية.</p>
+<p className="cap" style={{ margin: '0', fontSize: '13px' }}>المستخدم يُحسب من حركات النظام نفسه (حوالات، نقل داخلي). في «الدخول والخروج» يُجمع الداخل والخارج في عداد واحد. الحد للحساب كله بعملة من عملاته: حركات هذه العملة تُحسب كما هي، وحركات عملاته الأخرى تُحوَّل إليها ويظهر بجانبها «≈ تقريبي» · {vm.ratesNote}. الحد تنبيه فقط ولا يمنع أي عملية.</p>
 
 
 
 {isEdit && (<>
 <div className="ov" role="dialog" aria-modal="true" aria-label="تعديل الليميت"><div className="modal" style={{ maxWidth: '600px' }}>
- <div className="mh"><div><h2 style={{ margin: '0', fontSize: '22px', lineHeight: '32px', fontWeight: '700' }}>ليميت {eName}</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: '13px' }}>اترك المبلغ فارغاً إذا كانت فترة معيّنة غير معرّفة</p>{vm.eMulti && (<p className="cap" style={{ margin: '2px 0 0', fontSize: '13px' }}>الحد بالدولار للحساب كله. حركات عملاته الأخرى تُحسب بالسعر التقريبي.</p>)}</div><button className="x" type="button" aria-label="إغلاق" onClick={close}>×</button></div>
+ <div className="mh"><div><h2 style={{ margin: '0', fontSize: '22px', lineHeight: '32px', fontWeight: '700' }}>ليميت {eName}</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: '13px' }}>اترك المبلغ فارغاً إذا كانت فترة معيّنة غير معرّفة</p></div><button className="x" type="button" aria-label="إغلاق" onClick={close}>×</button></div>
  <div className="chips" role="group" aria-label="وجود ليميت" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>{eLsChips.map((c: any, c_i: number) => (<Fragment key={c_i}><button type="button" className={c.cls} aria-pressed={c.pressed} onClick={c.go}>{c.label}</button></Fragment>))}</div>
  {eHasNote && (<><div className="note">{eLsNote}</div></>)}
  {eHas && (<>
+ {vm.eMulti && (<label className="f" style={{ maxWidth: '280px' }}><label>عملة الحد</label><select value={eCur} onChange={vm.onCur} aria-label="عملة الحد">{vm.eCurs.map((c: string) => (<option key={c} value={c}>{c}</option>))}</select><span className="cap">حركات هذه العملة تُحسب كما هي، وعملات الحساب الأخرى تُحوَّل إليها بالسعر التقريبي.</span></label>)}
  <div className="lr cap" style={{ fontWeight: '600' }}><span>الفترة</span><span>الاتجاه</span><span>الحد ({eCur})</span><span></span></div>
  {eRows.map((r: any, r_i: number) => (<Fragment key={r_i}><div className="lr">
   <select value={r.period} onChange={r.onPeriod} aria-label="الفترة"><option value="d">يومي</option><option value="w">أسبوعي</option><option value="m">شهري</option></select>

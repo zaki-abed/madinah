@@ -50,10 +50,12 @@ const issuesOf = async (payload: unknown): Promise<string[]> =>
 
 describe('قوالب الحقول المشتركة', () => {
   it('مستويات الأقسام حسب الجهة', () => {
-    expect(sectionLevel(TEMPLATES.bank, 'limits')).toBe('core');
+    // الليميت يُحدَّد من شاشة «حدود الحسابات» فقط (قرار 03/12/2026): القسم «لا ينطبق» في كل القوالب
+    expect(sectionLevel(TEMPLATES.bank, 'limits')).toBe('na');
     expect(sectionLevel(TEMPLATES.crypto, 'limits')).toBe('na');
     expect(sectionLevel(TEMPLATES.cardapp, 'curs')).toBe('na');
-    expect(sectionLevel(TEMPLATES.cardapp, 'cards')).toBe('opt');
+    // البطاقات تُضاف من صفحة «البطاقات والربط» بعد حفظ الحساب (C5)
+    expect(sectionLevel(TEMPLATES.cardapp, 'cards')).toBe('na');
     expect(sectionLevel(TEMPLATES.vf, 'docs')).toBe('opt');
     expect(sectionLevel(TEMPLATES.plw, 'ident')).toBe('core');
   });

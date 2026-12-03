@@ -101,7 +101,7 @@ const NOTE_HINT =
 
 export const TEMPLATES: Record<TemplateKey, Template> = {
   bank: {
-    secs: { limits: 'core', cards: 'na' },
+    secs: { limits: 'na', cards: 'na' },
     naNote: { cards: 'البطاقات لا تُسجَّل عادةً مع الحسابات البنكية. يمكن تفعيل القسم لحساب بعينه عند الحاجة.' },
     ownerHelp: 'هو نفسه صاحب تطبيق البنك على جواله',
     ident: (_values, currencies) => [
@@ -125,7 +125,7 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     ],
   },
   paypal: {
-    secs: { limits: 'core', cards: 'na' },
+    secs: { limits: 'na', cards: 'na' },
     naNote: { cards: 'PayPal لا يُصدر بطاقات. ربط بطاقات KAST وnsave بحسابات PayPal يتم من صفحة «البطاقات والربط».' },
     noteHint: NOTE_HINT,
     ident: () => [
@@ -154,8 +154,10 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     ],
   },
   cardapp: {
-    secs: { curs: 'na', limits: 'na', cards: 'opt' },
+    // البطاقات تُضاف من صفحة «البطاقات والربط» بعد حفظ الحساب (C5)
+    secs: { curs: 'na', limits: 'na', cards: 'na' },
     naNote: {
+      cards: 'تُضاف البطاقات من صفحة «البطاقات والربط» بعد حفظ الحساب.',
       curs: 'تطبيقات البطاقات بدون أرصدة في النظام. تُسجَّل بيانات الحساب والبطاقات فقط.',
       limits: 'لا يُسجَّل ليميت لتطبيقات البطاقات.',
     },
@@ -224,7 +226,7 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     },
   },
   vf: {
-    secs: { limits: 'core', cards: 'na' },
+    secs: { limits: 'na', cards: 'na' },
     naNote: { cards: 'لا توجد بطاقات لهذه المحفظة في النظام.' },
     curFixed: 'المحافظ المصرية بالجنيه فقط، وتُحسب ضمن «صندوق الجنيه».',
     ident: () => [
@@ -237,7 +239,7 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     ],
   },
   ip: {
-    secs: { limits: 'core', cards: 'na' },
+    secs: { limits: 'na', cards: 'na' },
     naNote: { cards: 'إنستاباي تطبيق تحويل بدون بطاقات خاصة به.' },
     curFixed: 'إنستاباي بالجنيه فقط، وتُحسب ضمن «صندوق الجنيه».',
     addGroup: 'ربط حساب بنكي آخر',
@@ -267,7 +269,7 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     },
   },
   plw: {
-    secs: { limits: 'core', cards: 'na' },
+    secs: { limits: 'na', cards: 'na' },
     naNote: { cards: 'لا توجد بطاقات لهذه المحفظة في النظام.' },
     ident: () => [
       {
@@ -300,7 +302,8 @@ export const SECTIONS: { id: SectionId; title: string; desc: string }[] = [
 ];
 
 /** أقسام تُبنى في المرحلة الخامسة: تظهر في النموذج بوسم «قريباً» بدون حقول. */
-export const SOON_SECTIONS: SectionId[] = ['limits', 'cards'];
+// لا شيء الآن: الليميت يُحدَّد من شاشة «حدود الحسابات»، والبطاقات تُضاف من «البطاقات والربط».
+export const SOON_SECTIONS: SectionId[] = [];
 
 /** أرقام الحسابات البنكية المربوطة (إنستاباي) الموجودة في القيم. */
 export function linkedIds(values: FormValues): number[] {
