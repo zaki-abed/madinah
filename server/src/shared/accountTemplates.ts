@@ -101,7 +101,7 @@ const NOTE_HINT =
 
 export const TEMPLATES: Record<TemplateKey, Template> = {
   bank: {
-    secs: { limits: 'core', cards: 'na' },
+    secs: { limits: 'na', cards: 'na' },
     naNote: { cards: 'البطاقات لا تُسجَّل عادةً مع الحسابات البنكية. يمكن تفعيل القسم لحساب بعينه عند الحاجة.' },
     ownerHelp: 'هو نفسه صاحب تطبيق البنك على جواله',
     ident: (_values, currencies) => [
@@ -125,7 +125,7 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     ],
   },
   paypal: {
-    secs: { limits: 'core', cards: 'na' },
+    secs: { limits: 'na', cards: 'na' },
     naNote: { cards: 'PayPal لا يُصدر بطاقات. ربط بطاقات KAST وnsave بحسابات PayPal يتم من صفحة «البطاقات والربط».' },
     noteHint: NOTE_HINT,
     ident: () => [
@@ -224,7 +224,7 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     },
   },
   vf: {
-    secs: { limits: 'core', cards: 'na' },
+    secs: { limits: 'na', cards: 'na' },
     naNote: { cards: 'لا توجد بطاقات لهذه المحفظة في النظام.' },
     curFixed: 'المحافظ المصرية بالجنيه فقط، وتُحسب ضمن «صندوق الجنيه».',
     ident: () => [
@@ -237,7 +237,7 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     ],
   },
   ip: {
-    secs: { limits: 'core', cards: 'na' },
+    secs: { limits: 'na', cards: 'na' },
     naNote: { cards: 'إنستاباي تطبيق تحويل بدون بطاقات خاصة به.' },
     curFixed: 'إنستاباي بالجنيه فقط، وتُحسب ضمن «صندوق الجنيه».',
     addGroup: 'ربط حساب بنكي آخر',
@@ -267,7 +267,7 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     },
   },
   plw: {
-    secs: { limits: 'core', cards: 'na' },
+    secs: { limits: 'na', cards: 'na' },
     naNote: { cards: 'لا توجد بطاقات لهذه المحفظة في النظام.' },
     ident: () => [
       {
@@ -300,7 +300,8 @@ export const SECTIONS: { id: SectionId; title: string; desc: string }[] = [
 ];
 
 /** أقسام تُبنى في المرحلة الخامسة: تظهر في النموذج بوسم «قريباً» بدون حقول. */
-export const SOON_SECTIONS: SectionId[] = ['limits', 'cards'];
+// الحدود ليست منها: الليميت يُحدَّد من شاشة «حدود الحسابات» فقط (قرار 03/12/2026).
+export const SOON_SECTIONS: SectionId[] = ['cards'];
 
 /** أرقام الحسابات البنكية المربوطة (إنستاباي) الموجودة في القيم. */
 export function linkedIds(values: FormValues): number[] {

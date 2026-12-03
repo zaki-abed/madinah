@@ -299,11 +299,9 @@ export function useAddAccount(initialProviderId: string | null) {
     const active = curGroup === 'core' || curGroup === 'opt';
     R.S = {
       title: meta.title, desc: meta.desc, lvl: LEVEL[curGroup]![0], pill: LEVEL[curGroup]![1],
-      isNa: curGroup === 'na', naNote: T.naNote[cur] ?? 'هذا القسم لا ينطبق على هذه الجهة.', canEnable: false, canDisable: false,
+      isNa: curGroup === 'na', naNote: T.naNote[cur] ?? (cur === 'limits' ? 'يُحدَّد الليميت من شاشة «حدود الحسابات» بعد حفظ الحساب.' : 'هذا القسم لا ينطبق على هذه الجهة.'), canEnable: false, canDisable: false,
       isSoon: curGroup === 'soon',
-      soonNote: cur === 'limits'
-        ? 'يُحفظ الحساب الآن بدون ليميت (يظهر «غير معرّف»)، ثم يُحدَّد الليميت من صفحة «حدود الحسابات».'
-        : 'تسجيل البطاقات يُضاف مع صفحة «البطاقات والربط». يُحفظ الحساب الآن بدون بطاقات، وتُضاف لاحقاً من هناك.',
+      soonNote: 'تسجيل البطاقات يُضاف مع صفحة «البطاقات والربط». يُحفظ الحساب الآن بدون بطاقات، وتُضاف لاحقاً من هناك.',
       isForm: active && (cur === 'ident' || cur === 'ops'), groups: G[cur] ?? [],
       isCurs: active && cur === 'curs', isDocs: active && cur === 'docs', isLimits: false, isCards: false, isLinks: false,
       canAddGroup: cur === 'ident' && !!T.addGroup, addGroupLabel: `+ ${T.addGroup ?? ''}`,

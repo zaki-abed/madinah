@@ -5,13 +5,16 @@ import { withTransaction, type Pool } from './db.js';
 import { compareAmounts, parseAmount } from './money.js';
 
 // حدود الحسابات (المرحلة A5، لوحة Limits.dc.html).
-// قرارات 03/12/2026: تنبيه فقط بلا منع. الحد للحساب كله وبالدولار، وحركات كل عملات الحساب تُحسب منه
-// بعد تحويلها للدولار بالسعر التقريبي من الإنترنت. لا يدخل ذلك في أي رصيد أو قيد.
+// قرارات 03/12/2026: تنبيه فقط بلا منع. الحد للحساب كله وبعملة تُختار من عملات الحساب.
+// حركات عملة الحد تُحسب كما هي، وحركات عملاته الأخرى تُحوَّل لعملة الحد بالسعر التقريبي من الإنترنت.
+// لا يدخل ذلك في أي رصيد أو قيد.
 
 const uuid = z.string().uuid();
 const limitsBody = z.object({
   /** has: للحساب ليميت · unknown: غير معرّف · none: لا يوجد ليميت */
   state: z.enum(['has', 'unknown', 'none']),
+  /** عملة الحد، من عملات الحساب. بدونها: الدولار إن كان من عملاته، وإلا أول عملة فيه. */
+  currency: z.string().trim().max(10).optional(),
   threshold: z.union([z.string(), z.number()]).default(80),
   mode: z.enum(['cal', 'roll']).default('cal'),
   weekStart: z.enum(['sat', 'sun', 'mon']).default('sat'),
@@ -20,6 +23,8 @@ const limitsBody = z.object({
     .max(12)
     .default([]),
 });
+
+class CurrencyError extends Error {}
 
 const fail = (reply: FastifyReply, status: number, code: string, message: string) =>
   reply.code(status).send({ error: { code, message } });
@@ -33,11 +38,12 @@ export function registerLimits(app: FastifyInstance, pool: Pool): void {
         `SELECT a.id, p.name || ' – ' || a.name AS name, p.type AS "providerType", a.status,
                 (SELECT COALESCE(json_agg(json_build_object('id', ac.id, 'currency', ac.currency) ORDER BY ac.created_at, ac.id), '[]'::json)
                  FROM account_currencies ac WHERE ac.account_id = a.id) AS currencies,
+                s.currency AS "limitCurrency",
                 lower(COALESCE(s.state, 'UNKNOWN')::text) AS state, COALESCE(s.threshold, 80) AS threshold,
                 lower(COALESCE(s.mode, 'CAL')::text) AS mode, lower(COALESCE(s.week_start, 'SAT')::text) AS "weekStart",
                 COALESCE((SELECT json_agg(json_build_object(
                             'period', lower(u.period::text), 'direction', lower(u.direction::text),
-                            'max', u.max_usd::text, 'used', u.used_usd::text,
+                            'max', u.max_amount::text, 'used', u.used_amount::text,
                             'approximate', u.approximate, 'unpriced', u.unpriced)
                             ORDER BY u.period, u.direction)
                           FROM v_account_limit_usage u WHERE u.account_id = a.id), '[]'::json) AS limits
@@ -86,25 +92,36 @@ export function registerLimits(app: FastifyInstance, pool: Pool): void {
       }
     }
 
-    const found = await withTransaction(pool, request.user!.id, async (client) => {
+    let found: boolean;
+    try {
+      found = await withTransaction(pool, request.user!.id, async (client) => {
       const account = await client.query('SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE', [request.params.id]);
       if (!account.rowCount) return false;
+      const own = (await client.query<{ currency: string }>(
+        'SELECT currency FROM account_currencies WHERE account_id = $1 ORDER BY created_at, id', [request.params.id],
+      )).rows.map((row) => row.currency);
+      const currency = body.currency || (own.includes('USD') ? 'USD' : own[0]) || null;
+      if (currency && !own.includes(currency)) throw new CurrencyError();
       await client.query(
-        `INSERT INTO account_limit_settings (account_id, state, threshold, mode, week_start)
-         VALUES ($1, $2, $3, $4, $5)
+        `INSERT INTO account_limit_settings (account_id, state, threshold, mode, week_start, currency)
+         VALUES ($1, $2, $3, $4, $5, $6)
          ON CONFLICT (account_id) DO UPDATE
-           SET state = EXCLUDED.state, threshold = EXCLUDED.threshold, mode = EXCLUDED.mode, week_start = EXCLUDED.week_start,
+           SET currency = EXCLUDED.currency, state = EXCLUDED.state, threshold = EXCLUDED.threshold, mode = EXCLUDED.mode, week_start = EXCLUDED.week_start,
                updated_by = app_current_user_id()`,
-        [request.params.id, body.state.toUpperCase(), threshold, body.mode.toUpperCase(), body.weekStart.toUpperCase()],
+        [request.params.id, body.state.toUpperCase(), threshold, body.mode.toUpperCase(), body.weekStart.toUpperCase(), currency],
       );
       await client.query('DELETE FROM account_limits WHERE account_id = $1', [request.params.id]);
       for (const row of rows) {
-        await client.query('INSERT INTO account_limits (account_id, period, direction, max_usd) VALUES ($1, $2, $3, $4)', [
+        await client.query('INSERT INTO account_limits (account_id, period, direction, max_amount) VALUES ($1, $2, $3, $4)', [
           request.params.id, row.period, row.direction, row.max,
         ]);
       }
       return true;
-    });
+      });
+    } catch (error) {
+      if (error instanceof CurrencyError) return fail(reply, 400, 'INVALID_INPUT', 'عملة الحد تُختار من عملات الحساب نفسه.');
+      throw error;
+    }
     if (!found) return fail(reply, 404, 'NOT_FOUND', 'الحساب غير موجود.');
     return { id: request.params.id };
   });

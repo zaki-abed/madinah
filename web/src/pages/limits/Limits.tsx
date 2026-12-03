@@ -5,11 +5,11 @@ import '../../styles/limits.css';
 import '../../styles/limits-extra.css';
 import { errorMessage } from '../accounts/data';
 import { LimitsView } from './LimitsView';
-import { KN, PN, levelOf, m0, type LimitsData } from './shared';
+import { KN, PN, levelOf, limitCurrencyOf, m0, type LimitsData } from './shared';
 
 // شاشة «حدود الحسابات» (لوحة Limits.dc.html). المنطق منقول من منطق اللوحة بنفس الأسماء.
-// قرارات 03/12/2026: تنبيه فقط بلا منع. الحد للحساب كله وبالدولار، وحركات كل عملات الحساب تُحسب منه
-// بالسعر التقريبي من الإنترنت، ويُعلَّم المستعمل «تقريبي» إذا دخلته عملات غير الدولار.
+// قرارات 03/12/2026: تنبيه فقط بلا منع. الحد للحساب كله بعملة تُختار من عملاته. حركات عملة الحد تُحسب
+// كما هي، وحركات عملاته الأخرى تُحوَّل لعملة الحد بالسعر التقريبي ويُعلَّم المستعمل «تقريبي».
 
 const WSN: Record<string, string> = { sat: 'السبت', sun: 'الأحد', mon: 'الاثنين' };
 const GR: [string, string, string][] = [
@@ -27,6 +27,7 @@ interface Draft {
   thr: string;
   mode: string;
   ws: string;
+  cur: string;
   rows: { p: string; k: string; max: string }[];
 }
 
@@ -68,6 +69,7 @@ export function Limits() {
     const foc = focus === a.id;
     const calcTxt = a.mode === 'roll' ? 'متحرك' : `تقويمي${rows.some((x) => x.period === 'w') ? ` · الأسبوع يبدأ ${WSN[a.weekStart]}` : ''}`;
     const curs = a.currencies.map((c) => c.currency).join(' · ');
+    const lc = limitCurrencyOf(a);
     const cols = ['d', 'w', 'm'].map((p) => {
       if (unk) return { has: false, none: true, noneTxt: 'غير معرّف' };
       // إن وُجد للفترة حدّان (دخول وخروج، وخروج فقط) يظهر الأقرب للحد
@@ -83,18 +85,18 @@ export function Limits() {
         bar: { height: '100%', borderRadius: '999px', width: `${Math.min(100, pc).toFixed(1)}%`, background: ['#16B8A6', '#F2B84B', '#D9534A'][cl] },
         dir: inPeriod.length > 1 ? KN[l.direction] : '',
         approx: l.approximate, unpriced: l.unpriced.length ? `بدون ${l.unpriced.join(' و')}: لا يوجد سعر` : '',
-        title: `مستخدم ${m0(l.used)} من ${m0(l.max)} USD`,
+        title: `مستخدم ${m0(l.used)} من ${m0(l.max)} ${lc}`,
       };
     });
     return {
       a, worst, cols, foc, none: !rows.length, name: a.name,
-      sub: has && rows.length ? [KN[rows[0]!.direction], 'USD', calcTxt].join(' · ') : `${type} · ${curs}`,
+      sub: has && rows.length ? [KN[rows[0]!.direction], lc, calcTxt].join(' · ') : `${type} · ${curs}`,
       rowCls: `lt-r${foc ? ' foc' : ''}`,
       state: unk ? 'غير معرّف' : !rows.length ? 'بدون ليميت' : worst === 2 ? 'وصل للحد' : worst === 1 ? 'قريب من الحد' : anyUnk ? 'معرّف جزئياً' : 'ضمن الحد',
       statePill: unk || !rows.length || (anyUnk && !worst) ? 'pill neutral' : worst === 2 ? 'pill bad' : worst === 1 ? 'pill warn' : 'pill ok',
       edit: () => {
         setEdit(a.id); setErr(''); setFlash('');
-        setDraft({ ls: a.state, thr: String(a.threshold), mode: a.mode, ws: a.weekStart, rows: a.limits.map((l) => ({ p: l.period, k: l.direction, max: l.max === null ? '' : m0(l.max) })) });
+        setDraft({ ls: a.state, thr: String(a.threshold), mode: a.mode, ws: a.weekStart, cur: lc, rows: a.limits.map((l) => ({ p: l.period, k: l.direction, max: l.max === null ? '' : m0(l.max) })) });
       },
     };
   });
@@ -140,7 +142,7 @@ export function Limits() {
     setSaving(true);
     try {
       await api('POST', `/api/limits/${acc.id}`, {
-        state: d.ls, threshold: d.thr, mode: d.mode, weekStart: d.ws,
+        state: d.ls, threshold: d.thr, mode: d.mode, weekStart: d.ws, currency: d.cur,
         rows: d.ls === 'has' ? d.rows.map((r) => ({ period: r.p, direction: r.k, max: r.max })) : [],
       });
       await reload();
@@ -162,9 +164,10 @@ export function Limits() {
     cards: shown, noRows: data !== null && !shown.length && !noLim.length,
     noLim, hasNoLim: noLim.length > 0, noLimOpen, noLimExp: noLimOpen ? 'true' : 'false', noLimChev: noLimOpen ? '▾' : '◂',
     toggleNoLim: () => setNoLimOpen((v) => !v), noLimCount: noLim.length <= 10 ? cntN(noLim.length, 'حساب واحد', 'حسابان', 'حسابات') : `${noLim.length} حساباً`,
-    ratesNote: data?.ratesDay ? `سعر تقريبي من الإنترنت · آخر تحديث ${data.ratesDay}` : 'لا توجد أسعار محفوظة بعد: تُحسب حركات الدولار فقط',
+    ratesNote: data?.ratesDay ? `سعر تقريبي من الإنترنت · آخر تحديث ${data.ratesDay}` : 'لا توجد أسعار محفوظة بعد: تُحسب حركات عملة الحد فقط',
     // النافذة
-    isEdit: !!acc && !!d, eName: acc?.name ?? '', eCur: 'USD', close,
+    isEdit: !!acc && !!d, eName: acc?.name ?? '', eCur: d?.cur ?? '', close,
+    eCurs: acc?.currencies.map((c) => c.currency) ?? [], onCur: (e: { target: { value: string } }) => setD({ cur: e.target.value }),
     eLsChips: d ? [['has', 'للحساب ليميت'], ['unknown', 'غير معرّف'], ['none', 'لا يوجد ليميت']].map(([value, label]) => {
       const on = d.ls === value;
       return { label, cls: `chipf${on ? ' on' : ''}`, pressed: on ? 'true' : 'false', go: () => setD({ ls: value! }) };
@@ -185,7 +188,7 @@ export function Limits() {
     eModeNote: d?.mode === 'roll'
       ? 'متحرك: يُحتسب الحد على آخر 24 ساعة أو آخر 7 أيام أو آخر 30 يوماً من لحظة الحركة.'
       : 'تقويمي: يتجدد الحد اليومي عند منتصف الليل، والأسبوعي في بداية الأسبوع المختارة، والشهري أول كل شهر.',
-    eMulti: !!acc && acc.currencies.some((c) => c.currency !== 'USD'),
+    eMulti: !!acc && acc.currencies.length > 1,
     hasErr: !!err, err, save,
   };
   return <LimitsView vm={vm} />;
