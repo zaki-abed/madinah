@@ -637,7 +637,7 @@ class Component extends DCLogic {
     var TPL = {
       bank: {
         mergeBasic: true, statusOpts: ['نشط', 'مقيّد', 'مجمّد', 'مغلق'], ownerHelp: 'هو نفسه صاحب تطبيق البنك على جواله', enableable: ['docs', 'cards'],
-        secs: { limits: 'core', docs: 'na', cards: 'na', links: 'na' },
+        secs: { limits: 'na', docs: 'na', cards: 'na', links: 'na' },
         naNote: { docs: 'حسب القرار الحالي: البنوك بدون وثائق. يمكن تفعيل القسم لحساب بعينه عند الحاجة.', cards: 'البطاقات لا تُسجَّل عادةً مع الحسابات البنكية. يمكن تفعيل القسم لحساب بعينه عند الحاجة.', links: 'الحساب البنكي لا يُربط ببطاقات أو حسابات أخرى.' },
         curOpts: ['ILS', 'USD', 'JOD'], curDef: ['ILS', 'USD'], limCur: 'USD',
         presets: [['both', 'd', 2000, 'cal'], ['both', 'w', null, 'cal'], ['both', 'm', null, 'cal']],
@@ -649,7 +649,7 @@ class Component extends DCLogic {
         sample: function () { return { v: { name: 'حساب المكتب', owner: 'أحمد', status: 'نشط', branch: 'المغازي', acctType: 'جاري', holder: 'مكتب المدينة للخدمات المالية', accNo: '0400991', swift: 'PALSPS22', iban_ILS: 'PS35PALS000000000400400991702', iban_USD: 'PS92PALS000000000400400991701' }, open: { ILS: '12000', USD: '3000' } }; }
       },
       paypal: {
-        secs: { limits: 'core', docs: 'core', cards: 'na', links: 'opt' },
+        secs: { limits: 'na', docs: 'core', cards: 'na', links: 'opt' },
         naNote: { cards: 'PayPal لا يُصدر بطاقات. ربط بطاقات KAST وnsave بحسابات PayPal يتم من صفحة «البطاقات والربط».' },
         noteHint: NOTE_HINT,
         curOpts: ['USD', 'EUR'], curDef: ['USD'], limCur: 'USD',
@@ -699,7 +699,7 @@ class Component extends DCLogic {
         sample: function (p) { var v = { name: 'حساب ' + p.name + ' 2', owner: 'أحمد', status: 'نشط', uid: '384920175', email: 'otc@example.com', nets: ['TRC20', 'BEP20'] }; v.addr_TRC20 = 'TXk3n9QpW2yZr7VbA5cD8eF1gH4jK6mL9N'; v.addr_BEP20 = '0x8a3F5b2C9d1E7f4A6b0C3d5E8f1A2b4C6d8E0f1A'; return { v: v, open: { USDT: '2500' }, docs: [{ dtype: 'جواز سفر', who: 'أحمد', expiry: '2027-01-05' }, { dtype: 'صورة سيلفي', who: 'أحمد', dnote: 'مع الجواز' }] }; }
       },
       vf: {
-        secs: { limits: 'core', docs: 'na', cards: 'na', links: 'na' },
+        secs: { limits: 'na', docs: 'na', cards: 'na', links: 'na' },
         naNote: { docs: 'حسب القرار الحالي: المحافظ بدون وثائق.', cards: 'لا توجد بطاقات لهذه المحفظة في النظام.', links: 'المحفظة لا تُربط بحسابات أخرى.' },
         curOpts: ['EGP'], curDef: ['EGP'], curFixed: 'المحافظ المصرية بالجنيه فقط، وتُحسب ضمن «صندوق الجنيه».', limCur: 'EGP',
         presets: [['both', 'd', 60000, 'cal'], ['both', 'm', 200000, 'cal']],
@@ -709,7 +709,7 @@ class Component extends DCLogic {
       },
       ip: {
         enableable: ['docs'],
-        secs: { limits: 'core', docs: 'na', cards: 'na', links: 'na' },
+        secs: { limits: 'na', docs: 'na', cards: 'na', links: 'na' },
         naNote: { docs: 'حسب القرار الحالي: المحافظ بدون وثائق.', cards: 'إنستاباي تطبيق تحويل بدون بطاقات خاصة به.', links: 'الحسابات البنكية المرتبطة تُسجَّل داخل «بيانات الجهة».' },
         curOpts: ['EGP'], curDef: ['EGP'], curFixed: 'إنستاباي بالجنيه فقط، وتُحسب ضمن «صندوق الجنيه».', limCur: 'EGP',
         presets: [['out', 'd', 120000, 'cal'], ['out', 'm', 400000, 'cal']],
@@ -726,7 +726,7 @@ class Component extends DCLogic {
       },
       plw: {
         enableable: ['docs'],
-        secs: { limits: 'core', docs: 'na', cards: 'na', links: 'na' },
+        secs: { limits: 'na', docs: 'na', cards: 'na', links: 'na' },
         naNote: { docs: 'حسب القرار الحالي: المحافظ بدون وثائق.', cards: 'لا توجد بطاقات لهذه المحفظة في النظام.', links: 'المحفظة لا تُربط بحسابات أخرى.' },
         curOpts: ['ILS', 'USD'], curDef: ['ILS', 'USD'], limCur: 'ILS', presets: [], defLim: 'unknown',
         ident: function () { return [{ fields: [F('no', 'رقم المحفظة', { req: 1, en: 1, copy: 1, rx: 'psPhone', ph: '059…' }), F('holder', 'اسم صاحب الحساب', { req: 1, copy: 1 })] }]; },
@@ -904,7 +904,7 @@ class Component extends DCLogic {
         }) };
       }).filter(function (g) { return g.items.length; });
       var secMeta = T.mergeBasic && cur === 'ident' ? MERGED : SECS.filter(function (s) { return s[0] === cur; })[0];
-      var S = { title: secMeta[1], desc: secMeta[2], lvl: LVL[curL][0], pill: LVL[curL][1], isNa: curL === 'na', naNote: (T.naNote || {})[cur] || 'هذا القسم لا ينطبق على هذه الجهة.', canEnable: curL === 'na' && (T.enableable || []).indexOf(cur) >= 0, canDisable: T.secs[cur] === 'na' && !!(st.secOn || {})[cur],
+      var S = { title: secMeta[1], desc: secMeta[2], lvl: LVL[curL][0], pill: LVL[curL][1], isNa: curL === 'na', naNote: (T.naNote || {})[cur] || (cur === 'limits' ? 'يُحدَّد الليميت من شاشة «حدود الحسابات» بعد حفظ الحساب.' : 'هذا القسم لا ينطبق على هذه الجهة.'), canEnable: curL === 'na' && (T.enableable || []).indexOf(cur) >= 0, canDisable: T.secs[cur] === 'na' && !!(st.secOn || {})[cur],
         isForm: curL !== 'na' && (cur === 'basic' || cur === 'ident' || cur === 'ops'), groups: G[cur] || [],
         isCurs: cur === 'curs' && curL !== 'na', isLimits: cur === 'limits' && curL !== 'na', isDocs: cur === 'docs' && curL !== 'na', isCards: cur === 'cards' && curL !== 'na', isLinks: cur === 'links' && curL !== 'na',
         canAddGroup: cur === 'ident' && !!T.addGroup, addGroupLabel: '+ ' + (T.addGroup || ''), addGroup: function () { var n = self.state.seq + 1; set({ ib: self.state.ib.concat([n]), seq: n }); } };
