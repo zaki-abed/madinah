@@ -1,0 +1,8 @@
+/* إضافات على لوحة Main: رسالة خطأ الصفحة، والتفاف مبالغ الخزنة الطويلة (خزنة PayPal بلا أسعار تعرض عملاتها). */
+@layer board {
+.pg-dash {
+.err{background:#FBE7E5;color:#A3291D;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600}
+.vt{overflow-wrap:anywhere}
+.lt{position:relative}
+}
+}

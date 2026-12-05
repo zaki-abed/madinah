@@ -6,6 +6,7 @@ import { ACCOUNT_PAGES, AccountPages } from './pages/account-pages/AccountPages'
 import { Accounts } from './pages/accounts/Accounts';
 import { AddAccount } from './pages/add-account/AddAccount';
 import { Customer } from './pages/customer/Customer';
+import { Dashboard } from './pages/dashboard/Dashboard';
 import { Cards } from './pages/cards/Cards';
 import { Clients } from './pages/customers/Clients';
 import { Debts } from './pages/debts/Debts';
@@ -38,6 +39,7 @@ export function App() {
       {/* صفحة المكتب الخارجية: للعرض فقط، بلا تسجيل دخول */}
       <Route path="/o/:token" element={<Portal />} />
       <Route element={<Protected />}>
+        <Route path="/" element={<Dashboard />} />
         <Route path="/accounts" element={<Accounts />} />
         <Route path="/accounts/new" element={<AddAccount />} />
         {Object.entries(ACCOUNT_PAGES).map(([path, config]) => (
@@ -58,7 +60,7 @@ export function App() {
         <Route path="/usdt-fund" element={<UsdtFund />} />
         <Route path="/egp-fund" element={<EgpFund />} />
         {navItems.map((item) =>
-          item.kind === 'link' && !['/accounts', '/team', '/transfers', '/clients', '/debts', '/offices', '/limits', '/cards', '/usdt-fund', '/egp-fund', ...Object.keys(ACCOUNT_PAGES)].includes(item.to) ? (
+          item.kind === 'link' && !['/', '/accounts', '/team', '/transfers', '/clients', '/debts', '/offices', '/limits', '/cards', '/usdt-fund', '/egp-fund', ...Object.keys(ACCOUNT_PAGES)].includes(item.to) ? (
             <Route key={item.to} path={item.to} element={<Placeholder title={item.label} />} />
           ) : null,
         )}
