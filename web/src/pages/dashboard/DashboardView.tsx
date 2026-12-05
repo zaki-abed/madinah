@@ -29,9 +29,9 @@ export function DashboardView({ vm }: { vm: any }) {
   <section aria-label="الخزائن" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))', gap: '16px' }}>
     {vaults.map((v: any) => (<Fragment key={v.key}>
       <Link className="card vault" to={v.href}>
-        <div className="vhd"><span className="vic" style={v.icStyle}>{v.sym}</span><div className="vn"><span className="vnm">{v.name}</span><span className="vcd en">{v.code}</span></div></div>
+        <div className="vhd"><span className="vic" style={v.icStyle}>{v.sym}</span><div className="vn"><span className="vnm">{v.name}</span></div></div>
         <div className="amt vt">{v.total}</div>
-        <div className="vio"><span className={v.inCls}>↑ <b className="amt">{v.inAbs}</b></span><span className={v.outCls}>↓ <b className="amt">{v.outAbs}</b></span><span className="cap">هذا الشهر</span></div>
+        <div className="vio"><span className="cap vml">الشهر</span><span className={v.inCls}>↑ <b className="amt">{v.inAbs}</b></span><span className={v.outCls}>↓ <b className="amt">{v.outAbs}</b></span></div>
         {v.hasBal && (<><div className="sbar" role="list" aria-label="توزيع الرصيد على الحسابات">{v.parts.map((p: any, p_i: number) => (<Fragment key={p_i}><span className="seg" role="listitem" tabIndex={0} style={p.style} aria-label={p.aria}><span className="tip"><b>{p.name}</b><span className="amt">{p.bal}</span><span>{p.pct} من الخزنة</span></span></span></Fragment>))}</div>
           <div className="vlist">{v.top.map((p: any, p_i: number) => (<div className="vr" key={p_i}><i style={p.dot}></i><span>{p.name}</span><b className="amt">{p.amt}</b></div>))}{v.hasMore && (<span className="cap vmore">{v.more}</span>)}</div></>)}
         {v.noBal && (<><div className="sbar empty" aria-hidden="true"></div><span className="cap">لا يوجد رصيد في حسابات هذه الخزنة</span></>)}

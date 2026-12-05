@@ -4,5 +4,10 @@
 .err{background:#FBE7E5;color:#A3291D;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600}
 .vt{overflow-wrap:anywhere}
 .lt{position:relative}
+/* كارد الحدود ينكمش مع الشاشة، وجدوله يتمرّر داخله بدل أن يمدّ الصفحة. */
+aside.card{min-width:0}
+/* تلميح شريط التوزيع لا يأخذ مكاناً وهو مخفي، حتى لا يمدّ عرض الصفحة عند حافة الشاشة. */
+.seg .tip{display:none}
+.seg:hover .tip,.seg:focus-visible .tip{display:flex}
 }
 }
