@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 /** العرض منقول من لوحة Main.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function DashboardView({ vm }: { vm: any }) {
-  const { capital, limAccs, limEmpty, limMore, limMoreText, platChips, toggleLims, usdt, vaults } = vm;
+  const { capital, limAccs, limEmpty, limMore, limMoreText, platChips, toggleLims, vaults } = vm;
   return (
     <div className="pg-dash" style={{ display: 'contents' }}>
 <main className="main">
@@ -27,20 +27,14 @@ export function DashboardView({ vm }: { vm: any }) {
     <div style={{ flex: '1' }}><h2 className="h2">الخزائن</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: '13px' }}>الأرصدة الموجودة في الحسابات الآن: مجموع أرصدة حسابات كل عملة كما هي في البنوك والمحافظ والمنصات · لا تشمل الديون ولا الأمانات</p></div>
   </div>
   <section aria-label="الخزائن" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))', gap: '16px' }}>
-    <Link className="card vault" to="/vaults/USDT">
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}><span style={{ fontWeight: '600', fontSize: '16px' }}>خزنة USDT</span><span className="code">USDT</span></div>
-      <div><div className="amt vt">{usdt.total}</div></div>
-      {usdt.hasBal && (<><div className="sbar" role="list" aria-label="توزيع الرصيد على الحسابات">{usdt.parts.map((p: any, p_i: number) => (<Fragment key={p_i}><span className="seg" role="listitem" tabIndex={0} style={p.style} aria-label={p.aria}><span className="tip"><b>{p.name}</b><span className="amt">{p.bal}</span><span>{p.pct} من الخزنة</span></span></span></Fragment>))}</div></>)}
-        {usdt.noBal && (<><div className="sbar empty" aria-hidden="true"></div><span className="cap">لا يوجد رصيد في حسابات هذه الخزنة</span></>)}
-      <div className="vf"><div className="cl"><span>الحسابات</span><span style={{ color: '#142B4A' }}>{usdt.providers}</span></div><div className="cl"><span>العدد</span><span style={{ color: '#142B4A' }}>{usdt.countTxt}</span></div></div>
-    </Link>
     {vaults.map((v: any) => (<Fragment key={v.key}>
       <Link className="card vault" to={v.href}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}><span style={{ fontWeight: '600', fontSize: '16px' }}>{v.name}</span><span className="code">{v.code}</span></div>
-        <div><div className="amt vt">{v.total}</div><div className="cap" style={{ marginTop: '4px', fontSize: '12px' }}>{v.sub}</div></div>
-        {v.hasBal && (<><div className="sbar" role="list" aria-label="توزيع الرصيد على الحسابات">{v.parts.map((p: any, p_i: number) => (<Fragment key={p_i}><span className="seg" role="listitem" tabIndex={0} style={p.style} aria-label={p.aria}><span className="tip"><b>{p.name}</b><span className="amt">{p.bal}</span><span>{p.pct} من الخزنة</span></span></span></Fragment>))}</div></>)}
+        <div className="vhd"><span className="vic" style={v.icStyle}>{v.sym}</span><div className="vn"><span className="vnm">{v.name}</span><span className="vcd en">{v.code}</span></div></div>
+        <div className="amt vt">{v.total}</div>
+        <div className="vio"><span className={v.inCls}>↑ <b className="amt">{v.inAbs}</b></span><span className={v.outCls}>↓ <b className="amt">{v.outAbs}</b></span><span className="cap">هذا الشهر</span></div>
+        {v.hasBal && (<><div className="sbar" role="list" aria-label="توزيع الرصيد على الحسابات">{v.parts.map((p: any, p_i: number) => (<Fragment key={p_i}><span className="seg" role="listitem" tabIndex={0} style={p.style} aria-label={p.aria}><span className="tip"><b>{p.name}</b><span className="amt">{p.bal}</span><span>{p.pct} من الخزنة</span></span></span></Fragment>))}</div>
+          <div className="vlist">{v.top.map((p: any, p_i: number) => (<div className="vr" key={p_i}><i style={p.dot}></i><span>{p.name}</span><b className="amt">{p.amt}</b></div>))}{v.hasMore && (<span className="cap vmore">{v.more}</span>)}</div></>)}
         {v.noBal && (<><div className="sbar empty" aria-hidden="true"></div><span className="cap">لا يوجد رصيد في حسابات هذه الخزنة</span></>)}
-        <div className="vf"><div className="cl"><span>دخل الشهر</span><b style={v.inC}>{v.in}</b></div><div className="cl"><span>خرج الشهر</span><b style={v.outC}>{v.out}</b></div></div>
       </Link>
     </Fragment>))}
   </section>

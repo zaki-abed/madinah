@@ -163,6 +163,11 @@ describe('لوحة التحكم: صافي رأس المال', () => {
       expect(diff(vault(after, 'EUR').total, vault(before, 'EUR').total)).toBe(0);
       expect(diff(vault(after, 'PAYPAL').total, vault(before, 'PAYPAL').total)).toBe(160);
       expect(vault(after, 'PAYPAL').approx).toBe(true);
+      // كل حساب PayPal يحمل علامته: الحساب الذي فيه يورو تقريبي، وحساب الدولار وحده ليس تقريبياً
+      await createAccount(db, userId, { provider: 'PayPal', currencies: [['USD', '25']] });
+      const rows = vault(await dash(), 'PAYPAL').accounts as { balance: string | null; approx?: boolean }[];
+      expect(rows.some((r) => r.approx === true && Number(r.balance) === 160)).toBe(true);
+      expect(rows.some((r) => r.approx === false && Number(r.balance) === 25)).toBe(true);
     } finally {
       await db.owner.query("DELETE FROM exchange_rates WHERE currency = 'EUR' AND rate_date = '2098-01-01'");
     }

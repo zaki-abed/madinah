@@ -116,14 +116,14 @@ export function registerDashboard(app: FastifyInstance, pool: Pool): void {
         return {
           key, name, code: 'USD', total: paypal.total, converted: paypal.converted, approx: paypal.approx,
           ratesAt: paypal.ratesAt, totals: paypal.totals,
-          accounts: paypal.accounts.map((a) => ({ provider: a.provider, name: `${a.provider} – ${a.name}`, balance: a.usd })),
+          accounts: paypal.accounts.map((a) => ({ provider: a.provider, name: `${a.provider} – ${a.name}`, balance: a.usd, approx: a.approx })),
           month,
         };
       }
       const rows = accounts.rows.filter((a) => a.key === key);
       return {
         key, name, code: key, total: sumAmounts(rows.map((a) => a.balance)) as string | null, converted: true, approx: false, ratesAt: null, totals: [],
-        accounts: rows.map((a) => ({ provider: a.provider, name: a.name, balance: a.balance })),
+        accounts: rows.map((a) => ({ provider: a.provider, name: a.name, balance: a.balance, approx: false })),
         month,
       };
     });
