@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { requireAuth } from './auth.js';
+import { detailLabel } from './account-changes.js';
 import type { Pool } from './db.js';
 import { TEMPLATES, linkedIds, type FormValues, type TemplateKey } from './shared/accountTemplates.js';
 
@@ -41,6 +42,8 @@ interface AccountRow {
   currencies: { id: string; currency: string; balance: string }[];
   documents: { type: string; holder: string; expiry: string | null; note: string | null }[];
   notes: string[];
+  supports: { documents: boolean; limits: boolean; cards: boolean };
+  cards: number;
 }
 
 /** حقول «بيانات الحساب» بتسميات قالب الجهة، كما في معاينة نموذج الإضافة. */
@@ -62,8 +65,7 @@ function accountFields(row: AccountRow) {
     for (const field of group.fields) {
       const raw = row.details[field.k];
       const value = Array.isArray(raw) ? raw.join('، ') : String(raw ?? '').trim();
-      // تسميات صفحة الحساب كما في لوحاتها (تختلف قليلاً عن تسميات نموذج الإضافة)
-      const label = field.k === 'iban_JOD' ? 'IBAN الدينار' : field.k.startsWith('addr_') ? `عنوان الإيداع USDT · ${field.k.slice(5)}` : field.label + suffix;
+      const label = detailLabel(field, suffix);
       if (value) fields.push({ label, value, en: !!field.en, copy: bank || !!index || !!field.copy });
     }
   }
@@ -89,7 +91,9 @@ export function registerAccountPages(app: FastifyInstance, pool: Pool): void {
                                   ORDER BY d.created_at, d.id)
                   FROM account_documents d WHERE d.account_id = a.id
                 ), '[]') AS documents,
-                COALESCE((SELECT json_agg(n.body ORDER BY n.created_at, n.id) FROM account_notes n WHERE n.account_id = a.id), '[]') AS notes
+                COALESCE((SELECT json_agg(n.body ORDER BY n.created_at, n.id) FROM account_notes n WHERE n.account_id = a.id), '[]') AS notes,
+                json_build_object('documents', a.supports_documents, 'limits', a.supports_limits, 'cards', a.supports_cards) AS supports,
+                (SELECT count(*)::int FROM cards c WHERE c.account_id = a.id) AS cards
          FROM accounts a
          JOIN providers p ON p.id = a.provider_id
          LEFT JOIN users u ON u.id = a.responsible_id
@@ -116,6 +120,8 @@ export function registerAccountPages(app: FastifyInstance, pool: Pool): void {
         currencies: row.currencies,
         documents: row.documents,
         notes: row.notes,
+        supports: row.supports,
+        cards: row.cards,
       })),
       totals: totals.rows,
     };

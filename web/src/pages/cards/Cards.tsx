@@ -39,7 +39,8 @@ type Form = Record<string, string>;
 const XST: Record<string, [string, string]> = { ACTIVE: ['نشط', 'pill ok'], RESTRICTED: ['مقيّد', 'pill warn'], FROZEN: ['مجمّد', 'pill info'], CLOSED: ['مغلق', 'pill neutral'] };
 const CST: Record<string, [string, string]> = { ACTIVE: ['فعّالة', 'pill ok'], FROZEN: ['مجمّدة', 'pill warn'], CANCELLED: ['ملغاة', 'pill neutral'] };
 const KIND: Record<string, string> = { VIRTUAL: 'افتراضية', PHYSICAL: 'فعلية' };
-const TABS: [string, string][] = [['data', 'البيانات'], ['cards', 'البطاقات'], ['dn', 'الوثائق والملاحظات']];
+// القرار 28: الصفحة بلا كشف، فتبويباها «البطاقات» (الافتتاحي) و«الحساب» (البيانات وتفاصيل الاستلام والوثائق والملاحظات)
+const TABS: [string, string][] = [['cards', 'البطاقات'], ['acc', 'الحساب']];
 const text = (value: unknown) => (typeof value === 'string' ? value : '');
 const many = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : []);
 const EMPTY_CARD: Form = { kind: 'افتراضية', network: 'Visa', holder: '', last4: '', expiry: '', state: 'فعّالة' };
@@ -48,7 +49,7 @@ export function Cards() {
   const [data, setData] = useState<CardsData | null>(null);
   const [pageErr, setPageErr] = useState('');
   const [sel, setSel] = useState(() => window.location.hash.replace('#', ''));
-  const [xtab, setXtab] = useState('data');
+  const [xtab, setXtab] = useState('cards');
   const [copied, setCopied] = useState('');
   // تعديل الربط: card:<id> أو receive:<accountId>
   const [edit, setEdit] = useState<string | null>(null);
@@ -141,7 +142,7 @@ export function Cards() {
     };
   });
   const note = (A?.notes ?? []).join('\n');
-  const cur = TABS.some((t) => t[0] === xtab) ? xtab : 'data';
+  const cur = TABS.some((t) => t[0] === xtab) ? xtab : 'cards';
 
   /** ينفّذ طلب الحفظ، ويعرض رسالة الخادم داخل النافذة إن رُفض. */
   async function submit(work: () => Promise<string>) {
@@ -179,7 +180,7 @@ export function Cards() {
       };
     }),
     xTabs: TABS.map(([id, label]) => ({ label, cls: id === cur ? 'on' : '', sel: id === cur ? 'true' : 'false', go: () => setXtab(id) })),
-    xt_data: cur === 'data', xt_cards: cur === 'cards', xt_dn: cur === 'dn',
+    xt_acc: cur === 'acc', xt_cards: cur === 'cards',
     stTxt: (XST[A?.status ?? 'ACTIVE'] ?? XST.ACTIVE)![0], stPill: (XST[A?.status ?? 'ACTIVE'] ?? XST.ACTIVE)![1],
     fields: DEFS.map((d) => fld(A?.id ?? '', ...d)), copyAllTxt: CA.txt, copyAll: CA.go,
     rcvHas: hasRcv && RDEFS.length > 0, rcvNone: !(hasRcv && RDEFS.length > 0), rcvM: hasRcv && RDEFS.length > 0 ? rcvM : [],
