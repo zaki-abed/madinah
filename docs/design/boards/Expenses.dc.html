@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المصاريف</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#0E7C70}a:hover{color:#0A5F56}
+.app{direction:rtl;font-family:'IBM Plex Sans Arabic',Tajawal,system-ui,sans-serif;color:#142B4A;background:#F5F7FA;display:flex;flex-wrap:wrap;min-height:100vh;font-size:15px;line-height:1.6}
+.side{flex:1 1 252px;background:#142B4A;color:#D6DEE8;padding:24px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 22px;margin-bottom:8px;border-bottom:1px solid #1F4470}
+.brand svg{width:46px;height:46px;flex:none;background:#1C3A60;border-radius:12px;padding:6px;box-sizing:border-box}
+.nav{display:flex;align-items:center;gap:12px;padding:0 12px;min-height:44px;border-radius:10px;color:#D6DEE8;text-decoration:none;font-size:14px;font-weight:500;box-sizing:border-box}
+.nav:hover{background:#1C3A60;color:#fff}
+.nav.on{background:#1F4470;color:#fff;font-weight:600}
+.nav.on svg{color:#16B8A6}
+.nav svg{width:20px;height:20px;flex:none}
+.nav.off{color:#9FB0C6;cursor:default}
+.nav.off:hover{background:transparent;color:#9FB0C6}
+.tag{margin-inline-start:auto;font-size:11px;font-weight:600;background:#1C3A60;color:#B8C4D4;border-radius:999px;padding:2px 8px;line-height:18px}
+.sec{font-size:12px;font-weight:600;color:#9FB0C6;padding:20px 12px 6px}
+.main{flex:999 1 560px;min-width:0;padding:32px 40px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}
+.card{background:#fff;border:1px solid #E1E6EE;border-radius:20px}
+.sub{color:#4A5A70}
+.cap{font-size:12px;line-height:18px;color:#4A5A70}
+.amt{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.en{font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;direction:ltr;unicode-bidi:isolate}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font:inherit;font-size:14px;font-weight:600;border:1px solid #D3DAE5;background:#fff;color:#142B4A;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#F5F7FA;color:#142B4A}
+.btn.acc{background:#16B8A6;border-color:#16B8A6;color:#0B1626}
+.btn.acc:hover{background:#13A595;color:#0B1626}
+.btn svg{width:18px;height:18px}
+.search{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:1px solid #D3DAE5;border-radius:10px;background:#fff;color:#4A5A70;min-width:240px;flex:1 1 240px;box-sizing:border-box}
+.search input{border:0;outline:0;font:inherit;font-size:14px;background:transparent;width:100%;color:#142B4A}
+.search svg{width:18px;height:18px;flex:none}
+.sel{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#4A5A70}
+.sel select,.sel input{font:inherit;font-size:14px;font-weight:400;height:44px;border:1px solid #D3DAE5;border-radius:10px;padding:0 12px;background:#fff;color:#142B4A}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:22px;font-weight:500}
+.tbl th{text-align:start;font-size:13px;font-weight:600;color:#4A5A70;padding:12px 16px;background:#F8FAFC;border-bottom:1px solid #E1E6EE;white-space:nowrap}
+.tbl td{padding:14px 16px;border-bottom:1px solid #EDF1F5;white-space:nowrap;vertical-align:middle}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.ok{background:#E2F4EC;color:#136A43}.warn{background:#FDF0D5;color:#7A5200}.bad{background:#FBE7E5;color:#A3291D}.info{background:#E6EEF7;color:#1F3F66}.neutral{background:#EEF1F5;color:#3A4A60}.teal{background:#DDF5F2;color:#0A5F56}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.stat{padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.chipf{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;border:1px solid #D3DAE5;background:#fff;font:inherit;font-size:13px;font-weight:600;color:#3A4A60;cursor:pointer}
+.chipf.on{background:#142B4A;border-color:#142B4A;color:#fff}
+.btn.pri{background:#142B4A;border-color:#142B4A;color:#fff}
+.btn.pri:hover{background:#1C3A60;color:#fff}
+.btn[disabled]{background:#C9D1DC;border-color:#C9D1DC;color:#4A5A70;cursor:not-allowed}
+.scrim{position:fixed;inset:0;background:rgba(11,22,38,.45);z-index:20;display:flex;justify-content:flex-end}
+.drawer{width:min(540px,100%);height:100%;background:#F5F7FA;box-sizing:border-box;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(11,22,38,.25)}
+.dh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:22px 24px;background:#fff;border-bottom:1px solid #E1E6EE}
+.db{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:18px}
+.df{padding:16px 24px;background:#fff;border-top:1px solid #E1E6EE;display:flex;gap:10px}
+.ibtn{width:44px;height:44px;border-radius:10px;border:1px solid #D3DAE5;background:#fff;color:#142B4A;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.cur{display:flex;flex-wrap:wrap;gap:6px}
+.cur button{font:inherit;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;min-width:60px;height:40px;border-radius:10px;border:1px solid #D3DAE5;background:#fff;color:#3A4A60;cursor:pointer}
+.cur button.on{background:#142B4A;border-color:#142B4A;color:#fff}
+.lbl{font-size:13px;font-weight:600;color:#142B4A}
+.inp{height:46px;border:1px solid #D3DAE5;border-radius:10px;padding:0 14px;font:inherit;font-size:15px;color:#142B4A;background:#fff;box-sizing:border-box;width:100%}
+.inp:focus{outline:2px solid #16B8A6;outline-offset:1px;border-color:#16B8A6}
+.inp.err{border-color:#A3291D}
+.money{position:relative}
+.money .inp{font-family:'IBM Plex Mono',monospace;font-weight:500;direction:ltr;text-align:left;padding-right:64px}
+.money span{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:#4A5A70}
+.acct{background:#fff;border:1px solid #E1E6EE;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.bal{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#F5F7FA;border-radius:10px;padding:8px 12px;font-size:13px;color:#4A5A70}
+.bal b{font-size:15px;color:#142B4A}
+.srow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #EDF1F5;font-size:14px}
+.srow:last-child{border-bottom:0}
+.sgn{width:26px;height:26px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.ov{position:fixed;inset:0;background:rgba(11,22,38,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:24px;box-sizing:border-box}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:480px;padding:28px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;box-shadow:0 20px 50px rgba(11,22,38,.25)}
+.x{width:40px;height:40px;border-radius:10px;border:0;background:#F5F7FA;color:#142B4A;cursor:pointer;font-size:20px}
+.err{background:#FBE7E5;color:#A3291D;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}
+.note{background:#F5F7FA;border-radius:12px;padding:12px 14px;font-size:13px;color:#3A4A60}
+textarea{font:inherit;font-size:15px;border:1px solid #D3DAE5;border-radius:10px;padding:10px 14px;min-height:80px;resize:vertical;color:#142B4A;box-sizing:border-box;width:100%}
+.ib{min-height:34px;padding:0 12px;border-radius:9px;border:1px solid #F3D3CF;background:#fff;color:#A3291D;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.ib:hover{background:#FBE7E5}
+.sticky thead th{position:sticky;top:0;z-index:2;box-shadow:inset 0 -1px 0 #E1E6EE}
+.chipf.sm{height:32px;padding:0 12px;font-size:12px}
+.plink{color:#142B4A;text-decoration:none;font-weight:600}
+.plink:hover{color:#0E7C70;text-decoration:underline}
+.tot{display:flex;flex-wrap:wrap;gap:6px}
+.sts{display:flex;flex-wrap:wrap;overflow:hidden}
+.st{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px;padding:12px 22px 14px;border-top:3px solid var(--c);color:#142B4A}
+.st+.st{border-inline-start:1px solid #EDF1F5}
+.st .dot{display:inline-block;width:8px;height:8px;border-radius:999px;background:var(--c);margin-inline-end:6px;vertical-align:middle}
+.st b.amt{font-size:22px;line-height:32px;font-weight:600;text-align:start}
+.tb{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:12px 20px;border-bottom:1px solid #EDF1F5}
+.tb-q{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:1px solid #E1E6EE;border-radius:10px;background:#fff;color:#4A5A70;min-width:200px;flex:1 1 220px;max-width:340px;box-sizing:border-box}
+.tb-q input{border:0;outline:0;font:inherit;font-size:13px;width:100%;background:transparent;color:#142B4A}
+.tsel{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#4A5A70;white-space:nowrap}
+.tsel select,.tsel input[type=text]{font:inherit;font-size:13px;font-weight:500;height:36px;border:1px solid #E1E6EE;border-radius:10px;padding:0 10px;background:#fff;color:#142B4A;min-width:96px}
+.xa-seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#EEF1F5}
+.xa-seg button{font:inherit;font-size:13px;font-weight:600;min-height:30px;padding:0 11px;border:0;border-radius:8px;background:transparent;color:#3A4A60;cursor:pointer;white-space:nowrap}
+.xa-seg button.on{background:#fff;color:#142B4A;box-shadow:0 1px 2px rgba(20,43,74,.12)}
+.tb-b{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:#0E7C70;cursor:pointer;text-decoration:none;white-space:nowrap}
+.tb-b:hover{background:#F2FBFA}
+.tbl.bd{font-size:13px;line-height:20px}
+.tbl.bd th,.tbl.bd td{border:1px solid #E1E6EE}
+.tbl.bd th{padding:7px 12px;font-size:12px;background:#F8FAFC}
+.tbl.bd td{padding:7px 12px;vertical-align:top}
+.tbl.bd tbody tr:hover td{background:#FAFBFC}
+.tbl.bd tr.cx td{background:#FCF8F7;color:#6A7A90}
+.tbl.bd tr.cx td:first-child{box-shadow:inset -3px 0 0 #D2493A}
+.tbl.bd tr.cx .plink,.tbl.bd tr.cx b{color:#6A7A90}
+.tbl.bd tr.cx .tp.tr,.tbl.bd tr.cx .tp.in{opacity:.6}
+.cxr{margin-top:4px;font-size:11px;line-height:16px;color:#A3291D;white-space:normal;max-width:150px}
+.pty{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.tp{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.tp.tr{background:#EEF1F5;color:#3A4A60}.tp.in{background:#6E86A81F;color:#1F3F66}.tp.cn{gap:4px;background:#D2493A14;color:#A3291D}.tp.dbt{background:#E0A12B1F;color:#7A5200}
+.acts{display:flex;gap:2px;align-items:center;justify-content:flex-end}
+.ib{width:30px;height:30px;min-height:0;padding:0;border-radius:8px;border:1px solid #E1E6EE;color:#9FB0C6;display:inline-flex;align-items:center;justify-content:center}
+.ib:hover{color:#A3291D;background:#FBE7E5}
+.tfoot{padding:12px 20px;border-top:1px solid #EDF1F5;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;background:#FAFBFC}
+.sumr{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:13px}
+.sumr .cap{min-width:72px}
+.si{color:#136A43}.so{color:#A3291D}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tp.ops{background:#DDF5F2;color:#0A5F56}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:13px;font-weight:600;color:#142B4A}
+.f input,.f select{height:40px;border:1px solid #D3DAE5;border-radius:10px;padding:0 12px;font:inherit;font-size:14px;color:#142B4A;background:#fff;box-sizing:border-box;width:100%}
+.f textarea{font:inherit;font-size:14px;border:1px solid #D3DAE5;border-radius:10px;padding:10px 12px;min-height:64px;resize:vertical;color:#142B4A;box-sizing:border-box;width:100%}
+.hint{font-size:12px;color:#4A5A70}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:640px){.g2{grid-template-columns:1fr}}
+.cb{border:1px solid #E1E6EE;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.cb-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cb-t{display:flex;flex-wrap:wrap;gap:6px}
+.tch{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 4px 0 12px;border-radius:999px;background:#F5F7FA;border:1px solid #E1E6EE;font-size:13px;font-weight:600;color:#142B4A}
+.tch.off{color:#9FB0C6;text-decoration:line-through}
+.tch .tx{width:24px;height:24px;border:0;border-radius:999px;background:transparent;color:#4A5A70;cursor:pointer;font:inherit;font-size:13px;line-height:1}
+.tch .tx:hover{background:#E6EAF0;color:#142B4A}
+.tch .tx.del{color:#A3291D}
+.tch .tx.del:hover{background:#FBE7E5;color:#A3291D}
+.tb-b.del{color:#A3291D}
+.tb-b.del:hover{background:#FBE7E5}
+.ed{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ed input{height:32px;border:1px solid #16B8A6;border-radius:9px;padding:0 10px;font:inherit;font-size:13px;color:#142B4A;min-width:140px}
+.cb-add{display:flex;gap:8px}
+.cb-add input{flex:1;height:36px;border:1px solid #D3DAE5;border-radius:10px;padding:0 12px;font:inherit;font-size:13px;color:#142B4A;min-width:0}
+/*DS:start — Madina Design System v1 (layer موحّد، لا تعدّل داخل الصفحة)*/
+:root{--ds-navy:#142B4A;--ds-navy-2:#1C3A60;--ds-ink:#0B1626;--ds-teal:#16B8A6;--ds-teal-ink:#0A5F56;--ds-link:#0E7C70;--ds-amber:#F2B84B;--ds-bg:#F5F7FA;--ds-surface:#fff;--ds-subtle:#F8FAFC;--ds-line:#E1E6EE;--ds-line-2:#EDF1F5;--ds-field:#D3DAE5;--ds-text:#142B4A;--ds-text-2:#4A5A70;--ds-text-3:#8795A8;--ds-ok:#136A43;--ds-ok-bg:#E2F4EC;--ds-bad:#A3291D;--ds-bad-bg:#FBE7E5;--ds-warn:#7A5200;--ds-warn-bg:#FDF0D5;--ds-info:#1F3F66;--ds-info-bg:#E6EEF7;--ds-r-sm:8px;--ds-r-md:10px;--ds-r-lg:12px;--ds-r-xl:16px;--ds-f-ar:'IBM Plex Sans Arabic',Tajawal,system-ui,sans-serif;--ds-f-en:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;--ds-f-num:'IBM Plex Mono',ui-monospace,monospace}
+/* الخطوط */
+.app{font-family:var(--ds-f-ar);font-size:15px;line-height:1.6;color:var(--ds-text)}
+.amt{font-family:var(--ds-f-num);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.en,.code{font-family:var(--ds-f-en)}
+.main h1{font-size:28px!important;line-height:40px!important;font-weight:700!important;margin:0}
+.main h2,.main .h2{font-size:18px!important;line-height:28px!important;font-weight:700!important}
+.ov h2,.modal h2{font-size:20px!important;line-height:30px!important;font-weight:700!important}
+.sub{color:var(--ds-text-2)}
+.cap{font-size:12px;line-height:18px;color:var(--ds-text-2)}
+/* التخطيط */
+.main{padding:28px 36px 44px;gap:24px}
+/* الكروت والحاويات */
+.card{background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:var(--ds-r-xl);box-shadow:none}
+.cap-card,.rb,.ost,.ostrip,.k,.kpi,.bc,.tx,.fs,.bsk,.mini-card{border-radius:var(--ds-r-lg)}
+.note{border-radius:var(--ds-r-md)}
+/* الأزرار */
+.btn{min-height:40px;padding:0 16px;border-radius:var(--ds-r-md);font-size:14px;font-weight:600}
+.btn svg{width:16px;height:16px}
+.btn.sm,.btn.mb,.mb{min-height:32px;padding:0 12px;font-size:13px;border-radius:var(--ds-r-sm)}
+.btn.pri{background:var(--ds-navy);border-color:var(--ds-navy);color:#fff}
+.btn.pri:hover{background:var(--ds-ink);color:#fff}
+.btn.acc{background:var(--ds-teal);border-color:var(--ds-teal);color:var(--ds-ink)}
+.btn:focus-visible,.chipf:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--ds-teal);outline-offset:2px}
+.btn[disabled],.btn.dis,button[disabled]{opacity:.45;cursor:not-allowed}
+/* الشرائح والشارات */
+.chipf{height:34px;padding:0 12px;font-size:13px}
+.pill{height:24px;padding:0 10px;font-size:12px;font-weight:600;border-radius:999px}
+/* الحقول */
+.f input:not([type=checkbox]):not([type=radio]),.f select{height:40px;font-size:14px;border-radius:var(--ds-r-md)}
+.f textarea{font-size:14px;border-radius:var(--ds-r-md)}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--ds-teal);outline-offset:1px;border-color:var(--ds-teal)}
+/* الجداول */
+.tbl{font-size:13px;line-height:20px;border-collapse:collapse}
+.tbl th{font-size:12px;font-weight:600;color:var(--ds-text-2);background:var(--ds-subtle);padding:8px 12px;border:1px solid var(--ds-line);white-space:nowrap}
+.tbl td{padding:8px 12px;border:1px solid var(--ds-line)}
+.tbl tbody tr:hover td{background:#FAFBFC}
+.tbl th.n,.tbl td.n{text-align:left}
+.tbl tr.cx td,.bst tr.cx td{background:#FCF8F7;color:#6A7A90}
+/* النوافذ */
+.ov{background:rgba(11,22,38,.45)}
+.modal{border-radius:var(--ds-r-xl);padding:24px;box-shadow:0 16px 40px rgba(11,22,38,.22)}
+.x{width:36px;height:36px;border-radius:var(--ds-r-md)}
+/* الاستجابة */
+@media (max-width:1100px){.main{padding:24px 20px 36px}}
+@media (max-width:860px){
+ .app{flex-direction:column}
+ .side{flex:none!important;flex-direction:row!important;align-items:center;overflow-x:auto;gap:4px!important;padding:10px 12px!important;position:sticky;top:0;z-index:30}
+ .side .brand{border:0;padding:0 8px 0 12px;margin:0;flex:none}
+ .side .brand div,.side .sec,.side .tag,.side>div[style*="margin-top:auto"]{display:none!important}
+ .xa-seg{flex-wrap:wrap;max-width:100%}
+ .tb,.tb-f,.tb-a{flex-wrap:wrap!important}
+ .side,.main{min-width:0!important;max-width:100vw;box-sizing:border-box}
+ .app{width:100%;overflow-x:hidden}
+ .side .nav{flex:none;min-height:38px;white-space:nowrap;font-size:13px}
+ .main{padding:18px 14px 32px;gap:18px}
+ .main h1{font-size:24px!important;line-height:34px!important}
+}
+.main h2.h-xl{font-size:22px!important;line-height:32px!important}
+/*DS:end*/
+</style>
+</helmet>
+<div class="app" dir="rtl">
+
+<nav class="side" aria-label="القائمة الرئيسية">
+  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 54 V30 A18 18 0 0 1 50 30 V54" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/><path d="M24 54 V35 A8 8 0 0 1 40 35 V54" fill="none" stroke="#16B8A6" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="12" r="4.5" fill="#F2B84B"/></svg><div style="min-width:0;display:flex;flex-direction:column"><span style="color:#fff;font-weight:700;font-size:19px;line-height:24px;white-space:nowrap">مكتب المدينة</span><span style="color:#D6DEE8;font-size:13px;line-height:18px;white-space:nowrap">للخدمات المالية</span><span class="en" style="font-size:10.5px;line-height:16px;color:#9FB0C6;white-space:nowrap;margin-top:2px;letter-spacing:.02em">Al-Madina Financial Services</span></div></div>
+  <a class="nav" href="Main.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>لوحة التحكم</a>
+  <a class="nav" href="TransfersList.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>الحوالات</a>
+  <a class="nav on" href="Expenses.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>المصاريف</a>
+  <div class="sec">المكاتب والزبائن</div>
+  <a class="nav" href="Office.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg>المكاتب</a>
+  <a class="nav" href="Clients.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg>الزبائن</a>
+  <a class="nav" href="Customers.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>الديون</a>
+  <div class="sec">الحسابات</div>
+  <a class="nav" href="Accounts.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2M6 6V4h12v2"/></svg>الحسابات والخزائن</a>
+  <a class="nav" href="BankAccounts.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18"/></svg>البنوك</a>
+  <a class="nav" href="Paypal.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>PayPal</a>
+  <a class="nav" href="Wallets.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2"/></svg>المحافظ المصرية</a>
+  <a class="nav" href="PalWallets.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h11v4M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2zM16 14.5h.01"/></svg>المحافظ الفلسطينية</a>
+  <a class="nav" href="CryptoAccounts.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM8.5 9h7M12 9v7"/></svg>منصات USDT</a>
+  <a class="nav" href="CardsLinks.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v10H3zM3 11h18M7 15h3"/></svg>البطاقات والربط</a>
+  <a class="nav" href="CashPlus.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>Cash Plus</a>
+  <div class="sec">الصناديق</div>
+  <a class="nav" href="WeightedAvg.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h3.5"/></svg>صندوق USDT</a>
+  <a class="nav" href="Egp.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M15.4 10.2A6 6 0 1 1 10.2 15.4"/></svg>صندوق الجنيه</a>
+  <div class="sec">متابعة الحسابات</div>
+  <a class="nav" href="Limits.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><path d="M4 20h16"/></svg>حدود الحسابات</a>
+  <a class="nav" href="Issues.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>مشاكل الحسابات<span class="tag">قريباً</span></a>
+  <div class="sec">الإدارة</div>
+  <a class="nav" href="Users.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>المستخدمون والصلاحيات<span class="tag">قريباً</span></a>
+  <div class="sec">قريباً</div>
+  <span class="nav off">التقارير والجرد<span class="tag">قريباً</span></span>
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid #1F4470">
+    <button class="nav" type="button" style="background:transparent;border:0;font:inherit;font-size:14px;width:100%;cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>إخفاء الأرصدة</button>
+    <div style="display:flex;align-items:center;gap:12px;padding:4px 8px"><div style="width:40px;height:40px;border-radius:999px;background:#16B8A6;color:#0B1626;display:flex;align-items:center;justify-content:center;font-weight:700">أ</div><div style="flex:1"><div style="color:#fff;font-size:14px;font-weight:600">أحمد</div><div style="font-size:12px;color:#B8C4D4">المدير</div></div><a href="Login.dc.html" aria-label="تسجيل الخروج" style="color:#B8C4D4;display:inline-flex;width:44px;height:44px;align-items:center;justify-content:center;border-radius:10px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></a></div>
+  </div>
+</nav>
+
+<main class="main">
+  <header style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between">
+    <div>
+      <h1 style="margin:0;font-size:32px;line-height:44px;font-weight:700">المصاريف</h1>
+      <p class="sub" style="margin:4px 0 0">مصاريف المكتب: البيت، والمصاريف التشغيلية، والمكافآت. كل مصروف يُخصم من حساب، ويظهر في كشفه.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" type="button" onClick="{{openCats}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/></svg>إدارة البنود</button>
+      <button class="btn acc" type="button" onClick="{{openAdd}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>إضافة مصروف</button>
+    </div>
+  </header>
+
+  <section class="card sts" aria-label="ملخص مصاريف الفترة">
+    <sc-for list="{{sumCards}}" as="s" hint-placeholder-count="3">
+      <div class="st" style="{{s.style}}"><span class="cap"><i class="dot"></i>{{s.name}} · {{s.period}}</span>
+        <div class="tot"><sc-for list="{{s.tot}}" as="x" hint-placeholder-count="2"><b class="amt">{{x}}</b></sc-for><sc-if value="{{s.none}}" hint-placeholder-val="{{ false }}"><b class="amt" style="color:#9FB0C6">0.00</b></sc-if></div>
+        <span class="cap">{{s.count}}</span>
+      </div>
+    </sc-for>
+  </section>
+
+  <section class="card" style="overflow:hidden" aria-label="سجل المصاريف">
+    <div class="tb">
+      <label class="tb-q"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="vh">بحث</span><input type="search" value="{{q}}" onChange="{{onQ}}" placeholder="رقم المصروف، النوع، الملاحظة"></label>
+      <label class="tsel"><span>الشهر</span><select value="{{month}}" onChange="{{onMonth}}"><sc-for list="{{monthOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.label}}</option></sc-for></select></label>
+      <label class="tsel"><span>الحساب</span><select value="{{acc}}" onChange="{{onAcc}}"><option value="">الكل</option><sc-for list="{{accOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></label>
+    </div>
+    <div class="tb">
+      <div class="xa-seg" role="group" aria-label="البند"><sc-for list="{{catChips}}" as="c" hint-placeholder-count="4"><button type="button" class="{{c.cls}}" aria-pressed="{{c.pressed}}" onClick="{{c.go}}">{{c.label}}</button></sc-for></div>
+      <label class="tsel" style="cursor:pointer"><input type="checkbox" checked="{{showCancelled}}" onChange="{{toggleCancelled}}" style="width:16px;height:16px;accent-color:#16B8A6">إظهار الملغاة</label>
+      <button class="tb-b" type="button" style="margin-inline-start:auto"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>تصدير Excel</button>
+    </div>
+    <div style="overflow:auto;max-height:600px">
+      <table class="tbl bd">
+        <thead><tr><th>الرقم</th><th>التاريخ</th><th>البند · النوع</th><th>المستفيد</th><th>الحساب</th><th class="n">المبلغ</th><th>ملاحظة</th><th>المنفّذ</th><th><span class="vh">إجراءات</span></th></tr></thead>
+        <tbody>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+            <tr class="{{r.rowCls}}">
+              <td><span class="en" style="font-weight:600">{{r.id}}</span><sc-if value="{{r.cancelled}}" hint-placeholder-val="{{ false }}"><div style="margin-top:4px"><span class="tp cn">ملغى</span></div><div class="cxr">{{r.reason}}</div></sc-if></td>
+              <td><span class="amt">{{r.date}}</span></td>
+              <td><span class="{{r.catCls}}">{{r.cat}}</span><div style="margin-top:4px;font-weight:600">{{r.type}}</div></td>
+              <td>{{r.ben}}</td>
+              <td>{{r.acc}}</td>
+              <td class="n"><span class="amt so">{{r.amt}}</span></td>
+              <td style="white-space:normal;max-width:220px" class="sub">{{r.note}}</td>
+              <td class="sub">{{r.by}}</td>
+              <td><div class="acts"><sc-if value="{{r.active}}" hint-placeholder-val="{{ true }}"><button class="ib" type="button" onClick="{{r.cancel}}" aria-label="إلغاء المصروف" title="إلغاء مع سبب"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></button></sc-if></div></td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="sub" style="padding:28px;text-align:center">لا توجد مصاريف مطابقة للفلتر</div></sc-if>
+    </div>
+    <div class="tfoot">
+      <span class="cap" style="font-size:13px;font-weight:600">{{countText}}</span>
+      <div class="sumr"><span class="cap" style="font-weight:600">المجموع</span><sc-for list="{{sumAll}}" as="x" hint-placeholder-count="3"><span class="amt so">−{{x}}</span></sc-for></div>
+    </div>
+  </section>
+
+<sc-if value="{{isAdd}}" hint-placeholder-val="{{ false }}">
+<div class="ov" role="dialog" aria-modal="true" aria-label="إضافة مصروف"><div class="modal" style="max-width:600px">
+  <div class="mh"><div><h2 style="margin:0">إضافة مصروف</h2><p class="cap" style="margin:2px 0 0;font-size:13px">يُخصم المبلغ من الحساب المختار، ولا يُعدَّل بعد الحفظ.</p></div><button class="x" type="button" aria-label="إغلاق" onClick="{{closeAdd}}">×</button></div>
+  <div class="f"><label>البند</label><div class="xa-seg" role="group" aria-label="البند" style="align-self:flex-start"><sc-for list="{{fCatChips}}" as="c" hint-placeholder-count="3"><button type="button" class="{{c.cls}}" aria-pressed="{{c.pressed}}" onClick="{{c.go}}">{{c.label}}</button></sc-for></div></div>
+  <div class="g2">
+    <div class="f"><label for="ex-type">النوع</label><select id="ex-type" value="{{f.type}}" onChange="{{onType}}"><option value="">اختر النوع</option><sc-for list="{{fTypeOpts}}" as="o" hint-placeholder-count="4"><option value="{{o}}">{{o}}</option></sc-for></select></div>
+    <div class="f"><label for="ex-date">التاريخ</label><input id="ex-date" type="date" class="amt" value="{{f.date}}" max="{{today}}" onChange="{{onDate}}"></div>
+  </div>
+  <sc-if value="{{fIsBonus}}" hint-placeholder-val="{{ false }}">
+    <div class="f"><label for="ex-ben">المستفيد</label><select id="ex-ben" value="{{f.ben}}" onChange="{{onBen}}"><option value="">اختر من فريق العمل</option><sc-for list="{{team}}" as="o" hint-placeholder-count="2"><option value="{{o}}">{{o}}</option></sc-for></select><span class="hint">من «فريق العمل». يظهر هذا الحقل لبند «المكافآت» فقط.</span></div>
+  </sc-if>
+  <div class="g2">
+    <div class="f"><label for="ex-acc">الحساب</label><select id="ex-acc" value="{{f.acc}}" onChange="{{onFAcc}}"><option value="">اختر الحساب والعملة</option><sc-for list="{{fAccOpts}}" as="o" hint-placeholder-count="5"><option value="{{o.id}}">{{o.label}}</option></sc-for></select><sc-if value="{{fHasBal}}" hint-placeholder-val="{{ false }}"><span class="hint">الرصيد المتاح: <b class="amt">{{fBal}}</b></span></sc-if></div>
+    <div class="f"><label for="ex-amt">المبلغ {{fCurLbl}}</label><input id="ex-amt" class="amt" inputmode="decimal" value="{{f.amount}}" onChange="{{onAmt}}" placeholder="0.00" style="text-align:left"></div>
+  </div>
+  <div class="f"><label for="ex-note">ملاحظة (اختياري)</label><textarea id="ex-note" value="{{f.note}}" onChange="{{onNote}}" placeholder="مثال: فاتورة كهرباء شهر 11"></textarea></div>
+  <sc-if value="{{fPreview}}" hint-placeholder-val="{{ false }}"><div class="note">سيُخصم <b class="amt">{{fPrevAmt}}</b> من <b>{{fPrevAcc}}</b>، ويصبح الرصيد <b class="amt">{{fPrevAfter}}</b>.</div></sc-if>
+  <sc-if value="{{fErr}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{fErr}}</div></sc-if>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" type="button" onClick="{{closeAdd}}">تراجع</button><button class="btn acc" type="button" onClick="{{saveAdd}}">حفظ المصروف</button></div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{isCats}}" hint-placeholder-val="{{ false }}">
+<div class="ov" role="dialog" aria-modal="true" aria-label="إدارة البنود والأنواع"><div class="modal" style="max-width:680px">
+  <div class="mh"><div><h2 style="margin:0">إدارة البنود والأنواع</h2><p class="cap" style="margin:2px 0 0;font-size:13px">تعديل الاسم يظهر في كل المصاريف السابقة. ما عليه مصاريف لا يُحذف بل يُوقَف (يختفي من «إضافة مصروف» ويبقى في السجل)، وما لا مصاريف عليه يُحذف.</p></div><button class="x" type="button" aria-label="إغلاق" onClick="{{closeCats}}">×</button></div>
+  <sc-for list="{{catBlocks}}" as="b" hint-placeholder-count="3">
+    <div class="cb">
+      <div class="cb-h">
+        <sc-if value="{{b.editing}}" hint-placeholder-val="{{ false }}"><div class="ed"><input value="{{edVal}}" onChange="{{onEd}}" aria-label="اسم البند"><button class="btn sm pri" type="button" onClick="{{saveEd}}">حفظ</button><button class="btn sm" type="button" onClick="{{cancelEd}}">تراجع</button></div></sc-if>
+        <sc-if value="{{b.notEditing}}" hint-placeholder-val="{{ true }}"><b style="font-size:15px">{{b.name}}</b><span class="{{b.pill}}">{{b.state}}</span><span class="cap">{{b.uses}}</span>
+        <div style="margin-inline-start:auto;display:flex;gap:2px"><button class="tb-b" type="button" onClick="{{b.edit}}">تعديل الاسم</button><button class="{{b.toggleCls}}" type="button" onClick="{{b.toggle}}">{{b.toggleLbl}}</button></div></sc-if>
+      </div>
+      <div class="cb-t">
+        <sc-for list="{{b.types}}" as="t" hint-placeholder-count="3"><sc-if value="{{t.editing}}" hint-placeholder-val="{{ false }}"><span class="ed"><input value="{{edVal}}" onChange="{{onEd}}" aria-label="اسم النوع"><button class="btn sm pri" type="button" onClick="{{saveEd}}">حفظ</button><button class="btn sm" type="button" onClick="{{cancelEd}}">تراجع</button></span></sc-if><sc-if value="{{t.notEditing}}" hint-placeholder-val="{{ true }}"><span class="{{t.cls}}">{{t.name}}<span class="cap amt">{{t.n}}</span><button type="button" class="tx" onClick="{{t.edit}}" aria-label="تعديل اسم النوع" title="تعديل الاسم">✎</button><button type="button" class="{{t.actCls}}" onClick="{{t.act}}" aria-label="{{t.actLbl}}" title="{{t.actLbl}}">{{t.actIcon}}</button></span></sc-if></sc-for>
+      </div>
+      <div class="cb-add"><input value="{{b.draft}}" onChange="{{b.onDraft}}" placeholder="نوع جديد"><button class="btn sm" type="button" onClick="{{b.add}}">+ إضافة نوع</button></div>
+    </div>
+  </sc-for>
+  <div class="cb-add" style="padding-top:4px"><input value="{{newCat}}" onChange="{{onNewCat}}" placeholder="اسم بند جديد"><button class="btn sm" type="button" onClick="{{addCat}}">+ إضافة بند</button></div>
+  <sc-if value="{{catErr}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{catErr}}</div></sc-if>
+  <div style="display:flex;justify-content:flex-end"><button class="btn pri" type="button" onClick="{{closeCats}}">تم</button></div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{isCancel}}" hint-placeholder-val="{{ false }}">
+<div class="ov" role="dialog" aria-modal="true" aria-label="إلغاء مصروف"><div class="modal">
+  <div class="mh"><div><h2 style="margin:0">إلغاء {{cId}}</h2><p class="cap" style="margin:2px 0 0;font-size:13px">{{cDesc}}</p></div><button class="x" type="button" aria-label="إغلاق" onClick="{{closeCancel}}">×</button></div>
+  <div class="note">لا يُحذف المصروف، بل يبقى في السجل بحالة «ملغى»، ويعود المبلغ إلى رصيد الحساب.</div>
+  <div class="f"><label for="ex-cr">سبب الإلغاء (إلزامي)</label><textarea id="ex-cr" value="{{cReason}}" onChange="{{onReason}}" placeholder="مثال: سُجّل مرتين بالخطأ"></textarea></div>
+  <sc-if value="{{cErr}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{cErr}}</div></sc-if>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" type="button" onClick="{{closeCancel}}">تراجع</button><button class="btn" type="button" style="background:#A3291D;border-color:#A3291D;color:#fff" onClick="{{saveCancel}}">تأكيد الإلغاء</button></div>
+</div></div>
+</sc-if>
+</main>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.seq = 9;
+    this.state = {
+      q: '', month: '2026-12', acc: '', cat: 'all', showCancelled: false,
+      modal: '', ed: null, f: {}, fErr: '', cId: null, cReason: '', cErr: '', newCat: '', catErr: '', drafts: {}, adj: {},
+      cats: [
+        { id: 'home', name: 'البيت', active: true, color: '#142B4A', pill: 'tp tr', types: [{ name: 'مصروف البيت', active: true }, { name: 'كهرباء', active: true }, { name: 'إنترنت', active: true }, { name: 'مياه', active: true }] },
+        { id: 'ops', name: 'المصاريف التشغيلية', active: true, color: '#16B8A6', pill: 'tp ops', types: [{ name: 'اشتراكات', active: true }] },
+        { id: 'bonus', name: 'المكافآت', active: true, bonus: true, color: '#E0A12B', pill: 'tp dbt', types: [{ name: 'مكافأة', active: true }] }
+      ],
+      rows: [
+        { id: 'EX-0009', date: '2026-12-03', cat: 'home', type: 'إنترنت', acc: 'jaw', amount: 120, note: 'اشتراك شهر 12', by: 'هبة' },
+        { id: 'EX-0008', date: '2026-12-01', cat: 'home', type: 'مصروف البيت', acc: 'bopa-ils', amount: 1500, note: '', by: 'أحمد' },
+        { id: 'EX-0007', date: '2026-12-01', cat: 'bonus', type: 'مكافأة', ben: 'هبة', acc: 'bopo-usd', amount: 300, note: 'مكافأة شهر 11', by: 'أحمد' },
+        { id: 'EX-0006', date: '2026-11-28', cat: 'ops', type: 'اشتراكات', acc: 'bin', amount: 25, note: 'اشتراك خدمة شهري', by: 'أحمد' },
+        { id: 'EX-0005', date: '2026-11-20', cat: 'home', type: 'كهرباء', acc: 'jaw', amount: 340, note: '', by: 'هبة' },
+        { id: 'EX-0004', date: '2026-11-15', cat: 'home', type: 'مياه', acc: 'jaw', amount: 90, note: '', by: 'هبة', cancelled: true, reason: 'سُجّل مرتين بالخطأ' },
+        { id: 'EX-0003', date: '2026-11-15', cat: 'home', type: 'مياه', acc: 'jaw', amount: 90, note: '', by: 'هبة' },
+        { id: 'EX-0002', date: '2026-11-01', cat: 'bonus', type: 'مكافأة', ben: 'أحمد', acc: 'bopo-usd', amount: 400, note: 'مكافأة شهر 10', by: 'أحمد' },
+        { id: 'EX-0001', date: '2026-11-01', cat: 'home', type: 'مصروف البيت', acc: 'bopa-ils', amount: 1500, note: '', by: 'أحمد' }
+      ]
+    };
+  }
+  renderVals() {
+    var self = this, st = this.state, set = function (o) { self.setState(o); };
+    var TODAY = '2026-12-05', ME = 'أحمد', TEAM = ['أحمد', 'هبة'];
+    var ACCS = [
+      { id: 'bopa-ils', name: 'بنك فلسطين – أحمد', cur: 'ILS', bal: 12400 },
+      { id: 'bopa-usd', name: 'بنك فلسطين – أحمد', cur: 'USD', bal: 3850 },
+      { id: 'bopo-usd', name: 'بنك فلسطين – المكتب', cur: 'USD', bal: 9200 },
+      { id: 'jaw', name: 'JAWWAL Pay – المكتب', cur: 'ILS', bal: 2180 },
+      { id: 'bin', name: 'Binance – الحساب الرئيسي', cur: 'USDT', bal: 14250 },
+      { id: 'voda', name: 'Vodafone Cash – أحمد', cur: 'EGP', bal: 42000 }
+    ];
+    var m2 = function (n) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    var accOf = function (id) { for (var i = 0; i < ACCS.length; i++) { if (ACCS[i].id === id) return ACCS[i]; } return null; };
+    var balOf = function (id) { var a = accOf(id); return a ? a.bal + (st.adj[id] || 0) : 0; };
+    var catOf = function (id) { for (var i = 0; i < st.cats.length; i++) { if (st.cats[i].id === id) return st.cats[i]; } return null; };
+    var dmy = function (d) { return String(d).split('-').reverse().join('/'); };
+    var mLbl = function (m) { return m.slice(5, 7) + '/' + m.slice(0, 4); };
+    var sumBy = function (list) { var t = {}, order = []; list.forEach(function (r) { var c = accOf(r.acc).cur; if (!(c in t)) { t[c] = 0; order.push(c); } t[c] += r.amount; }); return order.map(function (c) { return m2(t[c]) + ' ' + c; }); };
+    var inMonth = function (r) { return st.month === 'all' || r.date.slice(0, 7) === st.month; };
+    var live = st.rows.filter(function (r) { return !r.cancelled; });
+    var period = st.month === 'all' ? 'كل الأشهر' : mLbl(st.month);
+    var cnt = function (n) { return n === 0 ? 'لا مصاريف' : n === 1 ? 'مصروف واحد' : n === 2 ? 'مصروفان' : n <= 10 ? n + ' مصاريف' : n + ' مصروفاً'; };
+
+    // ملخص البنود
+    var sumCards = st.cats.filter(function (c) { return c.active || live.some(function (r) { return r.cat === c.id; }); }).map(function (c) {
+      var l = live.filter(function (r) { return r.cat === c.id && inMonth(r); });
+      var tot = sumBy(l);
+      return { name: c.name, period: period, style: '--c:' + c.color, tot: tot, none: !tot.length, count: cnt(l.length) };
+    });
+
+    // السجل
+    var q = String(st.q).trim().toLowerCase();
+    var list = st.rows.filter(function (r) {
+      if (!inMonth(r)) return false;
+      if (st.cat !== 'all' && r.cat !== st.cat) return false;
+      if (st.acc && r.acc !== st.acc) return false;
+      if (!st.showCancelled && r.cancelled) return false;
+      if (q && (r.id + ' ' + r.type + ' ' + (r.note || '') + ' ' + (r.ben || '')).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var rows = list.map(function (r) {
+      var c = catOf(r.cat), a = accOf(r.acc);
+      return { id: r.id, date: dmy(r.date), cat: c.name, catCls: c.pill, type: r.type, ben: r.ben || '—', acc: a.name + ' · ' + a.cur, amt: '−' + m2(r.amount) + ' ' + a.cur,
+        note: r.note || '—', by: r.by, cancelled: !!r.cancelled, reason: r.reason || '', active: !r.cancelled, rowCls: r.cancelled ? 'cx' : '',
+        cancel: function () { set({ modal: 'cancel', cId: r.id, cReason: '', cErr: '' }); } };
+    });
+    var months = st.rows.map(function (r) { return r.date.slice(0, 7); }).filter(function (m, i, arr) { return arr.indexOf(m) === i; }).sort().reverse();
+    if (months.indexOf(TODAY.slice(0, 7)) < 0) months.unshift(TODAY.slice(0, 7));
+    var monthOpts = months.map(function (m) { return { v: m, label: mLbl(m) }; }).concat([{ v: 'all', label: 'كل الأشهر' }]);
+    var catChips = [['all', 'الكل']].concat(st.cats.map(function (c) { return [c.id, c.name]; })).map(function (x) { var on = st.cat === x[0]; return { label: x[1], cls: on ? 'on' : '', pressed: on ? 'true' : 'false', go: function () { set({ cat: x[0] }); } }; });
+    var accOpts = ACCS.map(function (a) { return { id: a.id, name: a.name + ' · ' + a.cur }; });
+    var liveShown = list.filter(function (r) { return !r.cancelled; });
+
+    // نافذة الإضافة
+    var f = st.f || {}, setF = function (p) { set({ f: Object.assign({}, self.state.f, p), fErr: '' }); };
+    var fCat = catOf(f.cat), fAcc = accOf(f.acc), amt = parseFloat(String(f.amount || '').replace(/,/g, ''));
+    var fCatChips = st.cats.filter(function (c) { return c.active; }).map(function (c) { var on = f.cat === c.id; return { label: c.name, cls: on ? 'on' : '', pressed: on ? 'true' : 'false', go: function () { setF({ cat: c.id, type: '', ben: '' }); } }; });
+    var fTypeOpts = fCat ? fCat.types.filter(function (t) { return t.active; }).map(function (t) { return t.name; }) : [];
+    var okAmt = isFinite(amt) && amt > 0;
+    var saveAdd = function () {
+      var e = '';
+      if (!fCat) e = 'اختر البند.';
+      else if (!f.type) e = 'اختر النوع.';
+      else if (fCat.bonus && !f.ben) e = 'اختر المستفيد من فريق العمل.';
+      else if (!f.date) e = 'أدخل التاريخ.';
+      else if (f.date > TODAY) e = 'لا يمكن أن يكون تاريخ المصروف في المستقبل.';
+      else if (!fAcc) e = 'اختر الحساب.';
+      else if (!okAmt) e = 'أدخل مبلغاً صحيحاً أكبر من صفر.';
+      else if (amt > balOf(fAcc.id)) e = 'المبلغ أكبر من رصيد الحساب المتاح (' + m2(balOf(fAcc.id)) + ' ' + fAcc.cur + ').';
+      if (e) { set({ fErr: e }); return; }
+      self.seq += 1;
+      var id = 'EX-' + String(self.seq).padStart(4, '0');
+      var adj = Object.assign({}, st.adj); adj[fAcc.id] = (adj[fAcc.id] || 0) - amt;
+      set({ modal: '', adj: adj, month: f.date.slice(0, 7), rows: [{ id: id, date: f.date, cat: fCat.id, type: f.type, ben: fCat.bonus ? f.ben : '', acc: fAcc.id, amount: amt, note: String(f.note || '').trim(), by: ME }].concat(st.rows) });
+    };
+
+    // نافذة البنود
+    var ed = st.ed;
+    var saveEd = function () {
+      var e = self.state.ed, v = String(e.v || '').trim();
+      if (!v) { set({ catErr: 'الاسم لا يكون فارغاً.' }); return; }
+      if (e.k === 'cat') {
+        if (self.state.cats.some(function (c) { return c.id !== e.cid && c.name === v; })) { set({ catErr: 'البند «' + v + '» موجود.' }); return; }
+        set({ ed: null, catErr: '', cats: self.state.cats.map(function (c) { return c.id === e.cid ? Object.assign({}, c, { name: v }) : c; }) });
+      } else {
+        var cc = catOf(e.cid);
+        if (v !== e.t && cc.types.some(function (t) { return t.name === v; })) { set({ catErr: 'النوع «' + v + '» موجود في هذا البند.' }); return; }
+        set({ ed: null, catErr: '',
+          cats: self.state.cats.map(function (c) { return c.id === e.cid ? Object.assign({}, c, { types: c.types.map(function (t) { return t.name === e.t ? Object.assign({}, t, { name: v }) : t; }) }) : c; }),
+          rows: self.state.rows.map(function (r) { return r.cat === e.cid && r.type === e.t ? Object.assign({}, r, { type: v }) : r; }) });
+      }
+    };
+    var usesOf = function (cid, tname) { return st.rows.filter(function (r) { return r.cat === cid && (tname == null || r.type === tname); }).length; };
+    var setCat = function (cid, fn) { set({ catErr: '', cats: self.state.cats.map(function (c) { return c.id === cid ? fn(Object.assign({}, c)) : c; }) }); };
+    var catBlocks = st.cats.map(function (c) {
+      var n = usesOf(c.id);
+      return {
+        name: c.name, state: c.active ? 'فعّال' : 'موقوف', pill: c.active ? 'pill ok' : 'pill neutral',
+        uses: n ? n + ' مصروف مسجّل' : 'لا مصاريف عليه',
+        toggleLbl: n ? (c.active ? 'إيقاف البند' : 'تفعيل البند') : 'حذف البند', toggleCls: n ? 'tb-b' : 'tb-b del',
+        editing: !!(ed && ed.k === 'cat' && ed.cid === c.id), notEditing: !(ed && ed.k === 'cat' && ed.cid === c.id),
+        edit: function () { set({ catErr: '', ed: { k: 'cat', cid: c.id, v: c.name } }); },
+        toggle: function () { if (n) setCat(c.id, function (x) { x.active = !x.active; return x; }); else { if (c.bonus) { set({ catErr: 'بند «المكافآت» أساسي ولا يُحذف.' }); return; } set({ catErr: '', cats: self.state.cats.filter(function (x) { return x.id !== c.id; }) }); } },
+        types: c.types.map(function (t) {
+          var tn = usesOf(c.id, t.name);
+          var te = !!(ed && ed.k === 'type' && ed.cid === c.id && ed.t === t.name);
+          return { name: t.name, n: tn ? '· ' + tn : '', cls: 'tch' + (t.active ? '' : ' off'), actCls: tn ? 'tx' : 'tx del', editing: te, notEditing: !te,
+            edit: function () { set({ catErr: '', ed: { k: 'type', cid: c.id, t: t.name, v: t.name } }); },
+            actLbl: tn ? (t.active ? 'إيقاف النوع' : 'تفعيل النوع') : 'حذف النوع', actIcon: tn ? (t.active ? '⏸' : '↺') : '×',
+            act: function () { setCat(c.id, function (x) { x.types = tn ? x.types.map(function (y) { return y.name === t.name ? Object.assign({}, y, { active: !y.active }) : y; }) : x.types.filter(function (y) { return y.name !== t.name; }); return x; }); } };
+        }),
+        draft: st.drafts[c.id] || '',
+        onDraft: function (e) { var d = Object.assign({}, self.state.drafts); d[c.id] = e.target.value; set({ drafts: d }); },
+        add: function () {
+          var v = String(self.state.drafts[c.id] || '').trim();
+          if (!v) { set({ catErr: 'اكتب اسم النوع.' }); return; }
+          if (c.types.some(function (t) { return t.name === v; })) { set({ catErr: 'النوع «' + v + '» موجود في هذا البند.' }); return; }
+          var d = Object.assign({}, self.state.drafts); d[c.id] = '';
+          set({ drafts: d, catErr: '', cats: self.state.cats.map(function (x) { return x.id === c.id ? Object.assign({}, x, { types: x.types.concat([{ name: v, active: true }]) }) : x; }) });
+        }
+      };
+    });
+    var addCat = function () {
+      var v = String(st.newCat || '').trim();
+      if (!v) { set({ catErr: 'اكتب اسم البند.' }); return; }
+      if (st.cats.some(function (c) { return c.name === v; })) { set({ catErr: 'البند «' + v + '» موجود.' }); return; }
+      self.seq += 1;
+      set({ newCat: '', catErr: '', cats: st.cats.concat([{ id: 'c' + self.seq, name: v, active: true, color: '#6E86A8', pill: 'tp in', types: [] }]) });
+    };
+
+    // الإلغاء
+    var cRow = st.rows.filter(function (r) { return r.id === st.cId; })[0];
+    var saveCancel = function () {
+      var why = String(st.cReason || '').trim();
+      if (!why) { set({ cErr: 'سبب الإلغاء إلزامي.' }); return; }
+      var adj = Object.assign({}, st.adj); adj[cRow.acc] = (adj[cRow.acc] || 0) + cRow.amount;
+      set({ modal: '', adj: adj, rows: st.rows.map(function (r) { return r.id === cRow.id ? Object.assign({}, r, { cancelled: true, reason: why }) : r; }) });
+    };
+
+    return {
+      openAdd: function () { set({ modal: 'add', fErr: '', f: { cat: '', type: '', ben: '', acc: '', amount: '', date: TODAY, note: '' } }); },
+      openCats: function () { set({ modal: 'cats', catErr: '' }); },
+      sumCards: sumCards,
+      q: st.q, onQ: function (e) { set({ q: e.target.value }); },
+      month: st.month, monthOpts: monthOpts, onMonth: function (e) { set({ month: e.target.value }); },
+      acc: st.acc, accOpts: accOpts, onAcc: function (e) { set({ acc: e.target.value }); },
+      catChips: catChips,
+      showCancelled: st.showCancelled, toggleCancelled: function () { set({ showCancelled: !self.state.showCancelled }); },
+      rows: rows, empty: !rows.length,
+      countText: cnt(liveShown.length) + ' · ' + period + (list.length > liveShown.length ? ' · و' + (list.length - liveShown.length) + ' ملغى' : ''),
+      sumAll: sumBy(liveShown),
+
+      isAdd: st.modal === 'add', closeAdd: function () { set({ modal: '' }); }, saveAdd: saveAdd,
+      f: f, today: TODAY, fCatChips: fCatChips, fTypeOpts: fTypeOpts, team: TEAM, fIsBonus: !!(fCat && fCat.bonus),
+      onType: function (e) { setF({ type: e.target.value }); }, onDate: function (e) { setF({ date: e.target.value }); },
+      onBen: function (e) { setF({ ben: e.target.value }); }, onFAcc: function (e) { setF({ acc: e.target.value }); },
+      onAmt: function (e) { setF({ amount: e.target.value }); }, onNote: function (e) { setF({ note: e.target.value }); },
+      fAccOpts: ACCS.map(function (a) { return { id: a.id, label: a.name + ' · ' + a.cur }; }),
+      fHasBal: !!fAcc, fBal: fAcc ? m2(balOf(fAcc.id)) + ' ' + fAcc.cur : '', fCurLbl: fAcc ? '(' + fAcc.cur + ')' : '',
+      fPreview: !!(fAcc && okAmt && amt <= balOf(fAcc.id)), fPrevAmt: fAcc && okAmt ? m2(amt) + ' ' + fAcc.cur : '', fPrevAcc: fAcc ? fAcc.name + ' · ' + fAcc.cur : '', fPrevAfter: fAcc && okAmt ? m2(balOf(fAcc.id) - amt) + ' ' + fAcc.cur : '',
+      fErr: st.fErr,
+
+      isCats: st.modal === 'cats', closeCats: function () { set({ modal: '', ed: null }); },
+      edVal: ed ? ed.v : '', onEd: function (e) { set({ ed: Object.assign({}, self.state.ed, { v: e.target.value }), catErr: '' }); }, saveEd: saveEd, cancelEd: function () { set({ ed: null, catErr: '' }); }, catBlocks: catBlocks,
+      newCat: st.newCat, onNewCat: function (e) { set({ newCat: e.target.value }); }, addCat: addCat, catErr: st.catErr,
+
+      isCancel: st.modal === 'cancel' && !!cRow, cId: st.cId, cDesc: cRow ? catOf(cRow.cat).name + ' · ' + cRow.type + ' · ' + dmy(cRow.date) + ' · ' + m2(cRow.amount) + ' ' + accOf(cRow.acc).cur : '',
+      cReason: st.cReason, onReason: function (e) { set({ cReason: e.target.value, cErr: '' }); }, cErr: st.cErr,
+      closeCancel: function () { set({ modal: '' }); }, saveCancel: saveCancel
+    };
+  }
+}
+</script>
+</body>
+</html>
