@@ -5,7 +5,7 @@ import { DateCell } from '../../components/DateCell';
 
 /** العرض منقول من لوحة BankAccounts.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function AccountPagesView({ vm }: { vm: any }) {
-  const { title, sub, tabsLabel, pageErr, hasTotals, totalsLabel, totals, isEmpty, emptyText, hasAccounts, accGroups, bsClose, bsCloseDate, bsCloseSide, bsCount, bsCr, bsCur, bsDr, bsEmpty, bsFrom, bsName, bsOnFrom, bsOnQ, bsOnTo, bsOpenBal, bsOpenDate, bsOpenSide, bsPresets, bsQ, bsRange, bsRows, bsSearching, bsSortLabel, bsTo, bsToggleSort, copyAll, copyAllTxt, curTabs, fields, flash, hasFlash, hasLc, lc, stPill, stTxt, xTabs, xd, xn, xt_dn, xt_st, xt_sum } = vm;
+  const { title, sub, tabsLabel, pageErr, hasTotals, totalsLabel, totals, isEmpty, emptyText, hasAccounts, accGroups, bsClose, bsCloseDate, bsCloseSide, bsCount, bsCr, bsCur, bsDr, bsEmpty, bsFrom, bsName, bsOnFrom, bsOnQ, bsOnTo, bsOpenBal, bsOpenDate, bsOpenSide, bsPresets, bsQ, bsRange, bsRows, bsSearching, bsSortLabel, bsTo, bsToggleSort, copyAll, copyAllTxt, curTabs, fields, flash, hasFlash, hasLc, lc, showCurBar, stPill, stTxt, xTabs, xd, xn, xt_dn, xt_st, xt_sum } = vm;
   return (
     <div className="pg-accpages" style={{ display: 'contents' }}>
 <main className="main">
@@ -19,7 +19,7 @@ export function AccountPagesView({ vm }: { vm: any }) {
   {pageErr && (<div className="flash" role="alert" style={{ background: '#FBE7E5', color: '#A3291D' }}>{pageErr}</div>)}
 
   {hasTotals && (
-  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 22px', padding: '12px 16px', borderRadius: '14px', background: '#fff', border: '1px solid #E1E6EE', fontSize: '13px' }} aria-label={totalsLabel}>
+  <div className="navybar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 22px', padding: '14px 18px', fontSize: '13px' }} aria-label={totalsLabel}>
     {totals.map((t: any, t_i: number) => (<span className="sub" key={t_i}>{t.label} <b className="amt" style={{ color: '#142B4A', fontSize: '15px' }}>{t.value}</b></span>))}
   </div>
   )}
@@ -50,7 +50,7 @@ export function AccountPagesView({ vm }: { vm: any }) {
  </div>
  {hasLc && (<div className="card sp" aria-label="حدود الحساب">
   <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><h3>حدود الحساب</h3><span className={lc.statePill}>{lc.state}</span></div><Link className="cl2" to={lc.href}>تعديل</Link></div>
-  {lc.hasSub && (<span className="cap" style={{ paddingBottom: '10px' }}>{lc.sub}</span>)}
+  <span className="cap" style={{ paddingBottom: '10px' }}>{lc.sub}</span>
   {lc.none && (<div className="cap" style={{ padding: '12px 0', borderTop: '1px solid #EDF1F5' }}>{lc.noneText}</div>)}
   {lc.some && (<div className="lg">
    {lc.cols.map((x: any, x_i: number) => (<div className="lg-c" key={x_i}>
@@ -64,7 +64,7 @@ export function AccountPagesView({ vm }: { vm: any }) {
 </>)}
 
 {xt_st && (<>
-  <div className="xa-curbar"><span className="cap" style={{ fontWeight: '600' }}>العملة</span><div className="xa-seg" role="tablist" aria-label="العملة">{curTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onClick={t.go}>{t.code}</button></Fragment>))}</div></div>
+  {showCurBar && (<div className="xa-curbar"><span className="cap" style={{ fontWeight: '600' }}>العملة</span><div className="xa-seg" role="tablist" aria-label="العملة">{curTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onClick={t.go}>{t.code}</button></Fragment>))}</div></div>)}
 
   <section className="stats4" aria-label="ملخص الفترة">
     <div className="s4"><span className="cap" style={{ fontWeight: '600' }}>رصيد أول الفترة</span><span className="v">{bsOpenBal}</span><span className="cap amt">{bsOpenDate}</span></div>

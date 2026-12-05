@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
 import { SESSION_COOKIE } from '../src/auth.js';
 import { withTransaction } from '../src/db.js';
-import { createAccount, createUser, openTestDb, providerId, unique, type TestDb } from './helpers.js';
+import { balanceOf, createAccount, createUser, openTestDb, providerId, unique, type TestDb } from './helpers.js';
 
 let db: TestDb;
 let app: FastifyInstance;
@@ -97,6 +97,49 @@ describe('صفحات الأنواع', () => {
     const page = (await get('/api/account-pages/usdt-platforms')).json().accounts as { id: string; provider: string }[];
     expect(page.some((a) => a.id === mine.accountId && a.provider === 'Cash Plus')).toBe(true);
     expect((await get('/api/account-pages/cash-plus')).statusCode).toBe(404);
+  });
+});
+
+describe('عرض صفحات الحسابات كما في لوحاتها (قرارات 05/12/2026 رقم 17 و20)', () => {
+  it('السطر الأول: لا «الجهة» في المحافظ، و«المنصة» مع «نسخ» في منصات USDT', async () => {
+    const wallet = await createAccount(db, userId, { provider: 'Vodafone Cash', currencies: [['EGP', '0']] });
+    const pal = await createAccount(db, userId, { provider: 'PalPay', currencies: [['ILS', '0']] });
+    const crypto = await createAccount(db, userId, { provider: 'Binance', currencies: [['USDT', '0']] });
+    type Page = { accounts: { id: string; fields: { label: string; value: string; copy: boolean }[] }[] };
+    const first = async (page: string, id: string) => ((await get(`/api/account-pages/${page}`)).json() as Page).accounts.find((a) => a.id === id)!.fields[0]!;
+    expect((await first('egyptian-wallets', wallet.accountId)).label).toBe('المسؤول عنه في المكتب');
+    expect((await first('palestinian-wallets', pal.accountId)).label).toBe('المسؤول عنه في المكتب');
+    expect(await first('usdt-platforms', crypto.accountId)).toMatchObject({ label: 'المنصة', value: 'Binance', copy: true });
+  });
+
+  it('سطر النقل الداخلي: الطرف الآخر ورقم العملية، والمبلغ قبل الخصم والخصم في سطر الوجهة فقط', async () => {
+    const source = await createAccount(db, userId, { currency: 'USD', initialBalance: '5000' });
+    const destination = await createAccount(db, userId, { currency: 'USD', initialBalance: '0' });
+    const number = await withTransaction(db.app, userId, async (client) => {
+      const group = await client.query<{ id: string; number: string }>("INSERT INTO operation_groups (kind) VALUES ('INTERNAL_TRANSFER') RETURNING id, number");
+      await client.query(
+        `INSERT INTO transfers (group_id, type, amount, currency, commission, source_account_currency_id, destination_account_currency_id)
+         VALUES ($1, 'INTERNAL', 1000, 'USD', 20, $2, $3)`,
+        [group.rows[0]!.id, source.id, destination.id],
+      );
+      return group.rows[0]!.number;
+    });
+    type Row = { amount: string; transfer: { type: string; number: string; party: string; gross: string | null; discount: string | null; fromOffice: boolean; hasDebt: boolean; profit: string | null } | null };
+    const out = ((await statement(source.id)).rows as unknown as Row[])[0]!;
+    expect(out.amount).toBe('-1000.0000');
+    expect(out.transfer).toMatchObject({ type: 'INTERNAL', number, gross: null, discount: null, fromOffice: false, hasDebt: false, profit: null });
+    expect(out.transfer!.party).toMatch(/^بنك فلسطين – /);
+    const into = ((await statement(destination.id)).rows as unknown as Row[])[0]!;
+    expect(into.amount).toBe('980.0000');
+    expect(into.transfer).toMatchObject({ type: 'INTERNAL', number, gross: '1000.0000', discount: '20.0000' });
+    // القيد نفسه لم يتغير: الوصف للعرض فقط
+    expect(await balanceOf(db, destination.id)).toBe('980.0000');
+  });
+
+  it('حركة ليست حوالة: بلا أجزاء وصف، وتبقى بوصف القيد', async () => {
+    const account = await createAccount(db, userId, { initialBalance: '100' });
+    await moveOn(account.id, '50', '2026-11-02');
+    expect(((await statement(account.id)).rows[0] as unknown as { transfer: unknown }).transfer).toBeNull();
   });
 });
 

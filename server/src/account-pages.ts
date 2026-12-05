@@ -50,15 +50,21 @@ function accountFields(row: AccountRow) {
   const linked = row.template === 'ip' ? linkedIds(row.details) : [];
   const bank = row.template === 'bank';
   const fields: { label: string; value: string; en: boolean; copy: boolean }[] = [
-    // لوحة البنوك: السطر الأول «البنك»، وزر «نسخ» بجانب كل سطر ما عدا «المسؤول عنه في المكتب»
-    { label: bank ? 'البنك' : 'الجهة', value: row.provider, en: /^[A-Za-z]/.test(row.provider), copy: bank },
   ];
+  // السطر الأول كما في لوحة كل صفحة (قرار 05/12/2026 رقم 17): «البنك» في البنوك و«المنصة» في منصات USDT مع «نسخ»،
+  // ولا سطر للجهة في المحافظ المصرية والفلسطينية.
+  const first = bank ? 'البنك' : row.template === 'crypto' ? 'المنصة' : ['vf', 'ip', 'plw'].includes(row.template) ? null : 'الجهة';
+  if (first) fields.push({ label: first, value: row.provider, en: /^[A-Za-z]/.test(row.provider), copy: first !== 'الجهة' });
   for (const group of template.ident(row.details, currencies, linked)) {
-    const prefix = group.title && /\d$/.test(group.title) ? `${group.title} · ` : '';
+    // الحسابات البنكية المربوطة بإنستاباي: «اسم البنك»، ومع أكثر من حساب «اسم البنك 1» و«اسم البنك 2» كما في اللوحة
+    const index = group.title ? /(\d+)$/.exec(group.title)?.[1] : undefined;
+    const suffix = index && linked.length > 1 ? ` ${index}` : '';
     for (const field of group.fields) {
       const raw = row.details[field.k];
       const value = Array.isArray(raw) ? raw.join('، ') : String(raw ?? '').trim();
-      if (value) fields.push({ label: prefix + field.label, value, en: !!field.en, copy: bank || !!field.copy });
+      // تسميات صفحة الحساب كما في لوحاتها (تختلف قليلاً عن تسميات نموذج الإضافة)
+      const label = field.k === 'iban_JOD' ? 'IBAN الدينار' : field.k.startsWith('addr_') ? `عنوان الإيداع USDT · ${field.k.slice(5)}` : field.label + suffix;
+      if (value) fields.push({ label, value, en: !!field.en, copy: bank || !!index || !!field.copy });
     }
   }
   fields.push({ label: 'المسؤول عنه في المكتب', value: row.responsible ?? '—', en: false, copy: false });
@@ -136,14 +142,29 @@ export function registerAccountPages(app: FastifyInstance, pool: Pool): void {
 
       const result = await pool.query<{
         id: string; date: string; amount: string; balance: string; description: string | null; source_type: string;
+        t_type: string | null; number: string | null; party: string | null; other: string | null; gross: string | null;
+        discount: string | null; from_office: boolean; has_debt: boolean; profit: string | null; profit_currency: string | null;
         opening: string; debit: string; credit: string;
       }>(
         `WITH entries AS (
            SELECT l.id, (l.entry_at AT TIME ZONE 'Asia/Jerusalem')::date AS d, l.amount, l.source_type,
                   -- المصروف: وصفه من المصروف نفسه وقت العرض، بأسماء البند والنوع الحالية
                   CASE WHEN e.id IS NOT NULL THEN 'مصروف ' || e.number || ' · ' || ec.name || ' · ' || et.name ELSE l.description END AS description,
-                  ac.initial_balance + sum(l.amount) OVER (ORDER BY l.entry_at, l.id) AS balance
+                  ac.initial_balance + sum(l.amount) OVER (ORDER BY l.entry_at, l.id) AS balance,
+                  -- بيانات عرض سطر الحوالة والنقل الداخلي كما في اللوحات (قرار 05/12/2026 رقم 20). للعرض فقط.
+                  t.type::text AS t_type, g.number, t.party_name AS party,
+                  CASE WHEN t.type = 'INTERNAL' THEN (
+                    SELECT p2.name || ' – ' || a2.name FROM account_currencies ac2
+                    JOIN accounts a2 ON a2.id = ac2.account_id JOIN providers p2 ON p2.id = a2.provider_id
+                    WHERE ac2.id = CASE WHEN l.amount < 0 THEN t.destination_account_currency_id ELSE t.source_account_currency_id END) END AS other,
+                  CASE WHEN t.type = 'INTERNAL' AND l.amount > 0 AND t.commission > 0 THEN t.amount END AS gross,
+                  CASE WHEN t.type = 'INTERNAL' AND l.amount > 0 AND t.commission > 0 THEN t.commission END AS discount,
+                  t.type = 'OUT' AND EXISTS (SELECT 1 FROM office_movements om WHERE om.group_id = t.group_id AND om.kind = 'OUT' AND om.cancelled_at IS NULL) AS from_office,
+                  t.type = 'OUT' AND EXISTS (SELECT 1 FROM customer_debt_movements dm WHERE dm.group_id = t.group_id AND dm.kind = 'DEBT' AND dm.cancelled_at IS NULL) AS has_debt,
+                  CASE WHEN t.type = 'IN' THEN g.profit END AS profit, CASE WHEN t.type = 'IN' THEN g.profit_currency END AS profit_currency
            FROM ledger_entries l JOIN account_currencies ac ON ac.id = l.account_currency_id
+           LEFT JOIN transfers t ON l.source_type = 'TRANSFER' AND t.id = l.source_id
+           LEFT JOIN operation_groups g ON g.id = t.group_id
            LEFT JOIN expenses e ON l.source_type = 'EXPENSE' AND e.id = l.source_id
            LEFT JOIN expense_categories ec ON ec.id = e.category_id
            LEFT JOIN expense_types et ON et.id = e.type_id
@@ -159,6 +180,9 @@ export function registerAccountPages(app: FastifyInstance, pool: Pool): void {
          )
          SELECT s.id, to_char(s.d, 'YYYY-MM-DD') AS date, s.amount::text AS amount, s.balance::numeric(18,4)::text AS balance,
                 s.description, s.source_type::text AS source_type,
+                s.t_type, s.number, s.party, s.other, s.gross::text AS gross, s.discount::text AS discount,
+                COALESCE(s.from_office, false) AS from_office, COALESCE(s.has_debt, false) AS has_debt,
+                s.profit::text AS profit, s.profit_currency,
                 o.balance::numeric(18,4)::text AS opening,
                 COALESCE(sum(-s.amount) FILTER (WHERE s.amount < 0) OVER (), 0)::numeric(18,4)::text AS debit,
                 COALESCE(sum(s.amount) FILTER (WHERE s.amount > 0) OVER (), 0)::numeric(18,4)::text AS credit
@@ -177,6 +201,14 @@ export function registerAccountPages(app: FastifyInstance, pool: Pool): void {
           date: row.date,
           title: row.description ?? SOURCE_LABEL[row.source_type] ?? row.source_type,
           kind: SOURCE_LABEL[row.source_type] ?? row.source_type,
+          // الحوالة والنقل الداخلي: أجزاء الوصف، والواجهة تركّبها كما في اللوحة (المبالغ تُخفى مع «إخفاء الأرصدة»)
+          transfer: row.t_type && row.number
+            ? {
+                type: row.t_type, number: row.number, party: row.t_type === 'INTERNAL' ? row.other : row.party,
+                gross: row.gross, discount: row.discount, fromOffice: row.from_office, hasDebt: row.has_debt,
+                profit: row.profit, profitCurrency: row.profit_currency,
+              }
+            : null,
           amount: row.amount,
           balance: row.balance,
         })),

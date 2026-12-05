@@ -87,6 +87,8 @@ function readDraft(): FormState | null {
 export function useAddAccount(initialProviderId: string | null) {
   const { user } = useAuth();
   const [providers, setProviders] = useState<Provider[] | null>(null);
+  // الجهات المضافة للتو من هذا النموذج: تحمل وسم «جديدة» كما في اللوحة
+  const [justAdded, setJustAdded] = useState<string[]>([]);
   const [staff, setStaff] = useState<Staff[]>([]);
   const [st, setSt] = useState<FormState>(fresh);
   const [flash, setFlash] = useState('');
@@ -383,7 +385,7 @@ export function useAddAccount(initialProviderId: string | null) {
         const template = TEMPLATES[p.template as TemplateKey];
         const on = st.prov === p.id;
         return {
-          isNew: !p.isBuiltin, name: p.name, ini: providerInitial(p.name), av: category.iconStyle,
+          isNew: justAdded.includes(p.id), name: p.name, ini: providerInitial(p.name), av: category.iconStyle,
           cls: `pc${on ? ' on' : ''}`, pressed: on ? 'true' : 'false',
           go: () => (on ? undefined : set(initFor(p))),
           sub: (['curs', 'ident', 'docs'] as SectionId[])
@@ -435,6 +437,7 @@ export function useAddAccount(initialProviderId: string | null) {
     try {
       const created = await api<{ provider: Provider; section: string }>('POST', '/api/providers', { name: pm.name, type: category.newType, currencies: pm.curs });
       setProviders((current) => [...(current ?? []), created.provider]);
+      setJustAdded((current) => [...current, created.provider.id]);
       setPm(null);
       setSt((current) => ({ ...current, ...initFor(created.provider), cat: 'all', q: '' }));
       setErr('');
