@@ -6,6 +6,7 @@ import { registerAuth } from './auth.js';
 import { registerCards } from './cards.js';
 import { registerCustomers } from './customers.js';
 import { registerDashboard } from './dashboard.js';
+import { registerExpenses } from './expenses.js';
 import { registerFunds } from './funds.js';
 import { registerLimits } from './limits.js';
 import { registerOffices } from './offices.js';
@@ -59,6 +60,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   registerCards(app, options.pool);
   registerFunds(app, options.pool);
   registerDashboard(app, options.pool);
+  registerExpenses(app, options.pool);
 
   app.get('/api/health', async () => {
     await options.pool.query('SELECT 1');

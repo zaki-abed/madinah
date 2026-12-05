@@ -1,0 +1,9 @@
+/* إضافات على لوحة Expenses: الأزرار المعطّلة أثناء الحفظ وزر Excel المعطّل حالياً،
+   وحصر العناصر المخفية بصرياً (.vh) داخل حاوياتها حتى لا تمدّ عرض الصفحة على الموبايل. */
+@layer board {
+.pg-exp {
+.btn:disabled,.tb-b:disabled{opacity:.5;cursor:not-allowed}
+.tb-q{position:relative}
+section.card > div{position:relative}
+}
+}
