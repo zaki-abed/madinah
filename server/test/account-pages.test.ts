@@ -212,3 +212,64 @@ describe('كشف الحساب', () => {
     expect((await get(`/api/account-currencies/${account.id}/statement?from=10/2026`)).statusCode).toBe(400);
   });
 });
+
+// القرارات 27–30 (05/12/2026): خصائص الحساب في صفحته، وسجل التعديلات من سجل التدقيق.
+describe('تبويب «الحساب»', () => {
+  const as = <T>(work: (client: import('pg').PoolClient) => Promise<T>) => withTransaction(db.app, userId, work);
+  const changes = async (id: string) =>
+    ((await get(`/api/accounts/${id}/changes`)).json().changes as { date: string; time: string; what: string; detail: string; by: string }[]);
+
+  it('الصفحة تعيد خصائص الحساب وعدد بطاقاته', async () => {
+    const bank = await createAccount(db, userId, { currency: 'USD' });
+    const wallet = await createAccount(db, userId, { provider: 'Vodafone Cash', currency: 'EGP' });
+    const find = async (page: string, id: string) =>
+      ((await get(`/api/account-pages/${page}`)).json().accounts as { id: string; supports: unknown; cards: number }[]).find((a) => a.id === id)!;
+    expect(await find('banks', bank.accountId)).toMatchObject({ supports: { documents: true, limits: true, cards: false }, cards: 0 });
+    expect(await find('egyptian-wallets', wallet.accountId)).toMatchObject({ supports: { documents: false, limits: true, cards: false } });
+  });
+
+  it('سجل التعديلات: فارغ بعد الإضافة، ثم سطر لكل تعديل بالقيمة السابقة والجديدة ومن عدّل، الأحدث أولاً', async () => {
+    const name = unique('حساب السجل');
+    const created = await app.inject({
+      method: 'POST', url: '/api/accounts', cookies,
+      payload: {
+        providerId: await providerId(db, 'بنك فلسطين'), name, responsibleId: userId,
+        details: { branch: 'الرمال', acctType: 'جاري', holder: 'مكتب المدينة', accNo: '0400771', iban_ILS: 'PS35PALS000000000400400771702' },
+        currencies: [{ currency: 'ILS', initialBalance: '10' }],
+        documents: [{ type: 'هوية', holder: 'أحمد' }],
+        note: 'ملاحظة الإضافة',
+      },
+    });
+    expect(created.statusCode).toBe(201);
+    const id = created.json().id as string;
+    // ما أُضيف مع الحساب (عملة، وثيقة، ملاحظة) ليس تعديلاً
+    expect(await changes(id)).toEqual([]);
+
+    await as((c) => c.query("UPDATE accounts SET details = jsonb_set(details, '{branch}', '\"غزة\"') WHERE id = $1", [id]));
+    await as((c) => c.query('UPDATE accounts SET name = $2 WHERE id = $1', [id, `${name} 2`]));
+    await as((c) => c.query("UPDATE accounts SET status = 'FROZEN' WHERE id = $1", [id]));
+    await as((c) => c.query('UPDATE accounts SET supports_cards = true, supports_documents = false WHERE id = $1', [id]));
+    await as((c) => c.query("INSERT INTO account_currencies (account_id, currency, initial_balance) VALUES ($1, 'USD', 25)", [id]));
+    await as((c) => c.query("INSERT INTO account_documents (account_id, doc_type, holder_name) VALUES ($1, 'جواز سفر', 'زكي')", [id]));
+    await as((c) => c.query("UPDATE account_documents SET expiry_date = '2030-01-05' WHERE account_id = $1 AND doc_type = 'جواز سفر'", [id]));
+    await as((c) => c.query("UPDATE account_notes SET body = 'نص آخر' WHERE account_id = $1", [id]));
+    await as((c) => c.query('DELETE FROM account_notes WHERE account_id = $1', [id]));
+
+    const log = await changes(id);
+    expect(log.map((x) => [x.what, x.detail])).toEqual([
+      ['تعديل «الملاحظات»', 'حُذفت الملاحظة'],
+      ['تعديل «الملاحظات»', 'نص جديد'],
+      ['تعديل وثيقة', 'جواز سفر زكي · تاريخ الانتهاء: — ← 05/01/2030'],
+      ['إضافة وثيقة', 'جواز سفر زكي'],
+      ['إضافة عملة', 'USD · رصيد افتتاحي 25.00'],
+      ['خصائص الحساب: البطاقات والربط', 'لا يدعم ← يدعم'],
+      ['خصائص الحساب: الوثائق', 'يدعم ← لا يدعم'],
+      ['تعديل «الحالة»', 'نشط ← مجمّد'],
+      ['تعديل «اسم الحساب»', `${name} ← ${name} 2`],
+      ['تعديل «الفرع»', 'الرمال ← غزة'],
+    ]);
+    expect(log.every((x) => x.by === 'أحمد' && /^\d{2}\/\d{2}\/\d{4}$/.test(x.date) && /^\d{2}:\d{2}$/.test(x.time))).toBe(true);
+    expect((await get('/api/accounts/00000000-0000-4000-8000-000000000000/changes')).statusCode).toBe(404);
+    expect((await app.inject({ method: 'GET', url: `/api/accounts/${id}/changes` })).statusCode).toBe(401);
+  });
+});

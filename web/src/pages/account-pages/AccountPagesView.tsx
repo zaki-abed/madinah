@@ -5,7 +5,7 @@ import { DateCell } from '../../components/DateCell';
 
 /** العرض منقول من لوحة BankAccounts.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function AccountPagesView({ vm }: { vm: any }) {
-  const { title, sub, tabsLabel, pageErr, hasTotals, totalsLabel, totals, isEmpty, emptyText, hasAccounts, accGroups, bsClose, bsCloseDate, bsCloseSide, bsCount, bsCr, bsCur, bsDr, bsEmpty, bsFrom, bsName, bsOnFrom, bsOnQ, bsOnTo, bsOpenBal, bsOpenDate, bsOpenSide, bsPresets, bsQ, bsRange, bsRows, bsSearching, bsSortLabel, bsTo, bsToggleSort, copyAll, copyAllTxt, curTabs, fields, flash, hasFlash, hasLc, lc, showCurBar, stPill, stTxt, xTabs, xd, xn, xt_dn, xt_st, xt_sum } = vm;
+  const { title, sub, tabsLabel, pageErr, hasTotals, totalsLabel, totals, isEmpty, emptyText, hasAccounts, accGroups, bsClose, bsCloseDate, bsCloseSide, bsCount, bsCr, bsCur, bsDr, bsEmpty, bsFrom, bsName, bsOnFrom, bsOnQ, bsOnTo, bsOpenBal, bsOpenDate, bsOpenSide, bsPresets, bsQ, bsRange, bsRows, bsSearching, bsSortLabel, bsTo, bsToggleSort, copyAll, copyAllTxt, curTabs, fields, flash, hasFlash, hasLc, lc, showCurBar, stPill, stTxt, xTabs, xd, xn, xt_acc, xt_st, supLim, noLim, supDocs, noDocs, supCards, noCards, cardsCls, hasCards, cardsText, props, audit, noAudit, auditCount } = vm;
   return (
     <div className="pg-accpages" style={{ display: 'contents' }}>
 <main className="main">
@@ -37,31 +37,6 @@ export function AccountPagesView({ vm }: { vm: any }) {
   </div>
 
   <div className="xa-tabs" role="tablist" aria-label="أقسام الحساب">{xTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onMouseDown={(e) => e.preventDefault()} onClick={t.go}>{t.label}</button></Fragment>))}</div>
-
-{xt_sum && (<>
-<section className="sg">
- <div className="card sp" aria-label="بيانات الحساب">
-  <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><h3>بيانات الحساب</h3><span className={stPill}>{stTxt}</span></div><button type="button" className="cl2" onClick={copyAll}>{copyAllTxt}</button></div>
-  {fields.map((f: any, f_i: number) => (<Fragment key={f_i}><div className="sr">
-   <span className="cap" style={{ flex: 'none', width: '150px', fontSize: '13px' }}>{f.label}</span>
-   <b className="sv">{f.val}</b>
-   {f.share && (<><button type="button" className="cl2" onClick={f.copy} aria-label={f.aria}>{f.btn}</button></>)}
-  </div></Fragment>))}
- </div>
- {hasLc && (<div className="card sp" aria-label="حدود الحساب">
-  <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><h3>حدود الحساب</h3><span className={lc.statePill}>{lc.state}</span></div><Link className="cl2" to={lc.href}>تعديل</Link></div>
-  <span className="cap" style={{ paddingBottom: '10px' }}>{lc.sub}</span>
-  {lc.none && (<div className="cap" style={{ padding: '12px 0', borderTop: '1px solid #EDF1F5' }}>{lc.noneText}</div>)}
-  {lc.some && (<div className="lg">
-   {lc.cols.map((x: any, x_i: number) => (<div className="lg-c" key={x_i}>
-    <span className="cap" style={{ fontWeight: '600' }}>{x.label}</span>
-    {x.has && (<><div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', flexWrap: 'wrap' }}><b className="amt" style={x.leftStyle}>{x.left}</b><span className="cap">من <span className="amt">{x.max}</span></span></div><span className="sbar" style={{ marginTop: '2px' }}><span style={x.bar}></span></span><span className="cap">{x.reset}</span></>)}
-    {x.none && (<span className="cap">{x.noneTxt}</span>)}
-   </div>))}
-  </div>)}
- </div>)}
-</section>
-</>)}
 
 {xt_st && (<>
   {showCurBar && (<div className="xa-curbar"><span className="cap" style={{ fontWeight: '600' }}>العملة</span><div className="xa-seg" role="tablist" aria-label="العملة">{curTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onClick={t.go}>{t.code}</button></Fragment>))}</div></div>)}
@@ -110,19 +85,68 @@ export function AccountPagesView({ vm }: { vm: any }) {
 </section>
 </>)}
 
-{xt_dn && (<>
-  <div className="xa-row">
+{xt_acc && (<>
+<section className="sg">
+ <div className="card sp" aria-label="بيانات الحساب">
+  <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><h3>بيانات الحساب</h3><span className={stPill}>{stTxt}</span></div><button type="button" className="cl2" onClick={copyAll}>{copyAllTxt}</button></div>
+  {fields.map((f: any, f_i: number) => (<Fragment key={f_i}><div className="sr">
+   <span className="cap" style={{ flex: 'none', width: '150px', fontSize: '13px' }}>{f.label}</span>
+   <b className="sv">{f.val}</b>
+   {f.share && (<><button type="button" className="cl2" onClick={f.copy} aria-label={f.aria}>{f.btn}</button></>)}
+  </div></Fragment>))}
+ </div>
+ <div className="acol">
+  <div className="card sp" aria-label="خصائص الحساب">
+   <div className="sp-h"><h3>خصائص الحساب</h3></div>
+   {props.map((p: any, p_i: number) => (<div className="pr" key={p_i}>
+    <div className="pr-t"><b>{p.name}</b><span className="cap">{p.hint}</span></div>
+    <span className={p.pill}>{p.txt}</span>
+   </div>))}
+  </div>
+  {supLim && (<>
+ {hasLc && (<div className="card sp" aria-label="حدود الحساب">
+  <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><h3>حدود الحساب</h3><span className={lc.statePill}>{lc.state}</span></div><Link className="cl2" to={lc.href}>تعديل</Link></div>
+  <span className="cap" style={{ paddingBottom: '10px' }}>{lc.sub}</span>
+  {lc.none && (<div className="cap" style={{ padding: '12px 0', borderTop: '1px solid #EDF1F5' }}>{lc.noneText}</div>)}
+  {lc.some && (<div className="lg">
+   {lc.cols.map((x: any, x_i: number) => (<div className="lg-c" key={x_i}>
+    <span className="cap" style={{ fontWeight: '600' }}>{x.label}</span>
+    {x.has && (<><div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', flexWrap: 'wrap' }}><b className="amt" style={x.leftStyle}>{x.left}</b><span className="cap">من <span className="amt">{x.max}</span></span></div><span className="sbar" style={{ marginTop: '2px' }}><span style={x.bar}></span></span><span className="cap">{x.reset}</span></>)}
+    {x.none && (<span className="cap">{x.noneTxt}</span>)}
+   </div>))}
+  </div>)}
+ </div>)}
+  </>)}
+  {noLim && (<div className="card sp ns"><h3>حدود الحساب</h3><span className="cap">هذا الحساب لا يدعم الليميت، ولا يظهر في صفحة «حدود الحسابات». يمكن تفعيله من «خصائص الحساب».</span></div>)}
+ </div>
+</section>
+<div className="xa-row">
+  {supDocs && (
   <section className="card xa-sec" aria-label="الوثائق">
-    <div className="xa-h"><h2>الوثائق</h2><span className={xd.pill}>{xd.count}</span></div>
+    <div className="xa-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><h2>الوثائق</h2><span className={xd.pill}>{xd.count}</span></div></div>
     {xd.none && (<><div className="xa-empty">لا توجد وثائق لهذا الحساب</div></>)}
     {xd.list.map((d: any, d_i: number) => (<Fragment key={d_i}><div className="xa-doc"><span className="xa-ok" aria-hidden="true">✓</span><div className="xa-dt"><b style={{ fontSize: '14px', lineHeight: '22px' }}>{d.title}</b><span className="cap">{d.meta}</span></div>{d.hasSt && (<><span className={d.pill}>{d.st}</span></>)}</div></Fragment>))}
   </section>
+  )}
+  {noDocs && (<section className="card xa-sec ns" aria-label="الوثائق"><div className="xa-h"><h2>الوثائق</h2></div><span className="cap">هذا الحساب لا يدعم الوثائق. يمكن تفعيلها من «خصائص الحساب».</span></section>)}
   <section className="card xa-sec" aria-label="الملاحظات">
     <div className="xa-h"><h2>الملاحظات</h2></div>
     {xn.none && (<><div className="xa-empty">لا توجد ملاحظات لهذا الحساب</div></>)}
     {xn.has && (<><p className="xa-note">{xn.text}</p></>)}
   </section>
-  </div>
+</div>
+<section className={`card xa-sec${cardsCls}`} style={{ flex: 'none' }} aria-label="البطاقات والربط">
+  <div className="xa-h"><h2>البطاقات والربط</h2>{supCards && (<Link className="cl2" to="/cards">إدارة البطاقات ←</Link>)}</div>
+  {supCards && (hasCards
+    ? <div className="xa-empty">{cardsText}</div>
+    : <div className="xa-empty">لا توجد بطاقات مسجّلة لهذا الحساب. تُضاف من صفحة «البطاقات والربط».</div>)}
+  {noCards && (<span className="cap">هذا الحساب لا يدعم البطاقات، ولا يظهر في صفحة «البطاقات والربط». يمكن تفعيلها من «خصائص الحساب».</span>)}
+</section>
+<section className="card xa-sec" style={{ flex: 'none' }} aria-label="سجل التعديلات">
+  <div className="xa-h"><h2>سجل التعديلات</h2><span className="pill neutral">{auditCount}</span></div>
+  {noAudit && (<div className="xa-empty">لم يُعدَّل هذا الحساب بعد إضافته.</div>)}
+  {audit.map((a: any, a_i: number) => (<div className="au" key={a_i}><DateCell date={a.d} time={a.t} /><div className="au-t"><b>{a.what}</b><span className="cap">{a.det}</span></div><span className="cap">{a.by}</span></div>))}
+</section>
 </>)}
 
   </>)}

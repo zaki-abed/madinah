@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 /** العرض منقول من لوحة CardsLinks.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function CardsView({ vm }: { vm: any }) {
-  const { accts, cancelEdit, copyAll, copyAllTxt, depFields, depHas, depNone, editName, editOpts, fields, isEdit, items, map, noCards, rcvCopy, rcvCopyTxt, rcvFields, rcvHas, rcvM, rcvNone, saveEdit, stPill, stTxt, xTabs, xd, xn, xt_cards, xt_data, xt_dn } = vm;
+  const { accts, cancelEdit, copyAll, copyAllTxt, depFields, depHas, depNone, editName, editOpts, fields, isEdit, items, map, noCards, rcvCopy, rcvCopyTxt, rcvFields, rcvHas, rcvM, rcvNone, saveEdit, stPill, stTxt, xTabs, xd, xn, xt_cards, xt_acc } = vm;
   return (
     <div className="pg-cards" style={{ display: 'contents' }}>
 <main className="main">
@@ -25,7 +25,7 @@ export function CardsView({ vm }: { vm: any }) {
 
   <div className="xa-tabs" role="tablist" aria-label="أقسام الحساب">{xTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onClick={t.go}>{t.label}</button></Fragment>))}</div>
 
-{xt_data && (<>
+{xt_acc && (<>
 <section className="sg">
  <div className="card sp" aria-label="بيانات الحساب">
   <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><h3>بيانات الحساب</h3><span className={stPill}>{stTxt}</span></div><button type="button" className="cl2" onClick={copyAll}>{copyAllTxt}</button></div>
@@ -68,7 +68,7 @@ export function CardsView({ vm }: { vm: any }) {
   </section>
 </>)}
 
-{xt_dn && (<>
+{xt_acc && (<>
   <div className="xa-row">
   <section className="card xa-sec" aria-label="الوثائق">
     <div className="xa-h"><h2>الوثائق</h2><span className={xd.pill}>{xd.count}</span></div>

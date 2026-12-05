@@ -162,7 +162,7 @@
 .xa-seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#EEF1F5}
 .xa-seg button{font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;letter-spacing:.02em;min-height:34px;min-width:56px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#3A4A60;cursor:pointer}
 .xa-seg button.on{background:#fff;color:#142B4A;box-shadow:0 1px 2px rgba(20,43,74,.12)}
-.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;align-items:start}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;align-items:start}
 .sp{padding:18px 22px;display:flex;flex-direction:column}
 .sp-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;flex-wrap:wrap}
 .sp-h h3{margin:0;font-size:16px;line-height:24px;font-weight:700}
@@ -176,5 +176,16 @@
 .lg-c{display:flex;flex-direction:column;gap:4px;padding:14px 12px 4px}
 .lg-c+.lg-c{border-inline-start:1px solid #EDF1F5}
 .lg-c b.amt{font-size:18px;line-height:26px}
+/* تبويب «الحساب» (القراران 27 و28، من لوحة BankAccounts.dc.html): الخصائص، سطر «لا يدعم»، وسجل التعديلات */
+.acol{display:flex;flex-direction:column;gap:14px}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 4px;border-top:1px solid #EDF1F5}
+.pr-t{display:flex;flex-direction:column;line-height:1.4}
+.pr-t b{font-size:14px}
+.ns{background:#F8FAFC!important;gap:6px}
+.ns h3{margin:0;font-size:16px;line-height:24px;font-weight:700;color:#4A5A70}
+.au{display:grid;grid-template-columns:110px 1fr auto;gap:14px;align-items:center;padding:10px 4px;border-top:1px solid #EDF1F5}
+.au-t{display:flex;flex-direction:column;line-height:1.45;min-width:0}
+.au-t b{font-size:14px}
+.au-t .cap{overflow-wrap:anywhere}
 }
 }

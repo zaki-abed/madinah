@@ -191,7 +191,7 @@ a.lk2:hover{background:#D6E3F2}
 .xa-tabs button{font:inherit;font-size:15px;font-weight:600;color:#4A5A70;background:transparent;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:0 18px;min-height:46px;cursor:pointer}
 .xa-tabs button:hover{color:#142B4A}
 .xa-tabs button.on{color:#142B4A;border-bottom-color:#16B8A6}
-.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;align-items:start}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;align-items:start}
 .sp{padding:18px 22px;display:flex;flex-direction:column}
 .sp-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;flex-wrap:wrap}
 .sp-h h3{margin:0;font-size:16px;line-height:24px;font-weight:700}
