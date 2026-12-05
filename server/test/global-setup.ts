@@ -40,6 +40,31 @@ export default async function setup(): Promise<void> {
   } finally {
     await legacy.end();
   }
+
+  // حتى 0031، ثم حسابات بلا خصائص (واحد لكل نوع جهة) مع وثيقة على محفظة وثلاث ملاحظات على حساب:
+  // تُختبر عليها تعبئة الخصائص ودمج الملاحظات في 0032.
+  await runMigrations(owner, undefined, '0031');
+  const features = new pg.Client({ connectionString: owner });
+  await features.connect();
+  try {
+    await features.query(`
+      INSERT INTO accounts (provider_id, name)
+        SELECT DISTINCT ON (p.type) p.id, 'خصائص قديم ' || p.type FROM providers p ORDER BY p.type, p.is_builtin DESC, p.created_at, p.name;
+      INSERT INTO accounts (provider_id, name)
+        SELECT p.id, 'محفظة قديمة بوثيقة' FROM providers p WHERE p.type = 'EG_WALLET' ORDER BY p.created_at, p.name LIMIT 1;
+      INSERT INTO account_documents (account_id, doc_type, holder_name)
+        SELECT id, 'هوية', 'أحمد' FROM accounts WHERE name = 'محفظة قديمة بوثيقة';
+      INSERT INTO account_notes (account_id, body, created_at)
+        SELECT a.id, n.body, n.at::timestamptz
+        FROM accounts a, (VALUES ('الملاحظة الثانية', '2026-02-01'), ('الملاحظة الأولى
+بسطرين', '2026-01-01'), ('الملاحظة الثالثة', '2026-03-01')) AS n (body, at)
+        WHERE a.name = 'خصائص قديم BANK';
+      INSERT INTO account_notes (account_id, body)
+        SELECT id, 'ملاحظة وحيدة' FROM accounts WHERE name = 'محفظة قديمة بوثيقة';
+    `);
+  } finally {
+    await features.end();
+  }
   await runMigrations(owner);
 
   const fixture = new pg.Client({ connectionString: owner });

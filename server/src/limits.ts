@@ -30,7 +30,7 @@ const fail = (reply: FastifyReply, status: number, code: string, message: string
   reply.code(status).send({ error: { code, message } });
 
 export function registerLimits(app: FastifyInstance, pool: Pool): void {
-  // كل الحسابات التي يُسجَّل لها ليميت (لا منصات USDT ولا تطبيقات بطاقات)، بحدودها والمستعمل منها الآن.
+  // الحسابات التي تدعم الليميت (خاصية الحساب، القرار 27)، بحدودها والمستعمل منها الآن.
   // rates: السعر التقريبي لكل عملة بالدولار، لتنبيه نموذجي الحوالة والنقل الداخلي قبل الحفظ.
   app.get('/api/limits', { preHandler: requireAuth }, async () => {
     const [accounts, rates] = await Promise.all([
@@ -50,7 +50,7 @@ export function registerLimits(app: FastifyInstance, pool: Pool): void {
          FROM accounts a
          JOIN providers p ON p.id = a.provider_id
          LEFT JOIN account_limit_settings s ON s.account_id = a.id
-         WHERE p.type NOT IN ('USDT_PLATFORM', 'CARD_APP')
+         WHERE a.supports_limits
          ORDER BY array_position(ARRAY['PAYPAL','PAYMENT_PLATFORM','BANK','EG_WALLET','PS_WALLET']::account_type[], p.type),
                   p.is_builtin DESC, p.created_at, p.name, a.created_at, a.id`,
       ),
