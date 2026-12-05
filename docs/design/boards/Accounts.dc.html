@@ -208,7 +208,7 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
   <span class="nav off">التقارير والجرد<span class="tag">قريباً</span></span>
   <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid #1F4470">
     <button class="nav" type="button" style="background:transparent;border:0;font:inherit;font-size:14px;width:100%;cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>إخفاء الأرصدة</button>
-    <div style="display:flex;align-items:center;gap:12px;padding:4px 8px"><div style="width:40px;height:40px;border-radius:999px;background:#16B8A6;color:#0B1626;display:flex;align-items:center;justify-content:center;font-weight:700">أ</div><div style="flex:1"><div style="color:#fff;font-size:14px;font-weight:600">أحمد</div><div style="font-size:12px;color:#B8C4D4">المدير</div></div><a href="Login.dc.html" aria-label="تسجيل الخروج" style="color:#B8C4D4;display:inline-flex;width:44px;height:44px;align-items:center;justify-content:center;border-radius:10px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></a></div>
+    <div style="display:flex;align-items:center;gap:12px;padding:4px 8px"><div style="width:40px;height:40px;border-radius:999px;background:#16B8A6;color:#0B1626;display:flex;align-items:center;justify-content:center;font-weight:700">أ</div><div style="flex:1"><div style="color:#fff;font-size:14px;font-weight:600">أحمد</div></div><a href="Login.dc.html" aria-label="تسجيل الخروج" style="color:#B8C4D4;display:inline-flex;width:44px;height:44px;align-items:center;justify-content:center;border-radius:10px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></a></div>
   </div>
 </nav>
 
@@ -341,6 +341,7 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+var ACN = function (n) { return n === 0 ? 'لا حسابات' : n === 1 ? 'حساب واحد' : n === 2 ? 'حسابان' : n <= 10 ? n + ' حسابات' : n + ' حساباً'; };
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -408,11 +409,11 @@ class Component extends DCLogic {
       var list = all.filter(function (a) { return a.par === p.id && match(a); });
       var provNames = []; list.forEach(function (a) { if (provNames.indexOf(a.prov) < 0) provNames.push(a.prov); });
       var po = !!st.openPar[p.id] || !!q;
-      return { open: po, exp: po ? 'true' : 'false', chev: po ? '▴' : '▾', toggle: function () { var o = Object.assign({}, self.state.openPar); o[p.id] = !po; self.setState({ openPar: o }); }, name: p.name, icon: p.icon, icStyle: p.ic, sub: p.sub + ' · ' + provNames.length + ' ' + (p.id === 'bank' ? 'بنوك' : p.id === 'wallet' || p.id === 'palwallet' ? 'أنواع محافظ' : 'منصات') + ' · ' + list.length + ' حسابات', tots: totsOf(list), n: list.length,
+      return { open: po, exp: po ? 'true' : 'false', chev: po ? '▴' : '▾', toggle: function () { var o = Object.assign({}, self.state.openPar); o[p.id] = !po; self.setState({ openPar: o }); }, name: p.name, icon: p.icon, icStyle: p.ic, sub: p.sub + ' · ' + provNames.length + ' ' + (p.id === 'bank' ? 'بنوك' : p.id === 'wallet' || p.id === 'palwallet' ? 'أنواع محافظ' : 'منصات') + ' · ' + ACN(list.length), tots: totsOf(list), n: list.length,
         provs: provNames.map(function (pv) {
           var al = list.filter(function (a) { return a.prov === pv; }).sort(function (x, y) { return (isOff(x) ? 1 : 0) - (isOff(y) ? 1 : 0); });
           var offN = al.filter(isOff).length;
-          return { name: pv, ini: pv.charAt(0).toUpperCase(), tots: totsOf(al), count: (al.length === 1 ? 'حساب واحد' : al.length + ' حسابات') + (offN ? ' · ' + (offN === 1 ? 'واحد غير نشط' : offN + ' غير نشطة') : ''), add: function () { self.setState({ modal: true, err: '', m: { par: p.id, prov: pv, name: '', curs: [], open: {} } }); },
+          return { name: pv, ini: pv.charAt(0).toUpperCase(), tots: totsOf(al), count: ACN(al.length) + (offN ? ' · ' + (offN === 1 ? 'واحد غير نشط' : offN + ' غير نشطة') : ''), add: function () { self.setState({ modal: true, err: '', m: { par: p.id, prov: pv, name: '', curs: [], open: {} } }); },
             accs: al.map(function (a) {
               var off = isOff(a);
               return { name: a.name, cls: 'acb' + (off ? ' stp' : ''), stopped: off, stopTxt: a.st + (a.since ? ' منذ ' + a.since : ''), stopPill: STP[a.st] || 'pill neutral',
