@@ -388,7 +388,7 @@ class Component extends DCLogic {
     var rowOf = function (r) {
       var x = !!r.cancel, isInt = r.k === 'int';
       var pAmt = '', pNote = '', pStyle = '';
-      if (r.profit) { pAmt = '+' + m2(r.profit) + ' USDT'; pNote = 'ربح صافي · صندوق الربح'; pStyle = 'color:#136A43;font-weight:600'; }
+      if (r.profit) { pAmt = '+' + m2(r.profit) + ' USDT'; pNote = 'ربح صافي · للمعلومة'; pStyle = 'color:#136A43;font-weight:600'; }
       else if (isInt && r.disc) { pAmt = m2(r.disc) + ' ' + r.ic; pNote = 'خصم · ليس ربحاً'; }
       else if (isInt) { pAmt = '—'; pNote = 'بدون خصم'; }
       if (x) pStyle = strike;
