@@ -75,9 +75,11 @@ tr.cx a,tr.cx td span[style*="font-weight:600"]{color:#6A7A90 !important}
 .vault{gap:12px;padding:18px 20px}
 .vf{display:flex;flex-direction:column;gap:4px;border-top:1px solid #EDF1F5;padding-top:10px;margin-top:auto}
 /* كارد الخزائن (قرار 05/12/2026 رقم 12، من لوحة Main.dc.html المحدّثة): أيقونة العملة بلونها، المجموع،
-   دخل وخرج الشهر كشارات، شريط التوزيع، وأول 3 حسابات بأرصدتها. كارد أبيض بظل ناعم بلا حد. */
-.vault{border:0!important;box-shadow:0 1px 2px rgba(20,43,74,.05),0 6px 18px rgba(20,43,74,.06)}
-.vault:hover{box-shadow:0 0 0 2px #16B8A6,0 6px 18px rgba(20,43,74,.08)}
+   دخل وخرج الشهر كشارات، شريط التوزيع، وأول 3 حسابات بأرصدتها. كارد أبيض بظل ناعم بلا حد.
+   !important لأن طبقة ds (‎.card بلا ظل، وإطار التركيز العام) تغلب طبقة board. */
+.vault{border:0!important;box-shadow:0 1px 3px rgba(20,43,74,.06),0 8px 24px rgba(20,43,74,.08)!important;transition:transform .15s ease,box-shadow .15s ease}
+.vault:hover,.vault:focus-visible{transform:translateY(-3px);box-shadow:0 0 0 2px #16B8A6,0 16px 36px rgba(20,43,74,.14)!important;outline:0!important}
+@media (prefers-reduced-motion:reduce){.vault{transition:none}.vault:hover,.vault:focus-visible{transform:none}}
 .vhd{display:flex;align-items:center;gap:10px}
 .vic{flex:none;width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--k);background:color-mix(in srgb,var(--k) 14%,#fff);font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif}
 .vn{display:flex;flex-direction:column;line-height:1.3}
