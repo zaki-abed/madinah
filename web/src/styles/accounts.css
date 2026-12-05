@@ -89,5 +89,9 @@
 .lgt{width:100%;border-collapse:collapse;font-size:13px;line-height:20px}
 .lgt th{text-align:start;font-weight:600;color:#4A5A70;padding:8px 10px;background:#F8FAFC;border-bottom:1px solid #E1E6EE;white-space:nowrap}
 .lgt td{padding:10px;border-bottom:1px solid #EDF1F5;vertical-align:top}
+.mprop{display:flex;align-items:flex-start;gap:10px;padding:8px 2px;border-top:1px solid #EDF1F5;font-weight:400;cursor:pointer}
+.mprop input{width:18px;height:18px;margin-top:2px;accent-color:#16B8A6;flex:none}
+.mprop>span{display:flex;flex-direction:column;line-height:1.4}
+.mprop b{font-size:14px;color:#142B4A}
 }
 }

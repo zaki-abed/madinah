@@ -1,0 +1,56 @@
+/* تبويب «الحساب» المشترك بين صفحات الحسابات و«البطاقات والربط» (القرارات 27–30 في 05/12/2026).
+   منقول من لوحة BankAccounts.dc.html: الخصائص، سطر «لا يدعم»، التعديل لكل قسم، وسجل التعديلات. */
+@layer board {
+.pg-accpages, .pg-cards {
+.acol{display:flex;flex-direction:column;gap:14px}
+.cl2.ed{color:#142B4A;border:1px solid #D3DAE5;padding:5px 12px}
+.cl2.ed:hover{background:#F5F7FA;border-color:#142B4A}
+.er{display:flex;align-items:center;gap:14px;padding:8px 4px;border-top:1px solid #EDF1F5}
+.er>label,.er>.elab{flex:none;width:150px;font-size:13px}
+.er input,.er select{flex:1;min-width:0;height:38px;border:1px solid #D3DAE5;border-radius:10px;padding:0 12px;font:inherit;font-size:14px;color:#142B4A;background:#fff}
+.er input:focus,.er select:focus{outline:2px solid #16B8A633;border-color:#16B8A6}
+.er input.en,.er input.amt{direction:ltr;text-align:start}
+.echips{flex:1;display:flex;flex-wrap:wrap;gap:6px}
+.echips .chipf{height:32px;font-size:13px;cursor:pointer;font-family:inherit}
+.lk{flex:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;font-size:14px}
+.ef{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:12px;margin-top:4px;border-top:1px solid #EDF1F5}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 4px;border-top:1px solid #EDF1F5}
+.pr-t{display:flex;flex-direction:column;line-height:1.4}
+.pr-t b{font-size:14px}
+.sw{position:relative;display:inline-block;width:42px;height:24px;flex:none}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;border-radius:999px;background:#C9D2DE;transition:background .15s;cursor:pointer}
+.sw span::before{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(20,43,74,.2);transition:inset-inline-start .15s}
+.sw input:checked+span{background:#16B8A6}
+.sw input:checked+span::before{inset-inline-start:21px}
+.sw input:focus-visible+span{outline:2px solid #142B4A;outline-offset:2px}
+.sw input:disabled+span{opacity:.5;cursor:not-allowed}
+.ns{background:#F8FAFC!important;gap:6px}
+.ns h3{margin:0;font-size:16px;line-height:24px;font-weight:700;color:#4A5A70}
+.xa-doc{align-items:center}
+.xa-doc.de{flex-direction:column;align-items:stretch;gap:0;padding:4px 12px 12px;border-color:#16B8A6}
+.nt{width:100%;min-height:90px;box-sizing:border-box;border:1px solid #D3DAE5;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;color:#142B4A;resize:vertical}
+.au{display:grid;grid-template-columns:110px 1fr auto;gap:14px;align-items:center;padding:10px 4px;border-top:1px solid #EDF1F5}
+.au-t{display:flex;flex-direction:column;line-height:1.45;min-width:0}
+.au-t b{font-size:14px}
+.au-t .cap{overflow-wrap:anywhere}
+.err{background:#FBE7E5;color:#A3291D;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}
+.oknote{background:#E2F4EC;color:#136A43;border:1px solid #BFE3CF;border-radius:12px;padding:10px 16px;font-size:13px;font-weight:600}
+/* عملات الحساب وحذفه (كانا في نافذة «تعديل») */
+.acurs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.addcur{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.addcur select,.addcur input{height:36px;border:1px solid #D3DAE5;border-radius:10px;padding:0 12px;font:inherit;font-size:14px;color:#142B4A;background:#fff}
+.addcur input{width:210px;max-width:100%;direction:ltr;text-align:start}
+.btn.red{background:#A3291D;border-color:#A3291D;color:#fff}
+.btn.red:hover{background:#86221A;color:#fff}
+.delsec{border-color:#F1C9C4}
+.delask{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#FBE7E5;border-radius:12px;padding:12px 14px;font-size:14px}
+.delnote{margin:0;padding:0 4px}
+@media (max-width:560px){
+ .er{flex-wrap:wrap;gap:4px 14px}
+ .er>label,.er>.elab{width:100%}
+ .au{grid-template-columns:1fr auto}
+ .au .dtm{grid-column:1 / -1}
+}
+}
+}

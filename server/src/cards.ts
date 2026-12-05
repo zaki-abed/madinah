@@ -62,7 +62,14 @@ export function registerCards(app: FastifyInstance, pool: Pool): void {
                              FROM card_links l JOIN accounts pa ON pa.id = l.paypal_account_id`;
     const [accounts, paypal, today] = await Promise.all([
       pool.query(
-        `SELECT a.id, p.name AS provider, a.name, a.status, u.full_name AS responsible, a.details,
+        `SELECT a.id, p.name AS provider, p.template, a.name, a.status, u.full_name AS responsible, a.responsible_id AS "responsibleId", a.details,
+                json_build_object('documents', a.supports_documents, 'limits', a.supports_limits, 'cards', a.supports_cards) AS supports,
+                COALESCE((SELECT json_agg(json_build_object('id', b.account_currency_id, 'currency', b.currency, 'balance', b.balance::text) ORDER BY b.account_currency_id)
+                          FROM v_account_currency_balances b WHERE b.account_id = a.id), '[]'::json) AS currencies,
+                ARRAY(SELECT x FROM unnest(p.currencies) AS x WHERE NOT EXISTS (SELECT 1 FROM account_currencies ac WHERE ac.account_id = a.id AND ac.currency = x)) AS addable,
+                account_has_movements(a.id) AS "hasMovements",
+                (SELECT count(DISTINCT (l.source_type, l.source_id))::int FROM ledger_entries l JOIN account_currencies ac ON ac.id = l.account_currency_id
+                 WHERE ac.account_id = a.id) AS "movementsCount",
                 COALESCE((SELECT json_agg(json_build_object(
                             'id', c.id, 'kind', c.kind, 'network', c.network, 'holder', c.holder_name, 'last4', c.last4,
                             'expiry', lpad(c.exp_month::text, 2, '0') || '/' || lpad((c.exp_year % 100)::text, 2, '0'),
@@ -71,7 +78,7 @@ export function registerCards(app: FastifyInstance, pool: Pool): void {
                             ORDER BY c.created_at, c.id)
                           FROM cards c WHERE c.account_id = a.id), '[]'::json) AS cards,
                 ${links} WHERE l.receive_account_id = a.id), '[]'::json) AS "receiveLinks",
-                COALESCE((SELECT json_agg(json_build_object('type', d.doc_type, 'holder', d.holder_name,
+                COALESCE((SELECT json_agg(json_build_object('id', d.id, 'type', d.doc_type, 'holder', d.holder_name,
                             'expiry', to_char(d.expiry_date, 'YYYY-MM-DD'), 'note', d.note) ORDER BY d.created_at, d.id)
                           FROM account_documents d WHERE d.account_id = a.id), '[]'::json) AS documents,
                 COALESCE((SELECT json_agg(n.body ORDER BY n.created_at, n.id) FROM account_notes n WHERE n.account_id = a.id), '[]'::json) AS notes

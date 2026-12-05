@@ -2,10 +2,11 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { DateCell } from '../../components/DateCell';
+import { AuditSection, CardsSection, CurrenciesSection, DataEditButton, DataEditForm, DeleteSection, DocsSection, NotesSection, PropsCard, SavedNote } from './accountTab';
 
 /** العرض منقول من لوحة BankAccounts.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function AccountPagesView({ vm }: { vm: any }) {
-  const { title, sub, tabsLabel, pageErr, hasTotals, totalsLabel, totals, isEmpty, emptyText, hasAccounts, accGroups, bsClose, bsCloseDate, bsCloseSide, bsCount, bsCr, bsCur, bsDr, bsEmpty, bsFrom, bsName, bsOnFrom, bsOnQ, bsOnTo, bsOpenBal, bsOpenDate, bsOpenSide, bsPresets, bsQ, bsRange, bsRows, bsSearching, bsSortLabel, bsTo, bsToggleSort, copyAll, copyAllTxt, curTabs, fields, flash, hasFlash, hasLc, lc, showCurBar, stPill, stTxt, xTabs, xd, xn, xt_acc, xt_st, supLim, noLim, supDocs, noDocs, supCards, noCards, cardsCls, hasCards, cardsText, props, audit, noAudit, auditCount } = vm;
+  const { title, sub, tabsLabel, pageErr, hasTotals, totalsLabel, totals, isEmpty, emptyText, hasAccounts, accGroups, bsClose, bsCloseDate, bsCloseSide, bsCount, bsCr, bsCur, bsDr, bsEmpty, bsFrom, bsName, bsOnFrom, bsOnQ, bsOnTo, bsOpenBal, bsOpenDate, bsOpenSide, bsPresets, bsQ, bsRange, bsRows, bsSearching, bsSortLabel, bsTo, bsToggleSort, copyAll, copyAllTxt, curTabs, fields, flash, hasFlash, hasLc, lc, showCurBar, stPill, stTxt, xTabs, xt_acc, xt_st, supLim, noLim, t } = vm;
   return (
     <div className="pg-accpages" style={{ display: 'contents' }}>
 <main className="main">
@@ -86,23 +87,20 @@ export function AccountPagesView({ vm }: { vm: any }) {
 </>)}
 
 {xt_acc && (<>
+<SavedNote t={t} />
 <section className="sg">
  <div className="card sp" aria-label="بيانات الحساب">
-  <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><h3>بيانات الحساب</h3><span className={stPill}>{stTxt}</span></div><button type="button" className="cl2" onClick={copyAll}>{copyAllTxt}</button></div>
-  {fields.map((f: any, f_i: number) => (<Fragment key={f_i}><div className="sr">
+  <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><h3>بيانات الحساب</h3><span className={stPill}>{stTxt}</span></div>
+   {t.dView && (<div style={{ display: 'flex', gap: '2px' }}><button type="button" className="cl2" onClick={copyAll}>{copyAllTxt}</button><DataEditButton t={t} /></div>)}</div>
+  {t.dView && fields.map((f: any, f_i: number) => (<Fragment key={f_i}><div className="sr">
    <span className="cap" style={{ flex: 'none', width: '150px', fontSize: '13px' }}>{f.label}</span>
    <b className="sv">{f.val}</b>
    {f.share && (<><button type="button" className="cl2" onClick={f.copy} aria-label={f.aria}>{f.btn}</button></>)}
   </div></Fragment>))}
+  {t.dEdit && (<DataEditForm t={t} />)}
  </div>
  <div className="acol">
-  <div className="card sp" aria-label="خصائص الحساب">
-   <div className="sp-h"><h3>خصائص الحساب</h3></div>
-   {props.map((p: any, p_i: number) => (<div className="pr" key={p_i}>
-    <div className="pr-t"><b>{p.name}</b><span className="cap">{p.hint}</span></div>
-    <span className={p.pill}>{p.txt}</span>
-   </div>))}
-  </div>
+  <PropsCard t={t} />
   {supLim && (<>
  {hasLc && (<div className="card sp" aria-label="حدود الحساب">
   <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><h3>حدود الحساب</h3><span className={lc.statePill}>{lc.state}</span></div><Link className="cl2" to={lc.href}>تعديل</Link></div>
@@ -121,32 +119,13 @@ export function AccountPagesView({ vm }: { vm: any }) {
  </div>
 </section>
 <div className="xa-row">
-  {supDocs && (
-  <section className="card xa-sec" aria-label="الوثائق">
-    <div className="xa-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><h2>الوثائق</h2><span className={xd.pill}>{xd.count}</span></div></div>
-    {xd.none && (<><div className="xa-empty">لا توجد وثائق لهذا الحساب</div></>)}
-    {xd.list.map((d: any, d_i: number) => (<Fragment key={d_i}><div className="xa-doc"><span className="xa-ok" aria-hidden="true">✓</span><div className="xa-dt"><b style={{ fontSize: '14px', lineHeight: '22px' }}>{d.title}</b><span className="cap">{d.meta}</span></div>{d.hasSt && (<><span className={d.pill}>{d.st}</span></>)}</div></Fragment>))}
-  </section>
-  )}
-  {noDocs && (<section className="card xa-sec ns" aria-label="الوثائق"><div className="xa-h"><h2>الوثائق</h2></div><span className="cap">هذا الحساب لا يدعم الوثائق. يمكن تفعيلها من «خصائص الحساب».</span></section>)}
-  <section className="card xa-sec" aria-label="الملاحظات">
-    <div className="xa-h"><h2>الملاحظات</h2></div>
-    {xn.none && (<><div className="xa-empty">لا توجد ملاحظات لهذا الحساب</div></>)}
-    {xn.has && (<><p className="xa-note">{xn.text}</p></>)}
-  </section>
+  <DocsSection t={t} />
+  <NotesSection t={t} />
 </div>
-<section className={`card xa-sec${cardsCls}`} style={{ flex: 'none' }} aria-label="البطاقات والربط">
-  <div className="xa-h"><h2>البطاقات والربط</h2>{supCards && (<Link className="cl2" to="/cards">إدارة البطاقات ←</Link>)}</div>
-  {supCards && (hasCards
-    ? <div className="xa-empty">{cardsText}</div>
-    : <div className="xa-empty">لا توجد بطاقات مسجّلة لهذا الحساب. تُضاف من صفحة «البطاقات والربط».</div>)}
-  {noCards && (<span className="cap">هذا الحساب لا يدعم البطاقات، ولا يظهر في صفحة «البطاقات والربط». يمكن تفعيلها من «خصائص الحساب».</span>)}
-</section>
-<section className="card xa-sec" style={{ flex: 'none' }} aria-label="سجل التعديلات">
-  <div className="xa-h"><h2>سجل التعديلات</h2><span className="pill neutral">{auditCount}</span></div>
-  {noAudit && (<div className="xa-empty">لم يُعدَّل هذا الحساب بعد إضافته.</div>)}
-  {audit.map((a: any, a_i: number) => (<div className="au" key={a_i}><DateCell date={a.d} time={a.t} /><div className="au-t"><b>{a.what}</b><span className="cap">{a.det}</span></div><span className="cap">{a.by}</span></div>))}
-</section>
+<CardsSection t={t} />
+<CurrenciesSection t={t} />
+<AuditSection t={t} />
+<DeleteSection t={t} />
 </>)}
 
   </>)}

@@ -9,6 +9,7 @@ import '../../styles/account-pages.css';
 import { errorMessage } from '../accounts/data';
 import { KN, PN, levelOf, limitCurrencyOf, m0, type LimitsData } from '../limits/shared';
 import { AccountPagesView } from './AccountPagesView';
+import { useAccountTab, type TabAccount } from './accountTab';
 
 // صفحات الأنواع الأربع (البنوك، المحافظ المصرية، المحافظ الفلسطينية، منصات USDT ومعها Cash Plus).
 // البنية واحدة في لوحاتها، فهي صفحة واحدة عامة منقولة من لوحة BankAccounts.dc.html،
@@ -25,21 +26,10 @@ export interface PageConfig {
   totals?: { label: string; currencies: Record<string, string> };
 }
 
-interface AccountView {
-  id: string;
-  provider: string;
-  name: string;
-  status: AccountStatus;
+/** الحساب كما تعيده الصفحة: حقول العرض، ومعها ما يحتاجه تبويب «الحساب» للتعديل. */
+interface AccountView extends TabAccount {
   fields: { label: string; value: string; en: boolean; copy: boolean }[];
-  currencies: { id: string; currency: string; balance: string }[];
-  documents: { type: string; holder: string; expiry: string | null; note: string | null }[];
-  notes: string[];
-  /** خصائص الحساب (القرار 27): ما لا يدعمه يظهر مكانه سطر «لا يدعم». */
-  supports: { documents: boolean; limits: boolean; cards: boolean };
-  /** عدد البطاقات المسجّلة للحساب. */
-  cards: number;
 }
-interface Change { date: string; time: string; what: string; detail: string; by: string }
 interface Statement {
   currency: string;
   opening: { date: string; balance: string };
@@ -84,7 +74,7 @@ export function AccountPages({ config }: { config: PageConfig }) {
   const [statement, setStatement] = useState<Statement | null>(null);
   const [pageErr, setPageErr] = useState('');
   const [limits, setLimits] = useState<LimitsData | null>(null);
-  const [changes, setChanges] = useState<Change[] | null>(null);
+  const [editOnOpen, setEditOnOpen] = useState(false);
 
   // حدود الحسابات والمستعمل منها الآن، لكارد «حدود الحساب». للعرض فقط.
   useEffect(() => {
@@ -116,7 +106,10 @@ export function AccountPages({ config }: { config: PageConfig }) {
         // «#المعرّف» يفتح الحساب، و«#المعرّف:edit» يفتحه على تبويب «الحساب» (زر «تعديل» في «الحسابات والخزائن»)
         const [wanted, mode] = location.hash.slice(1).split(':');
         setAcc(data.accounts.find((a) => a.id === wanted)?.id ?? data.accounts[0]?.id ?? '');
-        if (mode === 'edit') setXtab('acc');
+        if (mode === 'edit') {
+          setXtab('acc');
+          setEditOnOpen(true);
+        }
         setCur('');
       })
       .catch((caught) => {
@@ -184,20 +177,14 @@ export function AccountPages({ config }: { config: PageConfig }) {
   const tabs: [Tab, string][] = [...(currency ? ([['st', 'الكشف']] as [Tab, string][]) : []), ['acc', 'الحساب']];
   const tab = tabs.some(([id]) => id === xtab) ? xtab : 'acc';
 
-  // سجل التعديلات للحساب المختار، عند فتح تبويب «الحساب»
-  useEffect(() => {
-    setChanges(null);
-    if (!acc || tab !== 'acc') return;
-    let cancelled = false;
-    api<{ changes: Change[] }>('GET', `/api/accounts/${acc}/changes`)
-      .then((data) => {
-        if (!cancelled) setChanges(data.changes);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [acc, tab]);
+  // بعد كل حفظ: تُعاد قراءة الحسابات، ويبقى الحساب المختار مفتوحاً (أو الأول إن حُذف)
+  const reload = async () => {
+    const data = await api<{ accounts: AccountView[]; totals: { currency: string; total: string }[] }>('GET', `/api/account-pages/${config.page}`);
+    setAccounts(data.accounts);
+    setTotals(data.totals);
+    setAcc((current) => (data.accounts.some((a) => a.id === current) ? current : data.accounts[0]?.id ?? ''));
+  };
+  const t = useAccountTab(A, { active: tab === 'acc', reload, editOnOpen, onEditOpened: () => setEditOnOpen(false) });
 
   const fields = A?.fields ?? [];
   const copyKey = `${acc}*`;
@@ -207,17 +194,6 @@ export function AccountPages({ config }: { config: PageConfig }) {
   const [thisFrom, thisTo] = monthRange(0);
   const [lastFrom, lastTo] = monthRange(-1);
   const presets: [string, string, string][] = [['كل الفترة', '', ''], ['هذا الشهر', thisFrom, thisTo], ['الشهر الماضي', lastFrom, lastTo]];
-  const docs = (A?.documents ?? []).map((d) => {
-    const n = d.expiry ? daysUntil(d.expiry) : null;
-    const state = n === null ? null : n < 0 ? ['منتهية', 'pill bad'] : n <= 60 ? [`تنتهي خلال ${n} يوماً`, 'pill warn'] : ['سارية', 'pill ok'];
-    return {
-      title: `تم استخدام ${d.type} ${d.holder}`,
-      meta: [d.expiry ? `تنتهي ${showDate(d.expiry)}` : 'بدون تاريخ انتهاء', d.note ?? ''].filter(Boolean).join(' · '),
-      hasSt: !!state, st: state?.[0] ?? '', pill: state?.[1] ?? '',
-    };
-  });
-  const note = (A?.notes ?? []).join('\n');
-
   // وصف سطر الكشف كما في اللوحات (قرار 05/12/2026 رقم 20): السطر الأول نوع الحركة والطرف، والثاني رقم العملية،
   // والثالث (كهرماني) عند الدين أو الخصم أو الربح. غير الحوالات يبقى بوصف القيد.
   const describe = (row: Statement['rows'][number]) => {
@@ -278,14 +254,7 @@ export function AccountPages({ config }: { config: PageConfig }) {
     isEmpty: accounts !== null && accounts.length === 0, emptyText: config.emptyText, hasAccounts: !!A,
     accGroups,
     hasLc: !!lc, lc: lc ?? {},
-    supLim: sup.limits, noLim: !sup.limits, supDocs: sup.documents, noDocs: !sup.documents, supCards: sup.cards, noCards: !sup.cards,
-    cardsCls: sup.cards ? '' : ' ns',
-    hasCards: (A?.cards ?? 0) > 0,
-    cardsText: ((n: number) => (n === 1 ? 'بطاقة واحدة مسجّلة لهذا الحساب.' : n === 2 ? 'بطاقتان مسجّلتان لهذا الحساب.' : n <= 10 ? `${n} بطاقات مسجّلة لهذا الحساب.` : `${n} بطاقة مسجّلة لهذا الحساب.`))(A?.cards ?? 0),
-    props: PROPS.map(([key, name, hint]) => ({ name, hint, txt: sup[key] ? 'يدعم' : 'لا يدعم', pill: sup[key] ? 'pill ok' : 'pill neutral' })),
-    audit: (changes ?? []).map((c) => ({ d: c.date, t: c.time, what: c.what, det: c.detail, by: c.by })),
-    noAudit: changes !== null && changes.length === 0,
-    auditCount: ((n: number) => (n === 0 ? 'لا تعديلات' : n === 1 ? 'تعديل واحد' : n === 2 ? 'تعديلان' : n <= 10 ? `${n} تعديلات` : `${n} تعديلاً`))(changes?.length ?? 0),
+    t, supLim: sup.limits, noLim: !sup.limits,
     xTabs: tabs.map(([id, label]) => ({ label, cls: id === tab ? 'on' : '', sel: id === tab ? 'true' : 'false', go: () => setXtab(id) })),
     xt_st: tab === 'st' && !!statement, xt_acc: tab === 'acc',
     stTxt: A ? STATUS_LABEL[A.status] : '', stPill: A ? STATUS_PILL[A.status] : '',
@@ -326,18 +295,9 @@ export function AccountPages({ config }: { config: PageConfig }) {
     bsCount: statement ? (rows.length === 0 ? 'لا حركات' : rows.length === 1 ? 'حركة واحدة' : rows.length === 2 ? 'حركتان' : rows.length <= 10 ? `${rows.length} حركات` : `${rows.length} حركة`) : '',
     bsClose: statement ? money(statement.closing.balance) : '', bsCloseSide: statement ? side(statement.closing.balance) : '',
     bsCloseDate: showDate(statement?.closing.date ?? ''),
-    xd: { none: docs.length === 0, list: docs, count: docs.length === 0 ? 'لا توجد وثائق' : docs.length === 1 ? 'وثيقة واحدة' : docs.length === 2 ? 'وثيقتان' : `${docs.length} وثائق`, pill: docs.length ? 'pill info' : 'pill neutral' },
-    xn: { has: !!note, none: !note, text: note },
   };
   return <AccountPagesView vm={vm} />;
 }
-
-/** مفاتيح «خصائص الحساب» بنصوص اللوحات (القرار 27). */
-const PROPS: ['documents' | 'limits' | 'cards', string, string][] = [
-  ['documents', 'الوثائق', 'تُدار وثائق الحساب من صفحة الحساب'],
-  ['limits', 'الليميت', 'يظهر ليميت الحساب في صفحة «حدود الحسابات» وفي صفحة الحساب'],
-  ['cards', 'البطاقات والربط', 'يظهر الحساب للربط في صفحة «البطاقات والربط»، ويظهر قسمها في صفحة الحساب'],
-];
 
 /** الصفحات الأربع بعناوينها ونصوصها من لوحاتها. */
 export const ACCOUNT_PAGES: Record<string, PageConfig> = {

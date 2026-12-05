@@ -3,6 +3,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../api';
 import '../../styles/cards.css';
 import '../../styles/cards-extra.css';
+import type { FormValues, TemplateKey } from '@shared/accountTemplates';
+import type { AccountStatus } from '../../accountTypes';
+import { useAccountTab, type Supports, type TabAccount, type TabDocument } from '../account-pages/accountTab';
 import { errorMessage } from '../accounts/data';
 import { CardsView } from './CardsView';
 
@@ -30,8 +33,16 @@ interface CardAccount {
   details: Record<string, unknown>;
   cards: Card[];
   receiveLinks: Link[];
-  documents: { type: string; holder: string; expiry: string | null; note: string | null }[];
+  documents: TabDocument[];
   notes: string[];
+  // ما يحتاجه تبويب «الحساب» المشترك للتعديل (القرار 28)
+  template: TemplateKey;
+  responsibleId: string | null;
+  supports: Supports;
+  currencies: { id: string; currency: string; balance: string }[];
+  addable: string[];
+  hasMovements: boolean;
+  movementsCount: number;
 }
 interface CardsData { today: string; accounts: CardAccount[]; paypal: Link[] }
 type Form = Record<string, string>;
@@ -48,8 +59,11 @@ const EMPTY_CARD: Form = { kind: 'افتراضية', network: 'Visa', holder: ''
 export function Cards() {
   const [data, setData] = useState<CardsData | null>(null);
   const [pageErr, setPageErr] = useState('');
-  const [sel, setSel] = useState(() => window.location.hash.replace('#', ''));
-  const [xtab, setXtab] = useState('cards');
+  // «#المعرّف» يفتح الحساب، و«#المعرّف:edit» يفتحه على تبويب «الحساب» بوضع التعديل (زر «تعديل» في «الحسابات والخزائن»)
+  const [hashId, hashMode] = window.location.hash.replace('#', '').split(':');
+  const [sel, setSel] = useState(hashId ?? '');
+  const [xtab, setXtab] = useState(hashMode === 'edit' ? 'acc' : 'cards');
+  const [editOnOpen, setEditOnOpen] = useState(hashMode === 'edit');
   const [copied, setCopied] = useState('');
   // تعديل الربط: card:<id> أو receive:<accountId>
   const [edit, setEdit] = useState<string | null>(null);
@@ -131,18 +145,10 @@ export function Cards() {
   }
   const E = edit ? map.find((x) => x.id === edit) : null;
 
-  const today = data?.today ?? '';
-  const docs = (A?.documents ?? []).map((d) => {
-    const n = d.expiry && today ? Math.round((Date.parse(`${d.expiry}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000) : null;
-    const s = n === null ? null : n < 0 ? ['منتهية', 'pill bad'] : n <= 60 ? [`تنتهي خلال ${n} يوماً`, 'pill warn'] : ['سارية', 'pill ok'];
-    return {
-      title: `تم استخدام ${d.type} ${d.holder}`,
-      meta: [d.expiry ? `تنتهي ${d.expiry.split('-').reverse().join('/')}` : 'بدون تاريخ انتهاء', d.note ?? ''].filter(Boolean).join(' · '),
-      hasSt: !!s, st: s?.[0] ?? '', pill: s?.[1] ?? '',
-    };
-  });
-  const note = (A?.notes ?? []).join('\n');
   const cur = TABS.some((t) => t[0] === xtab) ? xtab : 'cards';
+  // تبويب «الحساب»: التعديل وسجل التعديلات بالمنطق المشترك مع صفحات الحسابات
+  const tabAccount: TabAccount | undefined = A && { ...A, status: A.status as AccountStatus, details: A.details as FormValues, cards: A.cards.length };
+  const t = useAccountTab(tabAccount, { active: cur === 'acc', reload, editOnOpen, onEditOpened: () => setEditOnOpen(false) });
 
   /** ينفّذ طلب الحفظ، ويعرض رسالة الخادم داخل النافذة إن رُفض. */
   async function submit(work: () => Promise<string>) {
@@ -194,8 +200,7 @@ export function Cards() {
       edit: () => openEdit(`card:${c.id}`, c.links), editCard: () => openCard(c),
     })),
     addCard: () => openCard(),
-    xd: { none: !docs.length, list: docs, count: docs.length === 0 ? 'لا توجد وثائق' : docs.length === 1 ? 'وثيقة واحدة' : docs.length === 2 ? 'وثيقتان' : `${docs.length} وثائق`, pill: docs.length ? 'pill info' : 'pill neutral' },
-    xn: { has: !!note, none: !note, text: note },
+    t,
     map,
     // تعديل الربط
     isEdit: !!E, editName: E ? `${E.acc} · ${E.item}` : '', noPaypal: !data?.paypal.length,

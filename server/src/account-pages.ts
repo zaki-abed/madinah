@@ -40,10 +40,14 @@ interface AccountRow {
   responsible: string | null;
   details: FormValues;
   currencies: { id: string; currency: string; balance: string }[];
-  documents: { type: string; holder: string; expiry: string | null; note: string | null }[];
+  documents: { id: string; type: string; holder: string; expiry: string | null; note: string | null }[];
   notes: string[];
   supports: { documents: boolean; limits: boolean; cards: boolean };
   cards: number;
+  responsibleId: string | null;
+  addable: string[];
+  hasMovements: boolean;
+  movementsCount: number;
 }
 
 /** حقول «بيانات الحساب» بتسميات قالب الجهة، كما في معاينة نموذج الإضافة. */
@@ -86,14 +90,20 @@ export function registerAccountPages(app: FastifyInstance, pool: Pool): void {
                   FROM v_account_currency_balances b WHERE b.account_id = a.id
                 ), '[]') AS currencies,
                 COALESCE((
-                  SELECT json_agg(json_build_object('type', d.doc_type, 'holder', d.holder_name,
+                  SELECT json_agg(json_build_object('id', d.id, 'type', d.doc_type, 'holder', d.holder_name,
                                                     'expiry', to_char(d.expiry_date, 'YYYY-MM-DD'), 'note', d.note)
                                   ORDER BY d.created_at, d.id)
                   FROM account_documents d WHERE d.account_id = a.id
                 ), '[]') AS documents,
                 COALESCE((SELECT json_agg(n.body ORDER BY n.created_at, n.id) FROM account_notes n WHERE n.account_id = a.id), '[]') AS notes,
                 json_build_object('documents', a.supports_documents, 'limits', a.supports_limits, 'cards', a.supports_cards) AS supports,
-                (SELECT count(*)::int FROM cards c WHERE c.account_id = a.id) AS cards
+                (SELECT count(*)::int FROM cards c WHERE c.account_id = a.id) AS cards,
+                a.responsible_id AS "responsibleId",
+                ARRAY(SELECT x FROM unnest(p.currencies) AS x WHERE NOT EXISTS (SELECT 1 FROM account_currencies ac WHERE ac.account_id = a.id AND ac.currency = x)) AS addable,
+                account_has_movements(a.id) AS "hasMovements",
+                (SELECT count(DISTINCT (l.source_type, l.source_id))::int
+                 FROM ledger_entries l JOIN account_currencies ac ON ac.id = l.account_currency_id
+                 WHERE ac.account_id = a.id) AS "movementsCount"
          FROM accounts a
          JOIN providers p ON p.id = a.provider_id
          LEFT JOIN users u ON u.id = a.responsible_id
@@ -122,6 +132,13 @@ export function registerAccountPages(app: FastifyInstance, pool: Pool): void {
         notes: row.notes,
         supports: row.supports,
         cards: row.cards,
+        // للتعديل من الصفحة: القيم الخام بقالب الجهة، والعملات التي يمكن إضافتها، وهل يُحذف الحساب
+        template: row.template,
+        details: row.details,
+        responsibleId: row.responsibleId,
+        addable: row.addable,
+        hasMovements: row.hasMovements,
+        movementsCount: row.movementsCount,
       })),
       totals: totals.rows,
     };
