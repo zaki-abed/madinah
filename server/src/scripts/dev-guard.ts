@@ -12,20 +12,20 @@ export function assertDevDatabase(connectionString: string): void {
   try {
     url = new URL(connectionString);
   } catch {
-    throw new NotDevDatabaseError('عنوان الاتصال بالقاعدة غير صالح.');
+    throw new NotDevDatabaseError('Invalid database connection URL.');
   }
   const database = decodeURIComponent(url.pathname.replace(/^\//, ''));
   if (database !== DEV_DATABASE) {
     throw new NotDevDatabaseError(
-      `رفض التشغيل: هذا الأمر يعمل فقط على قاعدة التطوير «${DEV_DATABASE}»، والاتصال الحالي إلى «${database}».`,
+      `Refused: this command only runs on the dev database "${DEV_DATABASE}", but the current connection is to "${database}".`,
     );
   }
   if (!LOCAL_HOSTS.includes(url.hostname)) {
     throw new NotDevDatabaseError(
-      `رفض التشغيل: هذا الأمر يعمل فقط على قاعدة محلية على هذا الجهاز، والاتصال الحالي إلى «${url.hostname}».`,
+      `Refused: this command only runs on a local database on this machine, but the current connection is to "${url.hostname}".`,
     );
   }
   if (process.env.NODE_ENV === 'production') {
-    throw new NotDevDatabaseError('رفض التشغيل: هذا الأمر لا يعمل في بيئة الإنتاج.');
+    throw new NotDevDatabaseError('Refused: this command does not run in production.');
   }
 }

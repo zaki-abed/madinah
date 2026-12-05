@@ -21,7 +21,7 @@ async function readMigrationFiles(): Promise<MigrationFile[]> {
   const files: MigrationFile[] = [];
   for (const name of names) {
     const match = FILE_PATTERN.exec(name);
-    if (!match?.[1]) throw new Error(`اسم ملف migration غير صالح: ${name}`);
+    if (!match?.[1]) throw new Error(`Invalid migration file name: ${name}`);
     const sql = await readFile(path.join(migrationsDir, name), 'utf8');
     files.push({
       version: match[1],
@@ -31,7 +31,7 @@ async function readMigrationFiles(): Promise<MigrationFile[]> {
     });
   }
   const versions = new Set(files.map((f) => f.version));
-  if (versions.size !== files.length) throw new Error('يوجد رقم migration مكرر.');
+  if (versions.size !== files.length) throw new Error('Duplicate migration number.');
   return files;
 }
 
@@ -69,7 +69,7 @@ export async function runMigrations(
       if (previous) {
         if (previous.checksum !== file.checksum) {
           throw new Error(
-            `الملف ${file.name} تغيّر بعد تنفيذه. لا يُعدَّل migration قديم: أضف ملفاً جديداً مرقّماً.`,
+            `${file.name} changed after it was applied. Never edit an old migration: add a new numbered file.`,
           );
         }
         continue;
@@ -84,7 +84,7 @@ export async function runMigrations(
         await client.query('COMMIT');
       } catch (error) {
         await client.query('ROLLBACK').catch(() => undefined);
-        throw new Error(`فشل تنفيذ ${file.name}: ${(error as Error).message}`, { cause: error });
+        throw new Error(`Failed to apply ${file.name}: ${(error as Error).message}`, { cause: error });
       }
       applied.push(file.name);
       log(`✓ ${file.name}`);

@@ -13,13 +13,13 @@ import { ask } from './prompt.js';
 
 async function askPassword(): Promise<string> {
   for (;;) {
-    const first = await ask('كلمة مرور الأعضاء التجريبيين الجدد (8 أحرف على الأقل): ', { hidden: true });
+    const first = await ask('Password for the new demo team members (at least 8 characters): ', { hidden: true });
     if (first.length < 8) {
-      console.log('كلمة المرور قصيرة.');
+      console.log('Password is too short.');
       continue;
     }
-    if (first === (await ask('تأكيد كلمة المرور: ', { hidden: true }))) return first;
-    console.log('الكلمتان غير متطابقتين.');
+    if (first === (await ask('Confirm password: ', { hidden: true }))) return first;
+    console.log('Passwords do not match.');
   }
 }
 
@@ -29,17 +29,17 @@ try {
   const pool = createPool(url);
   try {
     const missing = await missingDemoMembers(pool);
-    if (missing.length) console.log(`سيُضاف إلى فريق العمل: ${missing.join('، ')}`);
+    if (missing.length) console.log(`Will be added to the team: ${missing.join(', ')}`);
     // تُطلب في الطرفية. للتشغيل غير التفاعلي تُعطى في متغير البيئة MADINAH_DEMO_PASSWORD (لا تُكتب في أي ملف).
     const password = !missing.length ? '' : (process.env.MADINAH_DEMO_PASSWORD ?? (await askPassword()));
-    if (missing.length && password.length < 8) throw new Error('كلمة المرور يجب ألا تقل عن 8 أحرف.');
+    if (missing.length && password.length < 8) throw new Error('Password must be at least 8 characters.');
     const report = await seedDemo(pool, { password, log: console.log });
     const nothing = !report.members && !report.providers && !report.accounts && !report.operations && !report.customers && !report.offices && !report.officeOps;
-    console.log(nothing ? 'لا جديد: البيانات التجريبية موجودة.' : 'تمت التعبئة.');
+    console.log(nothing ? 'Nothing new: demo data already exists.' : 'Demo data added.');
   } finally {
     await pool.end();
   }
 } catch (error) {
-  console.error(error instanceof NotDevDatabaseError ? error.message : `فشلت التعبئة: ${(error as Error).message}`);
+  console.error(error instanceof NotDevDatabaseError ? error.message : `Seeding failed: ${(error as Error).message}`);
   process.exitCode = 1;
 }

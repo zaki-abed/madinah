@@ -44,9 +44,9 @@ async function main(): Promise<void> {
   const port = Number(process.env.PGPORT ?? 5432);
   const superuser = process.env.PGUSER ?? 'postgres';
 
-  console.log(`الاتصال بـ PostgreSQL على ${host}:${port} بالمستخدم ${superuser}`);
+  console.log(`Connecting to PostgreSQL at ${host}:${port} as ${superuser}`);
   const superPassword =
-    process.env.PGPASSWORD ?? (await ask(`كلمة مرور المستخدم ${superuser}: `, { hidden: true }));
+    process.env.PGPASSWORD ?? (await ask(`Password for user ${superuser}: `, { hidden: true }));
 
   const admin = new pg.Client({ host, port, user: superuser, password: superPassword, database: 'postgres' });
   try {
@@ -54,11 +54,11 @@ async function main(): Promise<void> {
   } catch (error) {
     const code = (error as { code?: string }).code;
     if (code === '28P01') {
-      console.error('\nكلمة المرور غير صحيحة. راجع قسم «قاعدة البيانات» في README.md لطريقة إعادة تعيينها.');
+      console.error('\nWrong password. See the database section in README.md for how to reset it.');
     } else if (code === 'ECONNREFUSED') {
-      console.error('\nتعذّر الاتصال: PostgreSQL لا يعمل على هذا العنوان.');
+      console.error('\nCould not connect: PostgreSQL is not running at this address.');
     } else {
-      console.error(`\nتعذّر الاتصال: ${(error as Error).message}`);
+      console.error(`\nCould not connect: ${(error as Error).message}`);
     }
     process.exit(1);
   }
@@ -79,7 +79,7 @@ async function main(): Promise<void> {
       await admin.query(
         `${verb} ROLE ${role} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD ${admin.escapeLiteral(password)}`,
       );
-      console.log(`✓ الدور ${role}`);
+      console.log(`✓ Role ${role}`);
     }
 
     for (const db of [DEV_DB, TEST_DB]) {
@@ -89,7 +89,7 @@ async function main(): Promise<void> {
       }
       await admin.query(`REVOKE ALL ON DATABASE ${db} FROM PUBLIC`);
       await admin.query(`GRANT CONNECT ON DATABASE ${db} TO ${APP_ROLE}`);
-      console.log(`✓ القاعدة ${db}`);
+      console.log(`✓ Database ${db}`);
     }
   } finally {
     await admin.end();
@@ -111,13 +111,13 @@ async function main(): Promise<void> {
     [...env].map(([key, value]) => `${key}=${value}`).join('\n') +
     '\n';
   writeFileSync(envFilePath, body, { mode: 0o600 });
-  console.log(`✓ كُتبت بيانات الاتصال في ${envFilePath}`);
+  console.log(`✓ Connection settings written to ${envFilePath}`);
 
-  console.log('تنفيذ الـ migrations على madinah_dev:');
+  console.log('Running migrations on madinah_dev:');
   const applied = await runMigrations(env.get('MIGRATION_DATABASE_URL')!, console.log);
-  if (applied.length === 0) console.log('  لا جديد: القاعدة محدّثة.');
+  if (applied.length === 0) console.log('  Nothing new: the database is up to date.');
 
-  console.log('\nتم. الخطوة التالية: npm run create-admin');
+  console.log('\nDone. Next step: npm run create-admin');
 }
 
 await main();

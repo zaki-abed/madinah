@@ -21,7 +21,7 @@ function required(name: string): string {
   const value = process.env[name];
   if (!value) {
     throw new Error(
-      `المتغير ${name} غير معرّف. شغّل الأمر: npm run db:setup (ينشئ ملف .env تلقائياً).`,
+      `${name} is not set. Run: npm run db:setup (creates the .env file automatically).`,
     );
   }
   return value;
