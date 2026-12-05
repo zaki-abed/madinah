@@ -241,6 +241,7 @@ export function registerAccounts(app: FastifyInstance, pool: Pool): void {
       ),
       pool.query(
         `SELECT a.id, a.provider_id AS "providerId", a.name, a.status,
+                json_build_object('documents', a.supports_documents, 'limits', a.supports_limits, 'cards', a.supports_cards) AS supports,
                 CASE WHEN a.status <> 'ACTIVE' THEN (
                   SELECT to_char(h.changed_at AT TIME ZONE 'Asia/Jerusalem', 'DD/MM/YYYY')
                   FROM account_status_history h WHERE h.account_id = a.id ORDER BY h.id DESC LIMIT 1
@@ -541,7 +542,7 @@ export function registerAccounts(app: FastifyInstance, pool: Pool): void {
     return { identifiers: ids.rows, documents: docs.rows };
   });
 
-  // ───────────── تعديل: الاسم، الجهة (لحساب بلا حركات)، وإضافة عملة ─────────────
+  // ───────────── تعديل من نافذة «تعديل» (للحسابات التي بلا صفحة): الاسم وإضافة عملة. الجهة لا تتغير (القرار 29) ─────────────
   app.patch<{ Params: { id: string } }>('/api/accounts/:id', { preHandler: requireAuth }, async (request, reply) => {
     const parsed = updateBody.safeParse(request.body ?? {});
     if (!parsed.success || !uuid.safeParse(request.params.id).success) {
@@ -559,6 +560,7 @@ export function registerAccounts(app: FastifyInstance, pool: Pool): void {
         if (!account) throw new InputError('الحساب غير موجود.');
 
         const provider = await resolveProvider(client, body);
+        if (provider.id !== account.provider_id) throw new InputError('الجهة لا تتغير بعد إضافة الحساب.');
         if (!body.name) throw new InputError('اكتب اسم الحساب.');
         const duplicate = await findDuplicate(client, provider.id, body.name, request.params.id);
         if (duplicate) {
@@ -569,15 +571,11 @@ export function registerAccounts(app: FastifyInstance, pool: Pool): void {
           );
         }
         const additions = readCurrencies(body.addCurrencies, provider);
-        const changed = provider.id !== account.provider_id || body.name !== account.name;
+        const changed = body.name !== account.name;
         if (!changed && additions.length === 0) throw new InputError('لا توجد تعديلات للحفظ.');
 
         if (changed) {
-          await client.query('UPDATE accounts SET provider_id = $2, name = $3 WHERE id = $1', [
-            request.params.id,
-            provider.id,
-            body.name,
-          ]);
+          await client.query('UPDATE accounts SET name = $2 WHERE id = $1', [request.params.id, body.name]);
         }
         const existing = await client.query<{ currency: string }>(
           'SELECT currency FROM account_currencies WHERE account_id = $1',
