@@ -98,6 +98,24 @@ tr.cx a,tr.cx td span[style*="font-weight:600"]{color:#6A7A90 !important}
 .vt{font-size:22px;line-height:30px;font-weight:600;text-align:end}
 .vault{gap:12px;padding:18px 20px}
 .vf{display:flex;flex-direction:column;gap:4px;border-top:1px solid #EDF1F5;padding-top:10px;margin-top:auto}
+.vault{border:0!important;box-shadow:0 1px 2px rgba(20,43,74,.05),0 6px 18px rgba(20,43,74,.06)}
+.vault:hover{box-shadow:0 0 0 2px #16B8A6,0 6px 18px rgba(20,43,74,.08)}
+.vhd{display:flex;align-items:center;gap:10px}
+.vic{flex:none;width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--k);background:color-mix(in srgb,var(--k) 14%,#fff);font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif}
+.vn{display:flex;flex-direction:column;line-height:1.3}
+.vn .vnm{font-size:16px!important;font-weight:700!important;color:#142B4A!important;line-height:22px}
+.vn .vcd{font-size:11px;font-weight:600;color:#6A7A90}
+.vt{font-size:24px!important;line-height:32px!important;font-weight:600;text-align:start!important}
+.vio{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px}
+.vio .up,.vio .dn,.vio .zr{padding:2px 9px;border-radius:999px;font-weight:600}
+.vio .up{background:#E2F4EC;color:#136A43}.vio .dn{background:#FBE7E5;color:#A3291D}.vio .zr{background:#EEF1F5;color:#8795A8}
+.vio b{font-weight:600}
+.vlist{display:flex;flex-direction:column;gap:3px}
+.vr{display:flex;align-items:center;gap:8px;font-size:12px;color:#4A5A70;min-width:0}
+.vr i{width:8px;height:8px;border-radius:3px;flex:none}
+.vr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vr b{margin-inline-start:auto;color:#142B4A;font-size:12px;font-weight:500}
+.vmore{font-size:11px}
 /*DS:start — Madina Design System v1 (layer موحّد، لا تعدّل داخل الصفحة)*/
 :root{--ds-navy:#142B4A;--ds-navy-2:#1C3A60;--ds-ink:#0B1626;--ds-teal:#16B8A6;--ds-teal-ink:#0A5F56;--ds-link:#0E7C70;--ds-amber:#F2B84B;--ds-bg:#F5F7FA;--ds-surface:#fff;--ds-subtle:#F8FAFC;--ds-line:#E1E6EE;--ds-line-2:#EDF1F5;--ds-field:#D3DAE5;--ds-text:#142B4A;--ds-text-2:#4A5A70;--ds-text-3:#8795A8;--ds-ok:#136A43;--ds-ok-bg:#E2F4EC;--ds-bad:#A3291D;--ds-bad-bg:#FBE7E5;--ds-warn:#7A5200;--ds-warn-bg:#FDF0D5;--ds-info:#1F3F66;--ds-info-bg:#E6EEF7;--ds-r-sm:8px;--ds-r-md:10px;--ds-r-lg:12px;--ds-r-xl:16px;--ds-f-ar:'IBM Plex Sans Arabic',Tajawal,system-ui,sans-serif;--ds-f-en:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;--ds-f-num:'IBM Plex Mono',ui-monospace,monospace}
 /* الخطوط */
@@ -216,20 +234,14 @@ tr.cx a,tr.cx td span[style*="font-weight:600"]{color:#6A7A90 !important}
     <div style="flex:1"><h2 class="h2">الخزائن</h2><p class="cap" style="margin:2px 0 0;font-size:13px">الأرصدة الموجودة في الحسابات الآن: مجموع أرصدة حسابات كل عملة كما هي في البنوك والمحافظ والمنصات · لا تشمل الديون ولا الأمانات</p></div>
   </div>
   <section aria-label="الخزائن" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px">
-    <a class="card vault" href="UsdtVault.dc.html">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-weight:600;font-size:16px">خزنة USDT</span><span class="code">USDT</span></div>
-      <div><div class="amt vt">{{usdt.total}}</div><div class="cap" style="margin-top:4px;font-size:12px">التكلفة <span class="amt">10,017.00 USD</span> · متوسط الشراء <span class="amt">5.17%</span></div></div>
-      <sc-if value="{{usdt.hasBal}}" hint-placeholder-val="{{ true }}"><div class="sbar" role="list" aria-label="توزيع الرصيد على الحسابات"><sc-for list="{{usdt.parts}}" as="p" hint-placeholder-count="3"><span class="seg" role="listitem" tabindex="0" style="{{p.style}}" aria-label="{{p.aria}}"><span class="tip"><b>{{p.name}}</b><span class="amt">{{p.bal}}</span><span>{{p.pct}} من الخزنة</span></span></span></sc-for></div></sc-if>
-        <sc-if value="{{usdt.noBal}}" hint-placeholder-val="{{ false }}"><div class="sbar empty" aria-hidden="true"></div><span class="cap">لا يوجد رصيد في حسابات هذه الخزنة</span></sc-if>
-      <div class="vf"><div class="cl"><span>الحسابات</span><span style="color:#142B4A">Binance · Bybit · Kraken</span></div><div class="cl"><span>العدد</span><span style="color:#142B4A">3 حسابات</span></div></div>
-    </a>
-    <sc-for list="{{vaults}}" as="v" hint-placeholder-count="5">
-      <a class="card vault" href="Vault.dc.html">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-weight:600;font-size:16px">{{v.name}}</span><span class="code">{{v.code}}</span></div>
-        <div><div class="amt vt">{{v.total}}</div><div class="cap" style="margin-top:4px;font-size:12px">{{v.sub}}</div></div>
-        <sc-if value="{{v.hasBal}}" hint-placeholder-val="{{ true }}"><div class="sbar" role="list" aria-label="توزيع الرصيد على الحسابات"><sc-for list="{{v.parts}}" as="p" hint-placeholder-count="3"><span class="seg" role="listitem" tabindex="0" style="{{p.style}}" aria-label="{{p.aria}}"><span class="tip"><b>{{p.name}}</b><span class="amt">{{p.bal}}</span><span>{{p.pct}} من الخزنة</span></span></span></sc-for></div></sc-if>
+    <sc-for list="{{vaults}}" as="v" hint-placeholder-count="6">
+      <a class="card vault" href="{{v.href}}">
+        <div class="vhd"><span class="vic" style="{{v.icStyle}}">{{v.sym}}</span><div class="vn"><span class="vnm">{{v.name}}</span><span class="vcd en">{{v.code}}</span></div></div>
+        <div class="amt vt">{{v.total}}</div>
+        <div class="vio"><span class="{{v.inCls}}">↑ <b class="amt">{{v.inAbs}}</b></span><span class="{{v.outCls}}">↓ <b class="amt">{{v.outAbs}}</b></span><span class="cap">هذا الشهر</span></div>
+        <sc-if value="{{v.hasBal}}" hint-placeholder-val="{{ true }}"><div class="sbar" role="list" aria-label="توزيع الرصيد على الحسابات"><sc-for list="{{v.parts}}" as="p" hint-placeholder-count="3"><span class="seg" role="listitem" tabindex="0" style="{{p.style}}" aria-label="{{p.aria}}"><span class="tip"><b>{{p.name}}</b><span class="amt">{{p.bal}}</span><span>{{p.pct}} من الخزنة</span></span></span></sc-for></div>
+          <div class="vlist"><sc-for list="{{v.top}}" as="p" hint-placeholder-count="3"><div class="vr"><i style="{{p.dot}}"></i><span>{{p.name}}</span><b class="amt">{{p.amt}}</b></div></sc-for><sc-if value="{{v.hasMore}}" hint-placeholder-val="{{ false }}"><span class="cap vmore">{{v.more}}</span></sc-if></div></sc-if>
         <sc-if value="{{v.noBal}}" hint-placeholder-val="{{ false }}"><div class="sbar empty" aria-hidden="true"></div><span class="cap">لا يوجد رصيد في حسابات هذه الخزنة</span></sc-if>
-        <div class="vf"><div class="cl"><span>دخل الشهر</span><b style="{{v.inC}}">{{v.in}}</b></div><div class="cl"><span>خرج الشهر</span><b style="{{v.outC}}">{{v.out}}</b></div></div>
       </a>
     </sc-for>
   </section>
@@ -338,7 +350,20 @@ class Component extends DCLogic {
       return { total: fmt(total) + ' ' + code, parts: parts, hasBal: base > 0, noBal: !(base > 0) };
     };
     var z0 = function (x) { return /^[+−-]?0\.00$/.test(x) ? '0.00' : x; };
-    var vault = function (o) { o.in = z0(o.in); o.out = z0(o.out); o.inC = o.in === '0.00' ? 'color:#8795A8' : 'color:#136A43'; o.outC = o.out === '0.00' ? 'color:#8795A8' : 'color:#A3291D'; var r = share(o.code, o.accounts); o.total = r.total; o.parts = r.parts; o.hasBal = r.hasBal; o.noBal = r.noBal; return o; };
+    var CUR = { ILS: ['₪', '#16B8A6'], USD: ['$', '#1F9D6A'], USDT: ['₮', '#E0A12B'], EGP: ['ج.م', '#C0563F'], JOD: ['د.أ', '#B7791F'], EUR: ['€', '#3D6FB6'] };
+    var vault = function (o) {
+      o.in = z0(o.in); o.out = z0(o.out);
+      var zi = /^[+−-]?0\.00$/.test(o.in), zo = /^[+−-]?0\.00$/.test(o.out);
+      o.inAbs = String(o.in).replace(/^[+−-]/, ''); o.outAbs = String(o.out).replace(/^[+−-]/, '');
+      o.inCls = zi ? 'zr' : 'up'; o.outCls = zo ? 'zr' : 'dn';
+      var cm = o.paypal ? ['P', '#2F5EA8'] : (CUR[o.code] || ['¤', '#6E86A8']); o.sym = cm[0]; o.icStyle = '--k:' + cm[1] + (cm[0].length > 1 ? ';font-size:13px' : '');
+      o.href = o.href || 'Vault.dc.html';
+      var r = share(o.code, o.accounts); o.total = r.total; o.parts = r.parts; o.hasBal = r.hasBal; o.noBal = r.noBal;
+      var shown = o.accounts.filter(function (x) { return x.bal > 0; });
+      o.top = shown.slice(0, 3).map(function (x) { return { name: x.name, amt: fmt(x.bal), dot: 'background:' + x.color }; });
+      o.hasMore = shown.length > 3; o.more = shown.length > 3 ? (shown.length - 3 === 1 ? 'وحساب آخر' : 'و' + (shown.length - 3) + ' حسابات أخرى') : '';
+      return o;
+    };
     var TR = [{"id":"TR-1066","time":"13:40","int":false,"fName":"أبو سليم","fKind":"زبون عابر","fPt":"walk","tName":"أبو سليم","tKind":"زبون عابر","tPt":"walk","inAmt":"1,200.00 ILS","inAcc":"بنك فلسطين – هبة (ILS)","outAmt":"330.00 USD","outAcc":"بنك فلسطين – كرم (USD)","debt":""},{"id":"TR-1065","time":"13:05","int":false,"fName":"محمد أبو حامدة","fKind":"مكتب","fPt":"office","tName":"محمد أبو حامدة","tKind":"مكتب","tPt":"office","inAmt":"900.00 USD","inAcc":"PayPal – زكي","outAmt":"900.00 USD","outAcc":"رصيد المكتب","debt":""},{"id":"TR-1064","time":"12:20","int":false,"fName":"أبو محمد السقا","fKind":"زبون مسجّل","fPt":"customer","tName":"أبو محمد السقا","tKind":"زبون مسجّل","tPt":"customer","inAmt":"4,000.00 ILS","inAcc":"بنك فلسطين – أحمد (ILS)","outAmt":"1,100.00 USD","outAcc":"بنك فلسطين – أحمد (USD)","debt":""},{"id":"TR-1063","time":"11:45","int":false,"fName":"أبو كريم – مكتب القاسم","fKind":"مكتب","fPt":"office","tName":"أبو كريم – مكتب القاسم","tKind":"مكتب","tPt":"office","inAmt":"600.00 USDT","inAcc":"Bybit","outAmt":"585.00 USDT","outAcc":"Kraken · ربح صافي 15","debt":""},{"id":"TR-1062","time":"11:20","int":false,"fName":"أبو كريم – مكتب القاسم","fKind":"مكتب","fPt":"office","tName":"أبو كريم – مكتب القاسم","tKind":"مكتب","tPt":"office","inAmt":"1,000.00 USDT","inAcc":"Binance","outAmt":"950.00 USDT","outAcc":"Bybit · ربح صافي 50","debt":""},{"id":"NT-0224","time":"10:55","int":true,"fName":"حساب المكتب","fKind":"USD","fPt":"","tName":"حساب المكتب","tKind":"USD","tPt":"","inAmt":"1,000.00 USD","inAcc":"PayPal – زكي","outAmt":"980.00 USD","outAcc":"بنك فلسطين – أحمد (USD)","debt":""},{"id":"TR-1061","time":"10:30","int":false,"fName":"محمد أبو حامدة","fKind":"مكتب","fPt":"office","tName":"يوسف ن.","tKind":"زبون عابر","tPt":"walk","inAmt":"1,500.00 USD","inAcc":"PayPal – زكي","outAmt":"1,500.00 USD","outAcc":"رصيد المكتب","debt":""},{"id":"TR-1060","time":"09:48","int":false,"fName":"علاء منصور","fKind":"زبون مسجّل · لم نستلم","fPt":"customer","tName":"علاء منصور","tKind":"زبون مسجّل","tPt":"customer","inAmt":"—","inAcc":"سُجّل ديناً","outAmt":"800.00 USD","outAcc":"بنك فلسطين – كرم (USD)","debt":"عليها دين 800 USD"},{"id":"TR-1059","time":"09:15","int":false,"fName":"سامر خليل","fKind":"زبون مسجّل","fPt":"customer","tName":"سامر خليل","tKind":"زبون مسجّل","tPt":"customer","inAmt":"15,000.00 EGP","inAcc":"فودافون كاش 1","outAmt":"300.00 USD","outAcc":"بنك فلسطين – أحمد (USD)","debt":""},{"id":"TR-1058","time":"08:40","int":false,"fName":"منى الحلو","fKind":"زبون مسجّل","fPt":"customer","tName":"منى الحلو","tKind":"زبون مسجّل","tPt":"customer","inAmt":"250.00 USD","inAcc":"PayPal – زكي","outAmt":"12,400.00 EGP","outAcc":"إنستاباي 1","debt":""}];
     TR.sort(function (x, y) { return x.time < y.time ? 1 : -1; });
     var cT = TR.filter(function (t) { return t.id === st.cId; })[0];
@@ -422,25 +447,22 @@ class Component extends DCLogic {
       iaMore: IA.length > 3, iaExp: st.iaAll ? 'true' : 'false', iaMoreText: st.iaAll ? 'عرض أقل' : 'عرض كل التذكيرات (' + IA.length + ')', iaToggle: function () { self.setState({ iaAll: !st.iaAll }); },
       capital: CAP, limAccs: limAccs, limMore: !st.limAcc && LF.length > 5, limMoreText: st.limAll ? 'عرض أقل' : 'عرض كل الحسابات (' + LF.length + ')', limEmpty: !LF.length,
       platChips: platChips, accOpts: byPlat.map(function (a) { return a.name; }), limAcc: st.limAcc, onLimAcc: function (e) { self.setState({ limAcc: e.target.value }); }, toggleLims: function () { self.setState({ limAll: !st.limAll }); },
-      usdt: share('USDT', [
-        { name: 'Binance', bal: 6000, color: '#16B8A6' },
-        { name: 'Bybit', bal: 3000, color: '#B9E9E3' },
-        { name: 'Kraken', bal: 1500, color: '#F2B84B' }
-      ]),
       vaults: [
+        vault({ name: 'خزنة USDT', code: 'USDT', href: 'UsdtVault.dc.html', in: '+2,600.00', out: '−1,535.00', accounts: [
+          { name: 'Binance', bal: 6000, color: '#142B4A' }, { name: 'Bybit', bal: 3000, color: '#16B8A6' }, { name: 'Kraken', bal: 1500, color: '#7FA3C9' } ] }),
         vault({ name: 'خزنة الشيكل', code: 'ILS', sub: '3 حسابات بنك فلسطين · 4 محافظ فلسطينية', in: '+42,000.00', out: '−31,500.00', note: '', accounts: [
           { name: 'بنك فلسطين – حساب أحمد', bal: 40000, color: '#142B4A' }, { name: 'بنك فلسطين – حساب كرم', bal: 30000, color: '#16B8A6' }, { name: 'بنك فلسطين – حساب هبة', bal: 30000, color: '#7FA3C9' },
           { name: 'JAWWAL Pay – محفظة أحمد', bal: 8000, color: '#F2B84B' }, { name: 'PalPay – محفظة أحمد', bal: 6500, color: '#0E7C70' }, { name: 'JAWWAL Pay – محفظة كرم', bal: 5000, color: '#B9E9E3' }, { name: 'Maalchat – محفظة هبة', bal: 3000, color: '#9FB0C6' } ] }),
-        vault({ name: 'خزنة الدولار', code: 'USD', sub: 'البنوك وCash Plus والمحافظ الفلسطينية · بدون PayPal', in: '+18,200.00', out: '−14,950.00', note: '', accounts: [
+        vault({ name: 'خزنة الدولار', code: 'USD', sub: 'البنوك والمحافظ الفلسطينية · بدون PayPal', in: '+18,200.00', out: '−14,950.00', note: '', accounts: [
           { name: 'بنك فلسطين – حساب أحمد', bal: 10000, color: '#142B4A' }, { name: 'بنك فلسطين – حساب كرم', bal: 8500, color: '#16B8A6' }, { name: 'بنك فلسطين – حساب هبة', bal: 6000, color: '#7FA3C9' }, { name: 'بنك فلسطين – حساب المكتب', bal: 3200, color: '#F2B84B' },
-          { name: 'البنك العربي – حساب المكتب', bal: 2000, color: '#0E7C70' }, { name: 'المحافظ الفلسطينية', bal: 3500, color: '#B9E9E3' }, { name: 'Cash Plus – محفظة Cash Plus', bal: 0, color: '#9FB0C6' } ] }),
-        vault({ name: 'خزنة الدينار', code: 'JOD', sub: 'حساب واحد · Cash Plus', in: '+0.00', out: '−0.00', note: '', accounts: [
-          { name: 'Cash Plus – محفظة Cash Plus', bal: 2000, color: '#142B4A' } ] }),
+          { name: 'البنك العربي – حساب المكتب', bal: 2000, color: '#0E7C70' }, { name: 'المحافظ الفلسطينية', bal: 3500, color: '#B9E9E3' } ] }),
+        vault({ name: 'خزنة الدينار', code: 'JOD', sub: 'بنك فلسطين', in: '+0.00', out: '−0.00', note: '', accounts: [
+          { name: 'بنك فلسطين – حساب أحمد', bal: 2000, color: '#142B4A' } ] }),
         vault({ name: 'خزنة الجنيه', code: 'EGP', sub: '2 Vodafone Cash · 1 InstaPay', in: '+164,000.00', out: '−150,000.00', note: '', accounts: [
           { name: 'Vodafone Cash – محفظة أحمد', bal: 30000, color: '#142B4A' }, { name: 'Vodafone Cash – محفظة إضافية', bal: 25000, color: '#16B8A6' }, { name: 'InstaPay – إنستاباي 1', bal: 15000, color: '#F2B84B' } ] }),
         vault({ name: 'خزنة اليورو', code: 'EUR', sub: 'Wise · Revolut', in: '+2,000.00', out: '−1,200.00', note: '', accounts: [
           { name: 'Wise', bal: 6000, color: '#142B4A' }, { name: 'Revolut', bal: 4000, color: '#16B8A6' } ] }),
-        vault({ name: 'خزنة PayPal', code: 'USD', sub: 'حسابا PayPal', in: '+9,850.00', out: '−8,005.00', note: '', accounts: [
+        vault({ name: 'خزنة PayPal', code: 'USD', paypal: true, sub: 'حسابا PayPal', in: '+9,850.00', out: '−8,005.00', note: '', accounts: [
           { name: 'PayPal – حساب زكي', bal: 4180, color: '#142B4A' }, { name: 'PayPal – حساب المكتب', bal: 2500, color: '#16B8A6' } ] })
       ],
       trCount: TR.length + ' حركة اليوم',

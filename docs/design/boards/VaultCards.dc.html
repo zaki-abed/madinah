@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مقارنة أشكال كارد الخزائن</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+.wrap{direction:rtl;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:#142B4A;padding:36px 40px 44px;display:flex;flex-direction:column;gap:22px;font-size:15px;line-height:1.6}
+.wrap h1{margin:0;font-size:28px;line-height:40px;font-weight:700}
+.sub{color:#4A5A70;margin:4px 0 0}
+.amt{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.en{font-family:'IBM Plex Sans',sans-serif;direction:ltr;unicode-bidi:isolate}
+.cap{font-size:12px;color:#4A5A70}
+.pv{border:1px solid #E1E6EE;border-radius:20px;overflow:hidden}
+.pv-h{display:flex;gap:12px;align-items:flex-start;padding:14px 20px;background:#fff;border-bottom:1px solid #E1E6EE}
+.pv-h h2{margin:0;font-size:17px;line-height:26px;font-weight:700}
+.pv-h p{margin:2px 0 0;font-size:13px;color:#4A5A70}
+.tag{flex:none;width:32px;height:32px;border-radius:10px;background:#142B4A;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.pg{padding:20px;background:#F5F7FA}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g1{display:flex;flex-direction:column;gap:8px}
+.up{color:#136A43}.dn{color:#A3291D}
+.sb,.sbar{display:flex;height:8px;gap:2px}
+.sb span,.sbar span{height:100%}
+.sb span:first-child,.sbar span:first-child{border-radius:0 999px 999px 0}
+.sb span:last-child,.sbar span:last-child{border-radius:999px 0 0 999px}
+/* الحالي */
+.card{background:#fff;border:1px solid #E1E6EE;border-radius:20px}
+.vault{display:flex;flex-direction:column;gap:12px;padding:18px 20px;text-decoration:none;color:#142B4A}
+.code{font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:#EEF1F5}
+.vt{font-size:22px;line-height:30px;font-weight:600;text-align:end}
+.vf{display:flex;flex-direction:column;gap:4px;border-top:1px solid #EDF1F5;padding-top:10px}
+.cl{display:flex;justify-content:space-between;font-size:13px;color:#4A5A70}
+.cl b{font-family:'IBM Plex Mono',monospace;font-weight:500;direction:ltr}
+/* ١ بطاقة بنكية */
+.ca{position:relative;overflow:hidden;border-radius:20px;padding:18px 20px;min-height:170px;display:flex;flex-direction:column;gap:10px;color:#fff;background:linear-gradient(140deg,#142B4A 0%,#1F4470 70%,#24507F 100%)}
+.ca::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--k)}
+.ca-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.ca-n{font-size:15px;font-weight:600;color:#D6DEE8}
+.ca-c{font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.12);color:#fff}
+.ca-t{font-size:28px;line-height:38px;font-weight:600;text-align:start;position:relative;z-index:1}
+.ca-io{display:flex;gap:16px;font-size:12px;color:#9FB0C6;position:relative;z-index:1}
+.ca-io b{display:block;font-size:13px;color:#fff}
+.ca-io span:first-child b{color:#6EE7B7}.ca-io span:last-child b{color:#FF9C92}
+.ca-bar{display:flex;gap:3px;height:5px;margin-top:auto;position:relative;z-index:1}
+.ca-bar span{background:rgba(255,255,255,.55);border-radius:999px}
+.ca-bar span:nth-child(2){background:rgba(255,255,255,.32)}.ca-bar span:nth-child(3){background:rgba(255,255,255,.18)}
+.ca-sym{position:absolute;inset-inline-end:-6px;bottom:-34px;font-size:150px;line-height:1;font-weight:700;color:rgba(255,255,255,.06);font-family:'IBM Plex Sans',sans-serif}
+/* ٢ أيقونة العملة وقائمة الحسابات */
+.cbx{background:#fff;border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(20,43,74,.05),0 6px 18px rgba(20,43,74,.05)}
+.cb-h{display:flex;align-items:center;gap:10px}
+.cb-h>div{display:flex;flex-direction:column;line-height:1.3}
+.cb-ic{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--k);background:color-mix(in srgb,var(--k) 14%,#fff)}
+.cb-t{font-size:26px;line-height:34px;font-weight:600;text-align:start}
+.cb-io{display:flex;align-items:center;gap:8px;font-size:13px}
+.cb-io .up,.cb-io .dn{padding:2px 9px;border-radius:999px;font-weight:600}
+.cb-io .up{background:#E2F4EC}.cb-io .dn{background:#FBE7E5}
+.cb-io b{font-weight:600}
+.cb-list{display:flex;flex-direction:column;gap:4px}
+.cb-r{display:flex;align-items:center;gap:8px;font-size:12px;color:#4A5A70}
+.cb-r i{width:8px;height:8px;border-radius:3px;flex:none}
+.cb-r b{margin-inline-start:auto;color:#142B4A;font-size:12px}
+/* ٣ صفوف أفقية */
+.cc{display:grid;grid-template-columns:44px 170px 1fr 150px 190px 16px;align-items:center;gap:16px;background:#fff;border-radius:16px;padding:12px 18px;border:1px solid #E1E6EE}
+.cc-ic{width:44px;height:44px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#fff;background:var(--k)}
+.cc-n{display:flex;flex-direction:column;line-height:1.35}
+.cc-io{display:flex;flex-direction:column;font-size:12px;text-align:start}
+.cc-t{font-size:20px;font-weight:600;text-align:start}
+.cc-t small{font-size:12px;color:#4A5A70;font-weight:500}
+.cc-go{font-size:22px;color:#9FB0C6}
+/* ٤ مع منحنى الرصيد */
+.cd{background:#fff;border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;border:1px solid #E1E6EE;border-top:3px solid var(--k)}
+.cd-h{display:flex;align-items:center;gap:8px}
+.cd-dot{width:10px;height:10px;border-radius:999px;background:var(--k)}
+.cd-c{margin-inline-start:auto;font-size:12px;font-weight:600;color:#4A5A70}
+.cd-mid{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.cd-t{font-size:26px;line-height:34px;font-weight:600}
+.spark{width:120px;height:36px}
+.cd-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid #EDF1F5;padding-top:10px}
+.cd-f>div{display:flex;flex-direction:column}
+.cd-f b{font-size:14px;font-weight:600;text-align:start}
+.note{background:#F5F7FA;border-radius:12px;padding:12px 16px;font-size:13px;color:#3A4A60}
+</style>
+</helmet>
+<div class="wrap">
+  <header><h1>مقارنة أشكال كارد الخزائن</h1><p class="sub">نفس خزائن لوحة التحكم (الشيكل، الدولار، USDT) بأربعة أشكال جديدة، والحالي للمقارنة.</p></header>
+<section class="pv"><div class="pv-h"><span class="tag">٠</span><div><h2>الحالي</h2><p>كارد أبيض: الاسم والرمز، المجموع، شريط توزيع، ودخل وخرج الشهر.</p></div></div><div class="pg"><div class="g3"><a class="card vault"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-weight:600;font-size:16px">خزنة الشيكل</span><span class="code">ILS</span></div>
+<div><div class="amt vt">100,000.00 ILS</div></div><div class="sbar"><span style="width:40%;background:#142B4A"></span><span style="width:30%;background:#6E86A8"></span><span style="width:30%;background:#B8C4D4"></span></div>
+<div class="vf"><div class="cl"><span>دخل الشهر</span><b style="color:#136A43">+12,400.00</b></div><div class="cl"><span>خرج الشهر</span><b style="color:#A3291D">−8,150.00</b></div></div></a><a class="card vault"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-weight:600;font-size:16px">خزنة الدولار</span><span class="code">USD</span></div>
+<div><div class="amt vt">21,730.00 USD</div></div><div class="sbar"><span style="width:42%;background:#142B4A"></span><span style="width:18%;background:#6E86A8"></span><span style="width:40%;background:#B8C4D4"></span></div>
+<div class="vf"><div class="cl"><span>دخل الشهر</span><b style="color:#136A43">+5,300.00</b></div><div class="cl"><span>خرج الشهر</span><b style="color:#A3291D">−3,920.00</b></div></div></a><a class="card vault"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-weight:600;font-size:16px">خزنة USDT</span><span class="code">USDT</span></div>
+<div><div class="amt vt">10,500.00 USDT</div></div><div class="sbar"><span style="width:57%;background:#142B4A"></span><span style="width:29%;background:#6E86A8"></span><span style="width:14%;background:#B8C4D4"></span></div>
+<div class="vf"><div class="cl"><span>دخل الشهر</span><b style="color:#136A43">+2,600.00</b></div><div class="cl"><span>خرج الشهر</span><b style="color:#A3291D">−1,535.00</b></div></div></a></div></div></section><section class="pv"><div class="pv-h"><span class="tag">١</span><div><h2>بطاقة بنكية</h2><p>كل خزنة كأنها بطاقة كحلية، رمز العملة كبير وخفيف بالخلفية، وخط بلون العملة على الطرف.</p></div></div><div class="pg"><div class="g3"><div class="ca" style="--k:#16B8A6"><div class="ca-top"><span class="ca-n">خزنة الشيكل</span><span class="ca-c en">ILS</span></div>
+<b class="amt ca-t">100,000.00</b>
+<div class="ca-io"><span>دخل الشهر <b class="amt">+12,400.00</b></span><span>خرج الشهر <b class="amt">−8,150.00</b></span></div>
+<div class="ca-bar"><span style="width:40%"></span><span style="width:30%"></span><span style="width:30%"></span></div>
+<span class="ca-sym" aria-hidden="true">₪</span></div><div class="ca" style="--k:#1F9D6A"><div class="ca-top"><span class="ca-n">خزنة الدولار</span><span class="ca-c en">USD</span></div>
+<b class="amt ca-t">21,730.00</b>
+<div class="ca-io"><span>دخل الشهر <b class="amt">+5,300.00</b></span><span>خرج الشهر <b class="amt">−3,920.00</b></span></div>
+<div class="ca-bar"><span style="width:42%"></span><span style="width:18%"></span><span style="width:40%"></span></div>
+<span class="ca-sym" aria-hidden="true">$</span></div><div class="ca" style="--k:#E0A12B"><div class="ca-top"><span class="ca-n">خزنة USDT</span><span class="ca-c en">USDT</span></div>
+<b class="amt ca-t">10,500.00</b>
+<div class="ca-io"><span>دخل الشهر <b class="amt">+2,600.00</b></span><span>خرج الشهر <b class="amt">−1,535.00</b></span></div>
+<div class="ca-bar"><span style="width:57%"></span><span style="width:29%"></span><span style="width:14%"></span></div>
+<span class="ca-sym" aria-hidden="true">₮</span></div></div></div></section><section class="pv"><div class="pv-h"><span class="tag">٢</span><div><h2>أيقونة العملة وقائمة الحسابات</h2><p>دائرة برمز العملة، دخل وخرج كشارات، وتحت الشريط أسماء الحسابات وأرصدتها مباشرة.</p></div></div><div class="pg"><div class="g3"><div class="cbx"><div class="cb-h"><span class="cb-ic" style="--k:#16B8A6">₪</span><div><b>خزنة الشيكل</b><span class="cap en">ILS</span></div></div>
+<b class="amt cb-t">100,000.00</b>
+<div class="cb-io"><span class="up">↑ <b class="amt">12,400.00</b></span><span class="dn">↓ <b class="amt">8,150.00</b></span><span class="cap">هذا الشهر</span></div>
+<div class="sb"><span style="width:40%;background:#142B4A"></span><span style="width:30%;background:#6E86A8"></span><span style="width:30%;background:#B8C4D4"></span></div><div class="cb-list"><div class="cb-r"><i style="background:#142B4A"></i><span>بنك فلسطين – أحمد</span><b class="amt">40,000</b></div><div class="cb-r"><i style="background:#6E86A8"></i><span>بنك فلسطين – كرم</span><b class="amt">30,000</b></div><div class="cb-r"><i style="background:#B8C4D4"></i><span>بنك فلسطين – هبة</span><b class="amt">30,000</b></div></div></div><div class="cbx"><div class="cb-h"><span class="cb-ic" style="--k:#1F9D6A">$</span><div><b>خزنة الدولار</b><span class="cap en">USD</span></div></div>
+<b class="amt cb-t">21,730.00</b>
+<div class="cb-io"><span class="up">↑ <b class="amt">5,300.00</b></span><span class="dn">↓ <b class="amt">3,920.00</b></span><span class="cap">هذا الشهر</span></div>
+<div class="sb"><span style="width:42%;background:#142B4A"></span><span style="width:18%;background:#6E86A8"></span><span style="width:40%;background:#B8C4D4"></span></div><div class="cb-list"><div class="cb-r"><i style="background:#142B4A"></i><span>بنك فلسطين – المكتب</span><b class="amt">9,200</b></div><div class="cb-r"><i style="background:#6E86A8"></i><span>بنك فلسطين – أحمد</span><b class="amt">3,850</b></div><div class="cb-r"><i style="background:#B8C4D4"></i><span>KAST</span><b class="amt">8,680</b></div></div></div><div class="cbx"><div class="cb-h"><span class="cb-ic" style="--k:#E0A12B">₮</span><div><b>خزنة USDT</b><span class="cap en">USDT</span></div></div>
+<b class="amt cb-t">10,500.00</b>
+<div class="cb-io"><span class="up">↑ <b class="amt">2,600.00</b></span><span class="dn">↓ <b class="amt">1,535.00</b></span><span class="cap">هذا الشهر</span></div>
+<div class="sb"><span style="width:57%;background:#142B4A"></span><span style="width:29%;background:#6E86A8"></span><span style="width:14%;background:#B8C4D4"></span></div><div class="cb-list"><div class="cb-r"><i style="background:#142B4A"></i><span>Binance</span><b class="amt">6,000</b></div><div class="cb-r"><i style="background:#6E86A8"></i><span>Bybit</span><b class="amt">3,000</b></div><div class="cb-r"><i style="background:#B8C4D4"></i><span>Kraken</span><b class="amt">1,500</b></div></div></div></div></div></section><section class="pv"><div class="pv-h"><span class="tag">٣</span><div><h2>صفوف أفقية</h2><p>كل خزنة سطر واحد: أيقونة، اسم، توزيع، دخل وخرج، والمجموع. مضغوط ومريح لما تكثر العملات.</p></div></div><div class="pg"><div class="g1"><div class="cc"><span class="cc-ic" style="--k:#16B8A6">₪</span><div class="cc-n"><b>خزنة الشيكل</b><span class="cap">3 حسابات</span></div>
+<div class="cc-bar"><div class="sb"><span style="width:40%;background:#142B4A"></span><span style="width:30%;background:#6E86A8"></span><span style="width:30%;background:#B8C4D4"></span></div></div><div class="cc-io"><span class="up amt">+12,400.00</span><span class="dn amt">−8,150.00</span></div><b class="amt cc-t">100,000.00 <small>ILS</small></b><span class="cc-go" aria-hidden="true">‹</span></div><div class="cc"><span class="cc-ic" style="--k:#1F9D6A">$</span><div class="cc-n"><b>خزنة الدولار</b><span class="cap">3 حسابات</span></div>
+<div class="cc-bar"><div class="sb"><span style="width:42%;background:#142B4A"></span><span style="width:18%;background:#6E86A8"></span><span style="width:40%;background:#B8C4D4"></span></div></div><div class="cc-io"><span class="up amt">+5,300.00</span><span class="dn amt">−3,920.00</span></div><b class="amt cc-t">21,730.00 <small>USD</small></b><span class="cc-go" aria-hidden="true">‹</span></div><div class="cc"><span class="cc-ic" style="--k:#E0A12B">₮</span><div class="cc-n"><b>خزنة USDT</b><span class="cap">3 حسابات</span></div>
+<div class="cc-bar"><div class="sb"><span style="width:57%;background:#142B4A"></span><span style="width:29%;background:#6E86A8"></span><span style="width:14%;background:#B8C4D4"></span></div></div><div class="cc-io"><span class="up amt">+2,600.00</span><span class="dn amt">−1,535.00</span></div><b class="amt cc-t">10,500.00 <small>USDT</small></b><span class="cc-go" aria-hidden="true">‹</span></div></div></div></section><section class="pv"><div class="pv-h"><span class="tag">٤</span><div><h2>مع منحنى الرصيد</h2><p>المجموع ومعه منحنى صغير لحركة رصيد الخزنة خلال الشهر، وخط علوي بلون العملة.</p></div></div><div class="pg"><div class="g3"><div class="cd" style="--k:#16B8A6"><div class="cd-h"><span class="cd-dot"></span><b>خزنة الشيكل</b><span class="cd-c en">ILS</span></div>
+<div class="cd-mid"><b class="amt cd-t">100,000.00</b><svg class="spark" viewBox="0 0 140 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0,30 L20,26 L40,28 L60,20 L80,22 L100,14 L120,16 L140,10 L140,36 L0,36 Z" fill="var(--k)" opacity=".12"/><path d="M0,30 L20,26 L40,28 L60,20 L80,22 L100,14 L120,16 L140,10" fill="none" stroke="var(--k)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="cd-f"><div><span class="cap">دخل الشهر</span><b class="amt up">+12,400.00</b></div><div><span class="cap">خرج الشهر</span><b class="amt dn">−8,150.00</b></div></div></div><div class="cd" style="--k:#1F9D6A"><div class="cd-h"><span class="cd-dot"></span><b>خزنة الدولار</b><span class="cd-c en">USD</span></div>
+<div class="cd-mid"><b class="amt cd-t">21,730.00</b><svg class="spark" viewBox="0 0 140 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0,22 L20,24 L40,18 L60,20 L80,16 L100,18 L120,12 L140,14 L140,36 L0,36 Z" fill="var(--k)" opacity=".12"/><path d="M0,22 L20,24 L40,18 L60,20 L80,16 L100,18 L120,12 L140,14" fill="none" stroke="var(--k)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="cd-f"><div><span class="cap">دخل الشهر</span><b class="amt up">+5,300.00</b></div><div><span class="cap">خرج الشهر</span><b class="amt dn">−3,920.00</b></div></div></div><div class="cd" style="--k:#E0A12B"><div class="cd-h"><span class="cd-dot"></span><b>خزنة USDT</b><span class="cd-c en">USDT</span></div>
+<div class="cd-mid"><b class="amt cd-t">10,500.00</b><svg class="spark" viewBox="0 0 140 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0,28 L20,24 L40,26 L60,18 L80,20 L100,12 L120,14 L140,8 L140,36 L0,36 Z" fill="var(--k)" opacity=".12"/><path d="M0,28 L20,24 L40,26 L60,18 L80,20 L100,12 L120,14 L140,8" fill="none" stroke="var(--k)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="cd-f"><div><span class="cap">دخل الشهر</span><b class="amt up">+2,600.00</b></div><div><span class="cap">خرج الشهر</span><b class="amt dn">−1,535.00</b></div></div></div></div></div></section>
+  <div class="note">ألوان العملات مقترحة: الشيكل تركوازي، الدولار أخضر، USDT ذهبي. المنحنى في (٤) يحتاج حساب رصيد الخزنة يومياً من القيود (ممكن، لكنه إضافة).</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

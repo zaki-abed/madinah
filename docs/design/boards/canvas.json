@@ -413,6 +413,16 @@
       "w": 1440,
       "x": 1520,
       "y": 0
+    },
+    "VaultCards.dc.html": {
+      "expand": "fill",
+      "h": 2000,
+      "is_interactive": true,
+      "page": "identity",
+      "title": "مقارنة أشكال كارد الخزائن",
+      "w": 1440,
+      "x": 1520,
+      "y": 1440
     }
   },
   "createdOnFiles": {
@@ -486,7 +496,8 @@
     "Providers.dc.html",
     "Team.dc.html",
     "Expenses.dc.html",
-    "CardStyles.dc.html"
+    "CardStyles.dc.html",
+    "VaultCards.dc.html"
   ],
   "pages": [
     {
