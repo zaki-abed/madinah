@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مقارنة أشكال الكارد</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+.wrap{direction:rtl;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:#142B4A;padding:36px 40px 44px;display:flex;flex-direction:column;gap:24px;font-size:15px;line-height:1.6}
+.wrap h1{margin:0;font-size:28px;line-height:40px;font-weight:700}
+.sub{color:#4A5A70;margin:4px 0 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.amt{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.en{font-family:'IBM Plex Sans',sans-serif;direction:ltr;unicode-bidi:isolate}
+.pv{border:1px solid #E1E6EE;border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.pv-h{display:flex;gap:12px;align-items:flex-start;padding:16px 20px;background:#fff;border-bottom:1px solid #E1E6EE}
+.pv-h h2{margin:0;font-size:18px;line-height:26px;font-weight:700}
+.pv-h p{margin:2px 0 0;font-size:13px;color:#4A5A70}
+.tag{flex:none;width:32px;height:32px;border-radius:10px;background:#142B4A;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.pg{padding:22px;display:flex;flex-direction:column;gap:16px;background:#F5F7FA;flex:1}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cd{background:#fff}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px 0}
+.ct{font-size:14px;font-weight:700}
+.ch a{font-size:13px;font-weight:600;color:#0E7C70;text-decoration:none}
+.cb{padding:8px 18px 16px;display:flex;flex-direction:column;gap:8px}
+.cb.nopad{padding:6px 0 4px}
+.big{font-size:24px;line-height:34px;font-weight:600;text-align:start}
+.big small{font-size:13px;color:#4A5A70;font-weight:500}
+.io{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#4A5A70}
+.io b{font-size:13px}
+.in{color:#136A43}.out{color:#A3291D}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:600}
+.ok{background:#E2F4EC;color:#136A43}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:9px 16px;border-top:1px solid #EDF1F5}
+td.n{text-align:left}
+.id{font-weight:600;color:#3A4A60}
+.cd{overflow:hidden}
+.sts{display:flex}
+.st{flex:1;display:flex;flex-direction:column;gap:2px;padding:12px 20px 14px;border-top:3px solid var(--c)}
+.st+.st{border-inline-start:1px solid #EDF1F5}
+.st b.amt{font-size:22px;line-height:30px;font-weight:600;text-align:start}
+.cap{font-size:12px;color:#4A5A70}
+.dot{display:inline-block;width:8px;height:8px;border-radius:999px;background:var(--c);margin-inline-end:6px;vertical-align:middle}
+.tb{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #EDF1F5}
+.q{flex:1;height:32px;border:1px solid #E1E6EE;border-radius:9px;padding:0 10px;display:flex;align-items:center;font-size:12px;color:#9FB0C6;background:#fff}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:9px;background:#EEF1F5}
+.seg b{font-size:12px;font-weight:600;padding:3px 9px;border-radius:7px;color:#3A4A60}
+.seg b.on{background:#fff;color:#142B4A;box-shadow:0 1px 2px rgba(20,43,74,.12)}
+.lnk{font-size:12px;font-weight:600;color:#0E7C70}
+th{font-size:11px;font-weight:600;color:#4A5A70;text-align:start;padding:8px 16px;background:#F8FAFC;border-bottom:1px solid #E1E6EE}
+th.n{text-align:left}
+.tp{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;background:#EEF1F5;color:#3A4A60}
+.tp.nt{background:#6E86A81F;color:#1F3F66}
+.ft{padding:10px 16px;border-top:1px solid #EDF1F5;background:#FAFBFC;font-size:12px;font-weight:600;color:#4A5A70}
+/* أ: الحالي */
+.vA .cd{border:1px solid #E1E6EE;border-radius:20px}
+/* ب: ظل ناعم */
+.vB .cd{border:0;border-radius:18px;box-shadow:0 1px 2px rgba(20,43,74,.05),0 8px 24px rgba(20,43,74,.07)}
+.vB td{border-top-color:#F0F3F7}
+/* ج: راس ملوّن خفيف */
+.vC .cd{border:1px solid #E1E6EE;border-radius:16px;overflow:hidden}
+.vC .tb{background:#EEF3F8;border-bottom:1px solid #E1E6EE;position:relative}
+.vC .tb::before{content:"";position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:#16B8A6}
+.vC th{background:#fff}
+.vC .sts{background:#fff}
+/* د: خلفية أغمق، كارد بلا حدود */
+.vD .pg{background:#E8ECF2}
+.vD .cd{border:0;border-radius:16px}
+
+/* مشترك */
+.pg{padding:22px;background:#F5F7FA;display:flex;flex-direction:column;gap:14px;flex:1}
+.cur{font-size:11px;color:#6A7A90;font-family:'IBM Plex Mono',monospace}
+.nt{color:#1F3F66}
+/* ١ صفوف ككروت */
+.v1-sum{display:flex;gap:10px;align-items:stretch}
+.v1-sum>div:not(.v1-f){background:#fff;border-radius:14px;padding:10px 16px;display:flex;flex-direction:column;min-width:130px;box-shadow:0 1px 2px rgba(20,43,74,.05)}
+.v1-sum b.amt{font-size:20px;line-height:28px;font-weight:600;text-align:start}
+.v1-f{margin-inline-start:auto;display:flex;align-items:center}
+.v1-list{display:flex;flex-direction:column;gap:8px}
+.rc{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 1px 2px rgba(20,43,74,.05)}
+.av{flex:none;width:36px;height:36px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.av.in{background:#E2F4EC;color:#136A43}.av.out{background:#FBE7E5;color:#A3291D}.av.nt{background:#E6EEF7;color:#1F3F66}
+.rc-m{flex:1;display:flex;flex-direction:column;min-width:0}
+.rc-m b{font-size:14px}
+.rc-m span{font-size:12px;color:#4A5A70}
+.rc-a{display:flex;flex-direction:column;align-items:flex-end}
+.rc-a b{font-size:15px;font-weight:600}
+/* ٢ ملخص كحلي */
+.hero{position:relative;overflow:hidden;display:flex;gap:0;border-radius:18px;background:linear-gradient(135deg,#142B4A 0%,#1F4470 100%);color:#fff}
+.hero>div{flex:1;padding:16px 20px;display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
+.hero>div+div{border-inline-start:1px solid rgba(255,255,255,.14)}
+.hero span{font-size:12px;color:#B8C4D4}
+.hero b.amt{font-size:26px;line-height:36px;font-weight:600;text-align:start;color:#fff}
+.hero>div+div b.amt{color:#5FE0CF}
+.hero em{font-style:normal;font-size:12px;color:#9FB0C6}
+.hero-x{position:absolute;inset-inline-end:-40px;top:-60px;width:180px;height:180px;border-radius:999px;border:24px solid rgba(22,184,166,.14)}
+.v2-tb{display:flex;gap:10px;align-items:center;margin-top:4px}
+.v2-t{width:100%;border-collapse:collapse;font-size:13px}
+.v2-t td{padding:10px 8px;border-top:1px solid #E1E6EE;vertical-align:middle}
+.v2-t tr:last-child td{border-bottom:1px solid #E1E6EE}
+.v2-t b{font-weight:600}
+.dt{display:inline-block;width:8px;height:8px;border-radius:999px;margin-inline-end:8px;vertical-align:middle}
+.dt.in{background:#1F9D6A}.dt.out{background:#D2493A}.dt.nt{background:#6E86A8}
+/* ٣ إطار مزدوج */
+.bz{background:#E9EDF2;border-radius:20px;padding:5px;display:flex;flex-direction:column}
+.bz-h{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 9px}
+.bz-h b{font-size:14px}
+.bz-in{background:#fff;border-radius:15px;box-shadow:0 1px 2px rgba(20,43,74,.06);overflow:hidden}
+.sum3{display:flex}
+.sum3>div{flex:1;padding:10px 16px;display:flex;flex-direction:column}
+.sum3>div+div{border-inline-start:1px solid #EDF1F5}
+.sum3 b.amt{font-size:20px;line-height:28px;font-weight:600;text-align:start}
+.v3-t{width:100%;border-collapse:collapse;font-size:13px}
+.v3-t th{font-size:11px;font-weight:600;color:#4A5A70;text-align:start;padding:8px 14px;border-bottom:1px solid #EDF1F5;background:#fff}
+.v3-t th.n,.v3-t td.n{text-align:left}
+.v3-t td{padding:9px 14px;border-top:1px solid #F0F3F7}
+.v3-t tr:first-child td{border-top:0}
+.tp.in{background:#E2F4EC;color:#136A43}.tp.out{background:#FBE7E5;color:#A3291D}.tp.nt{background:#E6EEF7;color:#1F3F66}
+.bz-f{padding:8px 12px 6px;font-size:12px;font-weight:600;color:#4A5A70}
+/* ٤ خط زمني */
+.v4-top{display:flex;gap:10px;align-items:center}
+.chip-s{display:flex;align-items:baseline;gap:8px;background:#fff;border:1px solid #E1E6EE;border-radius:999px;padding:6px 14px}
+.chip-s b.amt{font-size:16px;font-weight:600}
+.v4-card{background:#fff;border-radius:18px;border:1px solid #E1E6EE;padding:6px 0 8px}
+.day{font-size:12px;font-weight:700;color:#4A5A70;padding:10px 18px 8px;letter-spacing:.01em}
+.tl{display:flex;align-items:stretch;gap:12px;padding:0 18px}
+.tm{flex:none;width:44px;font-size:12px;color:#6A7A90;padding-top:12px}
+.tl-b{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin:3px 0;border-radius:12px;background:#F8FAFC;border-inline-start:4px solid var(--k)}
+.tl.in{--k:#1F9D6A}.tl.out{--k:#D2493A}.tl.nt{--k:#6E86A8}
+.tl.in,.tl.out,.tl.nt{color:#142B4A}
+.tl-m{display:flex;flex-direction:column}
+.tl-m b{font-size:14px}
+.tl-m span{font-size:12px;color:#4A5A70}
+.tl-b>b{font-size:15px;font-weight:600}
+.tl-b small{font-size:11px;color:#6A7A90}
+.note{background:#F5F7FA;border-radius:12px;padding:12px 16px;font-size:13px;color:#3A4A60}
+</style>
+</helmet>
+<div class="wrap">
+  <header>
+    <h1>مقارنة أشكال الكارد</h1>
+    <p class="sub">أربعة اتجاهات مختلفة لصفحة «الحوالات»: الملخص وسجل الحركات بنفس البيانات. الألوان والخطوط من هوية المكتب.</p>
+  </header>
+  <div class="grid">
+<section class="pv"><div class="pv-h"><span class="tag">١</span><div><h2>صفوف ككروت</h2><p>كل حركة كارد صغير مستقل، بلا جدول ولا خطوط. حرف أول ملوّن حسب النوع.</p></div></div>
+<div class="pg v1">
+  <div class="v1-sum"><div><span class="cap">حركات اليوم</span><b class="amt">14</b></div><div><span class="cap">الربح الصافي · USDT</span><b class="amt in">+86.50</b></div><div class="v1-f"><span class="seg"><b class="on">اليوم</b><b>الأسبوع</b><b>الشهر</b></span></div></div>
+  <div class="v1-list"><div class="rc"><span class="av in">أ</span><div class="rc-m"><b>أبو سليم</b><span>حوالة · <span class="en">TR-1066</span> · زبون عابر</span></div><div class="rc-a"><b class="amt in">+1,200.00</b><span class="cur">ILS · 10:42</span></div></div><div class="rc"><span class="av out">م</span><div class="rc-m"><b>محمد أبو حامدة</b><span>حوالة · <span class="en">TR-1065</span> · مكتب</span></div><div class="rc-a"><b class="amt out">−650.00</b><span class="cur">USD · 10:15</span></div></div><div class="rc"><span class="av nt">ب</span><div class="rc-m"><b>بنك فلسطين – أحمد</b><span>نقل داخلي · <span class="en">NT-0214</span> · ← JAWWAL Pay</span></div><div class="rc-a"><b class="amt nt">2,000.00</b><span class="cur">ILS · 09:50</span></div></div><div class="rc"><span class="av in">أ</span><div class="rc-m"><b>أم مالك</b><span>حوالة · <span class="en">TR-1064</span> · زبونة مسجّلة</span></div><div class="rc-a"><b class="amt in">+3,000.00</b><span class="cur">EGP · 09:20</span></div></div></div>
+</div></section><section class="pv"><div class="pv-h"><span class="tag">٢</span><div><h2>ملخص كحلي وجدول مفتوح</h2><p>الملخص كتلة كحلية بارزة، والجدول بلا كارد: خطوط أفقية فقط على خلفية الصفحة.</p></div></div>
+<div class="pg v2">
+  <div class="hero"><div><span>حركات اليوم</span><b class="amt">14</b><em>9 حوالات · 5 نقل داخلي</em></div><div><span>الربح الصافي اليوم · USDT</span><b class="amt">+86.50</b><em>من 6 حوالات</em></div><span class="hero-x" aria-hidden="true"></span></div>
+  <div class="v2-tb"><span class="q">بحث برقم الحوالة أو الاسم</span><span class="seg"><b class="on">اليوم</b><b>الأسبوع</b><b>الشهر</b></span></div>
+  <table class="v2-t"><tbody><tr><td><span class="en id">TR-1066</span><div class="cap">10:42</div></td><td><span class="dt in"></span>حوالة</td><td><b>أبو سليم</b><div class="cap">زبون عابر</div></td><td class="n"><b class="amt in">+1,200.00</b> <span class="cur">ILS</span></td></tr><tr><td><span class="en id">TR-1065</span><div class="cap">10:15</div></td><td><span class="dt out"></span>حوالة</td><td><b>محمد أبو حامدة</b><div class="cap">مكتب</div></td><td class="n"><b class="amt out">−650.00</b> <span class="cur">USD</span></td></tr><tr><td><span class="en id">NT-0214</span><div class="cap">09:50</div></td><td><span class="dt nt"></span>نقل داخلي</td><td><b>بنك فلسطين – أحمد</b><div class="cap">← JAWWAL Pay</div></td><td class="n"><b class="amt nt">2,000.00</b> <span class="cur">ILS</span></td></tr><tr><td><span class="en id">TR-1064</span><div class="cap">09:20</div></td><td><span class="dt in"></span>حوالة</td><td><b>أم مالك</b><div class="cap">زبونة مسجّلة</div></td><td class="n"><b class="amt in">+3,000.00</b> <span class="cur">EGP</span></td></tr></tbody></table>
+</div></section><section class="pv"><div class="pv-h"><span class="tag">٣</span><div><h2>إطار مزدوج</h2><p>حاوية رمادية ناعمة، وبداخلها كارد أبيض. العنوان والأدوات في الحاوية، والبيانات في الكارد.</p></div></div>
+<div class="pg v3">
+  <div class="bz"><div class="bz-h"><b>ملخص اليوم</b></div><div class="bz-in sum3"><div><span class="cap">حركات اليوم</span><b class="amt">14</b></div><div><span class="cap">الربح الصافي · USDT</span><b class="amt in">+86.50</b></div></div></div>
+  <div class="bz"><div class="bz-h"><b>سجل الحركات</b><span class="seg"><b class="on">اليوم</b><b>الأسبوع</b><b>الشهر</b></span></div>
+    <div class="bz-in"><table class="v3-t"><thead><tr><th>الرقم</th><th>النوع</th><th>الطرف</th><th class="n">المبلغ</th></tr></thead><tbody><tr><td><span class="en id">TR-1066</span></td><td><span class="tp in">حوالة</span></td><td>أبو سليم</td><td class="n"><b class="amt in">+1,200.00 ILS</b></td></tr><tr><td><span class="en id">TR-1065</span></td><td><span class="tp out">حوالة</span></td><td>محمد أبو حامدة</td><td class="n"><b class="amt out">−650.00 USD</b></td></tr><tr><td><span class="en id">NT-0214</span></td><td><span class="tp nt">نقل داخلي</span></td><td>بنك فلسطين – أحمد</td><td class="n"><b class="amt nt">2,000.00 ILS</b></td></tr><tr><td><span class="en id">TR-1064</span></td><td><span class="tp in">حوالة</span></td><td>أم مالك</td><td class="n"><b class="amt in">+3,000.00 EGP</b></td></tr></tbody></table></div>
+    <div class="bz-f">14 حركة · اليوم</div></div>
+</div></section><section class="pv"><div class="pv-h"><span class="tag">٤</span><div><h2>خط زمني</h2><p>الحركات مرتّبة بالوقت تحت عنوان اليوم، وشريط لوني على طرف كل حركة حسب نوعها.</p></div></div>
+<div class="pg v4">
+  <div class="v4-top"><div class="chip-s"><span class="cap">حركات اليوم</span><b class="amt">14</b></div><div class="chip-s"><span class="cap">الربح · USDT</span><b class="amt in">+86.50</b></div><span class="seg" style="margin-inline-start:auto"><b class="on">اليوم</b><b>الأسبوع</b><b>الشهر</b></span></div>
+  <div class="v4-card"><div class="day">اليوم · السبت 05/12/2026</div><div class="tl in"><span class="tm amt">10:42</span><div class="tl-b"><div class="tl-m"><b>أبو سليم</b><span>حوالة · <span class="en">TR-1066</span></span></div><b class="amt in">+1,200.00 <small>ILS</small></b></div></div><div class="tl out"><span class="tm amt">10:15</span><div class="tl-b"><div class="tl-m"><b>محمد أبو حامدة</b><span>حوالة · <span class="en">TR-1065</span></span></div><b class="amt out">−650.00 <small>USD</small></b></div></div><div class="tl nt"><span class="tm amt">09:50</span><div class="tl-b"><div class="tl-m"><b>بنك فلسطين – أحمد</b><span>نقل داخلي · <span class="en">NT-0214</span></span></div><b class="amt nt">2,000.00 <small>ILS</small></b></div></div><div class="tl in"><span class="tm amt">09:20</span><div class="tl-b"><div class="tl-m"><b>أم مالك</b><span>حوالة · <span class="en">TR-1064</span></span></div><b class="amt in">+3,000.00 <small>EGP</small></b></div></div></div>
+</div></section>
+  </div>
+  <div class="note">بعد الاختيار: يُعدَّل الكارد في «نظام التصميم» أولاً، ثم في طبقة التصميم الموحّدة لكل الشاشات، ثم في البرنامج.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1340}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

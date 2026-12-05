@@ -403,6 +403,16 @@
       "w": 1440,
       "x": 3040,
       "y": 9240
+    },
+    "CardStyles.dc.html": {
+      "expand": "fill",
+      "h": 1340,
+      "is_interactive": true,
+      "page": "identity",
+      "title": "مقارنة أشكال الكارد",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -475,7 +485,8 @@
     "OfficePortal.dc.html",
     "Providers.dc.html",
     "Team.dc.html",
-    "Expenses.dc.html"
+    "Expenses.dc.html",
+    "CardStyles.dc.html"
   ],
   "pages": [
     {

@@ -76,6 +76,10 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
 .rcR .amt{font-weight:600;min-width:110px;text-align:left}
 .rcS{display:inline-block;width:18px;font-weight:700}
 .rcT{border-bottom:0;border-top:2px solid #142B4A;margin-top:2px;font-weight:700;color:#142B4A}
+.dtm{display:flex;flex-direction:column;gap:1px;white-space:nowrap}
+.dtm .d{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:#142B4A}
+.dtm .w{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12px;font-weight:500;color:#6A7A90}
+tr.cx .dtm .d,tr.cxr .dtm .d{color:#6A7A90}
 /*DS:start — Madina Design System v1 (layer موحّد، لا تعدّل داخل الصفحة)*/
 :root{--ds-navy:#142B4A;--ds-navy-2:#1C3A60;--ds-ink:#0B1626;--ds-teal:#16B8A6;--ds-teal-ink:#0A5F56;--ds-link:#0E7C70;--ds-amber:#F2B84B;--ds-bg:#F5F7FA;--ds-surface:#fff;--ds-subtle:#F8FAFC;--ds-line:#E1E6EE;--ds-line-2:#EDF1F5;--ds-field:#D3DAE5;--ds-text:#142B4A;--ds-text-2:#4A5A70;--ds-text-3:#8795A8;--ds-ok:#136A43;--ds-ok-bg:#E2F4EC;--ds-bad:#A3291D;--ds-bad-bg:#FBE7E5;--ds-warn:#7A5200;--ds-warn-bg:#FDF0D5;--ds-info:#1F3F66;--ds-info-bg:#E6EEF7;--ds-r-sm:8px;--ds-r-md:10px;--ds-r-lg:12px;--ds-r-xl:16px;--ds-f-ar:'IBM Plex Sans Arabic',Tajawal,system-ui,sans-serif;--ds-f-en:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;--ds-f-num:'IBM Plex Mono',ui-monospace,monospace}
 /* الخطوط */
@@ -187,7 +191,7 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
   <tbody>
    <tr class="ob"><td class="dt">{{bsOpenDate}}</td><td class="ar"><b>رصيد افتتاحي</b> <span class="en" style="color:#4A5A70;font-size:12px">Opening Balance</span></td><td class="n"></td><td class="n"></td><td class="n"><b>{{bsOpenBal}}</b><span class="bsd">{{bsOpenSide}}</span></td></tr>
    <sc-for list="{{bsRows}}" as="r" hint-placeholder-count="6"><tr>
-    <td class="dt">{{r.d}}</td>
+    <td class="dt"><div class="dtm"><span class="d">{{r.d}}</span><span class="w">{{r.dw}}</span></div></td>
     <td class="ar"><b class="l1">{{r.l1}}</b><span class="l2">{{r.l2}}</span><sc-if value="{{r.hasL3}}" hint-placeholder-val="{{ false }}"><span class="l3">{{r.l3}}</span></sc-if></td>
     <td class="n dr">{{r.dr}}</td><td class="n cr">{{r.cr}}</td>
     <td class="n"><b>{{r.bal}}</b><span class="bsd">{{r.side}}</span></td>
@@ -206,6 +210,17 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+var DW_TODAY = '2026-11-14';
+var DW = function (s, today) {
+  var p = String(s || '').trim().slice(0, 10);
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(p)) p = p.split('/').reverse().join('-');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(p)) return '';
+  var t = new Date((today || DW_TODAY) + 'T12:00:00'), y = new Date(t.getTime() - 864e5);
+  var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  if (p === iso(t)) return 'اليوم';
+  if (p === iso(y)) return 'أمس';
+  return ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][new Date(p + 'T12:00:00').getDay()];
+};
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -266,7 +281,7 @@ class Component extends DCLogic {
         bsExcel: function () { set({ flash: 'سيُنزَّل الكشف بصيغة Excel للفترة ' + (from ? fdB(from) : 'بداية الحساب') + ' – ' + (to ? fdB(to) : 'اليوم') }); },
         bsPdf: function () { set({ flash: 'سيُنزَّل الكشف بصيغة PDF للفترة ' + (from ? fdB(from) : 'بداية الحساب') + ' – ' + (to ? fdB(to) : 'اليوم') }); },
         bsSearching: !!qq, bsOpenDate: fdB(openDate), bsOpenBal: fmtB(openBal), bsOpenSide: sdB(openBal),
-        bsRows: shown.map(function (t) { return { d: fdB(t.d), l1: t.l1, l2: t.l2, l3: t.l3 || '', hasL3: !!t.l3, dr: t.delta < 0 ? fmtB(t.delta) : '', cr: t.delta > 0 ? fmtB(t.delta) : '', bal: fmtB(t.bal), side: sdB(t.bal) }; }),
+        bsRows: shown.map(function (t) { return { d: fdB(t.d), dw: DW(t.d), l1: t.l1, l2: t.l2, l3: t.l3 || '', hasL3: !!t.l3, dr: t.delta < 0 ? fmtB(t.delta) : '', cr: t.delta > 0 ? fmtB(t.delta) : '', bal: fmtB(t.bal), side: sdB(t.bal) }; }),
         bsEmpty: shown.length === 0, bsDr: fmtB(dr), bsCr: fmtB(cr), bsCount: cnt,
         bsClose: fmtB(closeBal), bsCloseSide: sdB(closeBal), bsCloseDate: to ? fdB(to) : fdB('2026-11-14')
       };
