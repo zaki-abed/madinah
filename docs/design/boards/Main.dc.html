@@ -98,8 +98,8 @@ tr.cx a,tr.cx td span[style*="font-weight:600"]{color:#6A7A90 !important}
 .vt{font-size:22px;line-height:30px;font-weight:600;text-align:end}
 .vault{gap:12px;padding:18px 20px}
 .vf{display:flex;flex-direction:column;gap:4px;border-top:1px solid #EDF1F5;padding-top:10px;margin-top:auto}
-.vault{border:0!important;box-shadow:0 1px 3px rgba(20,43,74,.06),0 8px 24px rgba(20,43,74,.08);transition:transform .15s ease,box-shadow .15s ease}
-.vault:hover,.vault:focus-visible{transform:translateY(-3px);box-shadow:0 0 0 2px #16B8A6,0 16px 36px rgba(20,43,74,.14);outline:none}
+.vault{border:1px solid color-mix(in srgb,var(--k,#E1E6EE) 32%,#fff)!important;box-shadow:0 1px 3px rgba(20,43,74,.06),0 8px 24px rgba(20,43,74,.08);transition:transform .15s ease,box-shadow .15s ease}
+.vault:hover,.vault:focus-visible{transform:translateY(-3px);border-color:var(--k)!important;box-shadow:0 0 0 1px var(--k),0 16px 36px rgba(20,43,74,.14);outline:none}
 .vault:active{transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){.vault{transition:none}.vault:hover,.vault:focus-visible{transform:none}}
 .vhd{display:flex;align-items:center;gap:10px}
@@ -238,7 +238,7 @@ tr.cx a,tr.cx td span[style*="font-weight:600"]{color:#6A7A90 !important}
   </div>
   <section aria-label="الخزائن" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px">
     <sc-for list="{{vaults}}" as="v" hint-placeholder-count="6">
-      <a class="card vault" href="{{v.href}}">
+      <a class="card vault" href="{{v.href}}" style="{{v.kStyle}}">
         <div class="vhd"><span class="vic" style="{{v.icStyle}}">{{v.sym}}</span><div class="vn"><span class="vnm">{{v.name}}</span></div></div>
         <div class="amt vt">{{v.total}}</div>
         <div class="vio"><span class="cap vml">الشهر</span><span class="{{v.inCls}}">↑ <b class="amt">{{v.inAbs}}</b></span><span class="{{v.outCls}}">↓ <b class="amt">{{v.outAbs}}</b></span></div>
@@ -359,7 +359,7 @@ class Component extends DCLogic {
       var zi = /^[+−-]?0\.00$/.test(o.in), zo = /^[+−-]?0\.00$/.test(o.out);
       o.inAbs = String(o.in).replace(/^[+−-]/, ''); o.outAbs = String(o.out).replace(/^[+−-]/, '');
       o.inCls = zi ? 'zr' : 'up'; o.outCls = zo ? 'zr' : 'dn';
-      var cm = o.paypal ? ['P', '#2F5EA8'] : (CUR[o.code] || ['¤', '#6E86A8']); o.sym = cm[0]; o.icStyle = '--k:' + cm[1] + (cm[0].length > 1 ? ';font-size:13px' : '');
+      var cm = o.paypal ? ['P', '#2F5EA8'] : (CUR[o.code] || ['¤', '#6E86A8']); o.sym = cm[0]; o.kStyle = '--k:' + cm[1]; o.icStyle = '--k:' + cm[1] + (cm[0].length > 1 ? ';font-size:13px' : '');
       o.href = o.href || 'Vault.dc.html';
       var r = share(o.code, o.accounts); o.total = r.total; o.parts = r.parts; o.hasBal = r.hasBal; o.noBal = r.noBal;
       var shown = o.accounts.filter(function (x) { return x.bal > 0; });
