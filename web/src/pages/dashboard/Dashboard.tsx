@@ -90,7 +90,7 @@ export function Dashboard() {
     const rest = bars.parts.length - 3;
     return {
       key: v.key, name: v.name, code: v.code, href: `/vaults/${v.key}`, total,
-      sym, icStyle: { ['--k' as any]: tone, ...(sym.length > 1 ? { fontSize: '13px' } : {}) },
+      sym, kStyle: { ['--k' as any]: tone }, icStyle: sym.length > 1 ? { fontSize: '13px' } : {},
       ...bars,
       inAbs: inF.abs, inCls: inF.cls, outAbs: outF.abs, outCls: outF.cls,
       top: bars.parts.slice(0, 3).map((p) => ({ name: p.name, amt: p.amt, dot: { background: p.color } })),

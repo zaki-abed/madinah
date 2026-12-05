@@ -28,7 +28,7 @@ export function DashboardView({ vm }: { vm: any }) {
   </div>
   <section aria-label="الخزائن" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))', gap: '16px' }}>
     {vaults.map((v: any) => (<Fragment key={v.key}>
-      <Link className="card vault" to={v.href}>
+      <Link className="card vault" to={v.href} style={v.kStyle}>
         <div className="vhd"><span className="vic" style={v.icStyle}>{v.sym}</span><div className="vn"><span className="vnm">{v.name}</span></div></div>
         <div className="amt vt">{v.total}</div>
         <div className="vio"><span className="cap vml">الشهر</span><span className={v.inCls}>↑ <b className="amt">{v.inAbs}</b></span><span className={v.outCls}>↓ <b className="amt">{v.outAbs}</b></span></div>
