@@ -206,6 +206,32 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
 .dtm .d{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:#142B4A}
 .dtm .w{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12px;font-weight:500;color:#6A7A90}
 tr.cx .dtm .d,tr.cxr .dtm .d{color:#6A7A90}
+.acol{display:flex;flex-direction:column;gap:14px}
+.cl2.ed{color:#142B4A;border:1px solid #D3DAE5;padding:5px 12px}
+.cl2.ed:hover{background:#F5F7FA;border-color:#142B4A}
+.er{display:flex;align-items:center;gap:14px;padding:8px 4px;border-top:1px solid #EDF1F5}
+.er>label{flex:none;width:150px;font-size:13px}
+.er input,.er select{flex:1;min-width:0;height:38px;border:1px solid #D3DAE5;border-radius:10px;padding:0 12px;font:inherit;font-size:14px;color:#142B4A;background:#fff}
+.er input:focus{outline:2px solid #16B8A633;border-color:#16B8A6}
+.lk{flex:1;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.ef{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #EDF1F5}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 4px;border-top:1px solid #EDF1F5}
+.pr-t{display:flex;flex-direction:column;line-height:1.4}
+.pr-t b{font-size:14px}
+.sw{position:relative;display:inline-block;width:42px;height:24px;flex:none}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;border-radius:999px;background:#C9D2DE;transition:background .15s;cursor:pointer}
+.sw span::before{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(20,43,74,.2);transition:inset-inline-start .15s}
+.sw input:checked+span{background:#16B8A6}
+.sw input:checked+span::before{inset-inline-start:21px}
+.sw input:focus-visible+span{outline:2px solid #142B4A;outline-offset:2px}
+.ns{background:#F8FAFC!important;gap:6px}
+.ns h3{margin:0;font-size:16px;line-height:24px;font-weight:700;color:#4A5A70}
+.xa-doc.de{flex-direction:column;align-items:stretch;gap:0;padding:4px 12px 12px;border-color:#16B8A6}
+.nt{width:100%;min-height:90px;box-sizing:border-box;border:1px solid #D3DAE5;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;color:#142B4A;resize:vertical}
+.au{display:grid;grid-template-columns:110px 1fr auto;gap:14px;align-items:center;padding:10px 4px;border-top:1px solid #EDF1F5}
+.au-t{display:flex;flex-direction:column;line-height:1.45;min-width:0}
+.au-t b{font-size:14px}
 /*DS:start — Madina Design System v1 (layer موحّد، لا تعدّل داخل الصفحة)*/
 :root{--ds-navy:#142B4A;--ds-navy-2:#1C3A60;--ds-ink:#0B1626;--ds-teal:#16B8A6;--ds-teal-ink:#0A5F56;--ds-link:#0E7C70;--ds-amber:#F2B84B;--ds-bg:#F5F7FA;--ds-surface:#fff;--ds-subtle:#F8FAFC;--ds-line:#E1E6EE;--ds-line-2:#EDF1F5;--ds-field:#D3DAE5;--ds-text:#142B4A;--ds-text-2:#4A5A70;--ds-text-3:#8795A8;--ds-ok:#136A43;--ds-ok-bg:#E2F4EC;--ds-bad:#A3291D;--ds-bad-bg:#FBE7E5;--ds-warn:#7A5200;--ds-warn-bg:#FDF0D5;--ds-info:#1F3F66;--ds-info-bg:#E6EEF7;--ds-r-sm:8px;--ds-r-md:10px;--ds-r-lg:12px;--ds-r-xl:16px;--ds-f-ar:'IBM Plex Sans Arabic',Tajawal,system-ui,sans-serif;--ds-f-en:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;--ds-f-num:'IBM Plex Mono',ui-monospace,monospace}
 /* الخطوط */
@@ -350,30 +376,6 @@ tr.cx .dtm .d,tr.cxr .dtm .d{color:#6A7A90}
 
   <div class="xa-tabs" role="tablist" aria-label="أقسام الحساب"><sc-for list="{{xTabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" class="{{t.cls}}" aria-selected="{{t.sel}}" onClick="{{t.go}}">{{t.label}}</button></sc-for></div>
 
-<sc-if value="{{xt_sum}}" hint-placeholder-val="{{ true }}">
-<section class="sg">
- <div class="card sp" aria-label="بيانات الحساب">
-  <div class="sp-h"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3>بيانات الحساب</h3><span class="{{stPill}}">{{stTxt}}</span></div><button type="button" class="cl2" onClick="{{copyAll}}">{{copyAllTxt}}</button></div>
-  <sc-for list="{{fields}}" as="f" hint-placeholder-count="5"><div class="sr">
-   <span class="cap" style="flex:none;width:150px;font-size:13px">{{f.label}}</span>
-   <b class="sv">{{f.val}}</b>
-   <sc-if value="{{f.share}}" hint-placeholder-val="{{ true }}"><button type="button" class="cl2" onClick="{{f.copy}}" aria-label="{{f.aria}}">{{f.btn}}</button></sc-if>
-  </div></sc-for>
- </div>
- <div class="card sp" aria-label="حدود الحساب">
-  <div class="sp-h"><div style="display:flex;align-items:center;gap:8px"><h3>حدود الحساب</h3><span class="{{lc.statePill}}">{{lc.state}}</span></div><a class="cl2" href="{{lc.href}}">تعديل</a></div>
-  <span class="cap" style="padding-bottom:10px">{{lc.sub}}</span>
-  <sc-if value="{{lc.none}}" hint-placeholder-val="{{ false }}"><div class="cap" style="padding:12px 0;border-top:1px solid #EDF1F5">{{lc.noneText}}</div></sc-if>
-  <sc-if value="{{lc.some}}" hint-placeholder-val="{{ true }}"><div class="lg">
-   <sc-for list="{{lc.cols}}" as="x" hint-placeholder-count="3"><div class="lg-c">
-    <span class="cap" style="font-weight:600">{{x.label}}</span>
-    <sc-if value="{{x.has}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap"><b class="amt" style="{{x.leftStyle}}">{{x.left}}</b><span class="cap">من <span class="amt">{{x.max}}</span></span></div><span class="sbar" style="margin-top:2px"><span style="{{x.bar}}"></span></span><span class="cap">{{x.reset}}</span></sc-if>
-    <sc-if value="{{x.none}}" hint-placeholder-val="{{ false }}"><span class="cap">{{x.noneTxt}}</span></sc-if>
-   </div></sc-for>
-  </div></sc-if>
- </div>
-</section>
-</sc-if>
 
 <sc-if value="{{xt_st}}" hint-placeholder-val="{{ false }}">
   <div class="xa-curbar"><span class="cap" style="font-weight:600">العملة</span><div class="xa-seg" role="tablist" aria-label="العملة"><sc-for list="{{curTabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" class="{{t.cls}}" aria-selected="{{t.sel}}" onClick="{{t.go}}">{{t.code}}</button></sc-for></div></div>
@@ -422,19 +424,89 @@ tr.cx .dtm .d,tr.cxr .dtm .d{color:#6A7A90}
 </section>
 </sc-if>
 
-<sc-if value="{{xt_dn}}" hint-placeholder-val="{{ false }}">
-  <div class="xa-row">
+<sc-if value="{{xt_acc}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{hasSaved}}" hint-placeholder-val="{{ false }}"><div class="bsnote" style="background:#E2F4EC;color:#136A43;border-color:#BFE3CF">{{saved}}</div></sc-if>
+<section class="sg">
+ <div class="card sp" aria-label="بيانات الحساب">
+  <div class="sp-h"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3>بيانات الحساب</h3><span class="{{stPill}}">{{stTxt}}</span></div>
+   <sc-if value="{{dView}}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:2px"><button type="button" class="cl2" onClick="{{copyAll}}">{{copyAllTxt}}</button><button type="button" class="cl2 ed" onClick="{{editData}}">تعديل</button></div></sc-if></div>
+  <sc-if value="{{dView}}" hint-placeholder-val="{{ true }}"><sc-for list="{{fields}}" as="f" hint-placeholder-count="5"><div class="sr">
+   <span class="cap" style="flex:none;width:150px;font-size:13px">{{f.label}}</span>
+   <b class="sv">{{f.val}}</b>
+   <sc-if value="{{f.share}}" hint-placeholder-val="{{ true }}"><button type="button" class="cl2" onClick="{{f.copy}}" aria-label="{{f.aria}}">{{f.btn}}</button></sc-if>
+  </div></sc-for></sc-if>
+  <sc-if value="{{dEdit}}" hint-placeholder-val="{{ false }}">
+   <div class="er"><label class="cap" for="ef-name">اسم الحساب</label><input id="ef-name" value="{{eName}}" onChange="{{onEName}}"></div>
+   <div class="er"><label class="cap" for="ef-st">الحالة</label><select id="ef-st" value="{{eSt}}" onChange="{{onESt}}"><sc-for list="{{stOpts}}" as="o" hint-placeholder-count="4"><option value="{{o}}">{{o}}</option></sc-for></select></div>
+   <sc-for list="{{efields}}" as="e" hint-placeholder-count="5"><div class="er">
+    <label class="cap" for="{{e.id}}">{{e.label}}</label>
+    <sc-if value="{{e.open}}" hint-placeholder-val="{{ true }}"><input id="{{e.id}}" class="{{e.cls}}" value="{{e.val}}" onChange="{{e.on}}"></sc-if>
+    <sc-if value="{{e.locked}}" hint-placeholder-val="{{ false }}"><span class="lk">{{e.val}} <span class="cap">🔒 {{e.why}}</span></span></sc-if>
+   </div></sc-for>
+   <div class="ef"><span class="cap">يُسجَّل كل تعديل في «سجل التعديلات» مع القيمة السابقة.</span><div style="display:flex;gap:8px"><button class="btn sm" type="button" onClick="{{cancelEd}}">تراجع</button><button class="btn sm pri" type="button" onClick="{{saveData}}">حفظ التعديل</button></div></div>
+  </sc-if>
+ </div>
+ <div class="acol">
+  <div class="card sp" aria-label="خصائص الحساب">
+   <div class="sp-h"><h3>خصائص الحساب</h3><sc-if value="{{pView}}" hint-placeholder-val="{{ true }}"><button type="button" class="cl2 ed" onClick="{{editProps}}">تعديل</button></sc-if></div>
+   <sc-for list="{{props}}" as="p" hint-placeholder-count="3"><div class="pr">
+    <div class="pr-t"><b>{{p.name}}</b><span class="cap">{{p.hint}}</span></div>
+    <sc-if value="{{pView}}" hint-placeholder-val="{{ true }}"><span class="{{p.pill}}">{{p.txt}}</span></sc-if>
+    <sc-if value="{{pEdit}}" hint-placeholder-val="{{ false }}"><label class="sw"><input type="checkbox" checked="{{p.on}}" onChange="{{p.toggle}}" aria-label="{{p.name}}"><span></span></label></sc-if>
+   </div></sc-for>
+   <sc-if value="{{pEdit}}" hint-placeholder-val="{{ false }}"><div class="ef"><span class="cap">الإيقاف يُخفي القسم والحساب من صفحته، ولا يحذف أي بيانات مسجّلة.</span><div style="display:flex;gap:8px"><button class="btn sm" type="button" onClick="{{cancelEd}}">تراجع</button><button class="btn sm pri" type="button" onClick="{{saveProps}}">حفظ</button></div></div></sc-if>
+  </div>
+  <sc-if value="{{supLim}}" hint-placeholder-val="{{ true }}">
+ <div class="card sp" aria-label="حدود الحساب">
+  <div class="sp-h"><div style="display:flex;align-items:center;gap:8px"><h3>حدود الحساب</h3><span class="{{lc.statePill}}">{{lc.state}}</span></div><a class="cl2" href="{{lc.href}}">تعديل</a></div>
+  <span class="cap" style="padding-bottom:10px">{{lc.sub}}</span>
+  <sc-if value="{{lc.none}}" hint-placeholder-val="{{ false }}"><div class="cap" style="padding:12px 0;border-top:1px solid #EDF1F5">{{lc.noneText}}</div></sc-if>
+  <sc-if value="{{lc.some}}" hint-placeholder-val="{{ true }}"><div class="lg">
+   <sc-for list="{{lc.cols}}" as="x" hint-placeholder-count="3"><div class="lg-c">
+    <span class="cap" style="font-weight:600">{{x.label}}</span>
+    <sc-if value="{{x.has}}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap"><b class="amt" style="{{x.leftStyle}}">{{x.left}}</b><span class="cap">من <span class="amt">{{x.max}}</span></span></div><span class="sbar" style="margin-top:2px"><span style="{{x.bar}}"></span></span><span class="cap">{{x.reset}}</span></sc-if>
+    <sc-if value="{{x.none}}" hint-placeholder-val="{{ false }}"><span class="cap">{{x.noneTxt}}</span></sc-if>
+   </div></sc-for>
+  </div></sc-if>
+ </div>
+  </sc-if>
+  <sc-if value="{{noLim}}" hint-placeholder-val="{{ false }}"><div class="card sp ns"><h3>حدود الحساب</h3><span class="cap">هذا الحساب لا يدعم الليميت، ولا يظهر في صفحة «حدود الحسابات». يمكن تفعيله من «خصائص الحساب».</span></div></sc-if>
+ </div>
+</section>
+<div class="xa-row">
+  <sc-if value="{{supDocs}}" hint-placeholder-val="{{ true }}">
   <section class="card xa-sec" aria-label="الوثائق">
     <div class="xa-h"><h2>الوثائق</h2><span class="{{xd.pill}}">{{xd.count}}</span></div>
     <sc-if value="{{xd.none}}" hint-placeholder-val="{{ false }}"><div class="xa-empty">لا توجد وثائق لهذا الحساب</div></sc-if>
-    <sc-for list="{{xd.list}}" as="d" hint-placeholder-count="2"><div class="xa-doc"><span class="xa-ok" aria-hidden="true">✓</span><div class="xa-dt"><b style="font-size:14px;line-height:22px">{{d.title}}</b><span class="cap">{{d.meta}}</span></div><sc-if value="{{d.hasSt}}" hint-placeholder-val="{{ true }}"><span class="{{d.pill}}">{{d.st}}</span></sc-if></div></sc-for>
+    <sc-for list="{{xd.list}}" as="d" hint-placeholder-count="2">
+     <sc-if value="{{d.view}}" hint-placeholder-val="{{ true }}"><div class="xa-doc"><span class="xa-ok" aria-hidden="true">✓</span><div class="xa-dt"><b style="font-size:14px;line-height:22px">{{d.title}}</b><span class="cap">{{d.meta}}</span></div><sc-if value="{{d.hasSt}}" hint-placeholder-val="{{ true }}"><span class="{{d.pill}}">{{d.st}}</span></sc-if><button type="button" class="cl2 ed" onClick="{{d.edit}}">تعديل</button></div></sc-if>
+     <sc-if value="{{d.editing}}" hint-placeholder-val="{{ false }}"><div class="xa-doc de">
+      <div class="er"><label class="cap">نوع الوثيقة</label><input value="{{d.e_type}}" onChange="{{d.on_type}}"></div>
+      <div class="er"><label class="cap">صاحب الوثيقة</label><input value="{{d.e_who}}" onChange="{{d.on_who}}"></div>
+      <div class="er"><label class="cap">تاريخ الانتهاء</label><input type="date" class="amt" value="{{d.e_exp}}" onChange="{{d.on_exp}}"></div>
+      <div class="er"><label class="cap">ملاحظة</label><input value="{{d.e_note}}" onChange="{{d.on_note}}"></div>
+      <div class="ef"><span class="cap">استبدال الملف مؤجَّل مع إرفاق الملفات.</span><div style="display:flex;gap:8px"><button class="btn sm" type="button" onClick="{{cancelEd}}">تراجع</button><button class="btn sm pri" type="button" onClick="{{d.save}}">حفظ</button></div></div>
+     </div></sc-if>
+    </sc-for>
   </section>
+  </sc-if>
+  <sc-if value="{{noDocs}}" hint-placeholder-val="{{ false }}"><section class="card xa-sec ns" aria-label="الوثائق"><div class="xa-h"><h2>الوثائق</h2></div><span class="cap">هذا الحساب لا يدعم الوثائق. يمكن تفعيلها من «خصائص الحساب».</span></section></sc-if>
   <section class="card xa-sec" aria-label="الملاحظات">
-    <div class="xa-h"><h2>الملاحظات</h2></div>
-    <sc-if value="{{xn.none}}" hint-placeholder-val="{{ false }}"><div class="xa-empty">لا توجد ملاحظات لهذا الحساب</div></sc-if>
-    <sc-if value="{{xn.has}}" hint-placeholder-val="{{ true }}"><p class="xa-note">{{xn.text}}</p></sc-if>
+    <div class="xa-h"><h2>الملاحظات</h2><sc-if value="{{nView}}" hint-placeholder-val="{{ true }}"><button type="button" class="cl2 ed" onClick="{{editNote}}">تعديل</button></sc-if></div>
+    <sc-if value="{{nView}}" hint-placeholder-val="{{ true }}"><sc-if value="{{xn.none}}" hint-placeholder-val="{{ false }}"><div class="xa-empty">لا توجد ملاحظات لهذا الحساب</div></sc-if><sc-if value="{{xn.has}}" hint-placeholder-val="{{ true }}"><p class="xa-note">{{xn.text}}</p></sc-if></sc-if>
+    <sc-if value="{{nEdit}}" hint-placeholder-val="{{ false }}"><textarea class="nt" value="{{edVal}}" onChange="{{onNote}}" placeholder="ملاحظة عن الحساب"></textarea><div class="ef"><span></span><div style="display:flex;gap:8px"><button class="btn sm" type="button" onClick="{{cancelEd}}">تراجع</button><button class="btn sm pri" type="button" onClick="{{saveNote}}">حفظ</button></div></div></sc-if>
   </section>
-  </div>
+</div>
+<section class="card xa-sec{{cardsCls}}" style="flex:none" aria-label="البطاقات والربط">
+  <div class="xa-h"><h2>البطاقات والربط</h2><sc-if value="{{supCards}}" hint-placeholder-val="{{ false }}"><a class="cl2" href="CardsLinks.dc.html">إدارة البطاقات ←</a></sc-if></div>
+  <sc-if value="{{supCards}}" hint-placeholder-val="{{ false }}"><div class="xa-empty">لا توجد بطاقات مسجّلة لهذا الحساب. تُضاف من صفحة «البطاقات والربط».</div></sc-if>
+  <sc-if value="{{noCards}}" hint-placeholder-val="{{ true }}"><span class="cap">هذا الحساب لا يدعم البطاقات، ولا يظهر في صفحة «البطاقات والربط». يمكن تفعيلها من «خصائص الحساب».</span></sc-if>
+</section>
+<section class="card xa-sec" style="flex:none" aria-label="سجل التعديلات">
+  <div class="xa-h"><h2>سجل التعديلات</h2><span class="pill neutral">{{auditCount}}</span></div>
+  <sc-if value="{{noAudit}}" hint-placeholder-val="{{ false }}"><div class="xa-empty">لم يُعدَّل هذا الحساب بعد إضافته.</div></sc-if>
+  <sc-for list="{{audit}}" as="a" hint-placeholder-count="2"><div class="au"><div class="dtm"><span class="d">{{a.d}}</span><span class="w">{{a.w}}</span></div><div class="au-t"><b>{{a.what}}</b><span class="cap">{{a.det}}</span></div><span class="cap">{{a.by}}</span></div></sc-for>
+</section>
 </sc-if>
 
 </main>
@@ -455,9 +527,9 @@ var DW = function (s, today) {
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { acc: 'ahmad', cur: '', copied: '', bsFrom: '', bsTo: '', bsQ: '', bsDesc: false, flash: '' };
+    this.state = { acc: 'ahmad', cur: '', copied: '', bsFrom: '', bsTo: '', bsQ: '', bsDesc: false, flash: '', ed: null, ov: {}, props: {}, notes: {}, docsOv: {}, saved: '', audit: { ahmad: [{ d: '2026-11-03', by: 'أحمد', what: 'تعديل «الفرع»', det: 'الرمال ← المغازي' }] } };
     this.state.xtab = 'st';
-    try { var h = String((typeof location !== 'undefined' && location.hash) || '').replace('#', ''); if (h) this.state.acc = h; } catch (e) {}
+    try { var h = String((typeof location !== 'undefined' && location.hash) || '').replace('#', ''), hp = h.split(':'); if (hp[0]) this.state.acc = hp[0]; if (hp[1] === 'edit') { this.state.xtab = 'acc'; this.state.edOnOpen = true; } } catch (e) {}
   }
   renderVals() {
     var self = this, st = this.state, set = function (o) { self.setState(o); };
@@ -569,7 +641,12 @@ class Component extends DCLogic {
         statePill: unk || !lims.length ? 'pill neutral' : worst === 2 ? 'pill bad' : worst === 1 ? 'pill warn' : anyUnk ? 'pill neutral' : 'pill ok',
         border: 'border-top-color:' + (unk || !lims.length ? '#E1E6EE' : worst === 2 ? '#D9534A' : worst === 1 ? '#F2B84B' : '#16B8A6') };
     };
-    var A = ACCS.filter(function (a) { return a.k === st.acc; })[0] || ACCS[0];
+    var A0 = ACCS.filter(function (a) { return a.k === st.acc; })[0] || ACCS[0];
+    var OVK = { 'الفرع': 'branch', 'نوع الحساب': 'type', 'اسم صاحب الحساب': 'holder', 'رقم الحساب': 'no', 'SWIFT / BIC': 'swift', 'المسؤول عنه في المكتب': 'owner' };
+    var A = Object.assign({}, A0, st.ov[A0.k] || {});
+    if (st.notes[A0.k] !== undefined) A.note = st.notes[A0.k];
+    if (st.docsOv[A0.k]) A.docs = st.docsOv[A0.k];
+    if (st.ov[A0.k] && st.ov[A0.k].iban) A.iban = Object.assign({}, A0.iban, st.ov[A0.k].iban);
     var curKeys = Object.keys(A.curs), cur = curKeys.indexOf(st.cur) >= 0 ? st.cur : curKeys[0];
     var CN = { USD: 'الدولار', ILS: 'الشيكل', JOD: 'الدينار' };
     var DEFS = [['البنك', A.bank, false, true], ['الفرع', A.branch, false, true], ['نوع الحساب', A.type, false, true], ['اسم صاحب الحساب', A.holder, false, true], ['رقم الحساب', A.no, true, true]]
@@ -579,14 +656,70 @@ class Component extends DCLogic {
     var m0 = function (n) { return Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 }); };
     var LL = A.lims || [];
     var BS = bankStmt(ledger(A.curs[cur]), cur, A.bank + ' – ' + A.name);
-    var RV = Object.assign(BS, mkCopyAll(A, DEFS), xExtra(A), xTabsOf([['sum', 'الملخص'], ['st', 'الكشف'], ['dn', 'الوثائق والملاحظات']]), {
+    var RV = Object.assign(BS, mkCopyAll(A, DEFS), xExtra(A), xTabsOf([['st', 'الكشف'], ['acc', 'الحساب']]), {
       hasFlash: !!st.flash, flash: st.flash || '',
       accts: ACCS.map(function (a) { var on = a.k === A.k; return { name: a.name, ini: a.name.replace('حساب ', '').charAt(0), bals: a.bank + ' · ' + Object.keys(a.curs).map(function (c) { return fmt(lastBal(a.curs[c])) + ' ' + c; }).join(' · '), cls: 'acct' + (on ? ' on' : ''), sel: on ? 'true' : 'false', go: function () { set(Object.assign({ acc: a.k }, resetBs)); } }; }),
       fields: mkFields(A, DEFS),
       lc: limCard({ lid: { ahmad: 'ba', karam: 'bk', heba: 'bh', office: 'bo', arab: 'ar' }[A.k], name: A.bank + ' – ' + A.name.replace('حساب ', ''), g: 'bank', cur: 'USD', thr: 80, mode: 'cal', lims: A.lims, unknown: !!A.limUnk }),
       curTabs: curKeys.map(function (c) { var on = c === cur; return { code: c, label: 'رصيد ' + c, bal: fmt(lastBal(A.curs[c])) + ' ' + c, cls: on ? 'on' : '', sel: on ? 'true' : 'false', go: function () { set({ cur: c, flash: '' }); } }; })
     });
-    RV.accGroups = xGroupsOf(ACCS, RV.accts, function (a) { return a.bank; });
+    RV.accGroups = xGroupsOf(ACCS.map(function (a) { return Object.assign({}, a, st.ov[a.k] || {}); }), RV.accts, function (a) { return a.bank; });
+    // ===== تبويب «الحساب»: الخصائص والتعديل وسجل التعديلات =====
+    if (st.edOnOpen && !st.ed) { var v0 = {}; DEFS.forEach(function (d) { v0[d[0]] = d[1] || ''; }); st.ed = { acc: A.k, sec: 'data', vals: v0 }; st.edOnOpen = false; }
+    var ed = st.ed && st.ed.acc === A.k ? st.ed : null;
+    var PDEF = { docs: true, limits: true, cards: false };
+    var P = Object.assign({}, PDEF, st.props[A.k] || {});
+    var PNAME = { docs: ['الوثائق', 'تظهر الوثائق وتواريخ انتهائها في صفحة الحساب'], limits: ['الليميت', 'يظهر الحساب في صفحة «حدود الحسابات»'], cards: ['البطاقات والربط', 'يظهر الحساب في صفحة «البطاقات والربط»'] };
+    var addAudit = function (what, det) { var a = Object.assign({}, self.state.audit); a[A.k] = [{ d: '2026-11-14', by: 'أحمد', what: what, det: det }].concat(a[A.k] || []); return a; };
+    var edVals = ed ? ed.vals : null;
+    RV.dView = !(ed && ed.sec === 'data'); RV.dEdit = !!(ed && ed.sec === 'data');
+    RV.pView = !(ed && ed.sec === 'props'); RV.pEdit = !!(ed && ed.sec === 'props');
+    RV.nView = !(ed && ed.sec === 'note'); RV.nEdit = !!(ed && ed.sec === 'note');
+    RV.cancelEd = function () { set({ ed: null }); };
+    RV.hasSaved = !!st.saved; RV.saved = st.saved;
+    RV.editData = function () { var v = {}; DEFS.forEach(function (d) { v[d[0]] = d[1] || ''; }); set({ ed: { acc: A.k, sec: 'data', vals: v }, saved: '' }); };
+    RV.efields = DEFS.map(function (d, i) {
+      var lockWhy = d[0] === 'البنك' ? 'الجهة لا تتغير بعد الإضافة' : '';
+      return { id: 'ef' + i, label: d[0], val: edVals && edVals[d[0]] !== undefined ? edVals[d[0]] : (d[1] || ''), open: !lockWhy, locked: !!lockWhy, why: lockWhy, cls: d[2] ? 'en' : '',
+        on: function (e) { var v = Object.assign({}, self.state.ed.vals); v[d[0]] = e.target.value; set({ ed: Object.assign({}, self.state.ed, { vals: v }) }); } };
+    });
+    RV.saveData = function () {
+      var o = Object.assign({}, st.ov[A.k] || {}), ch = [];
+      DEFS.forEach(function (d) { var nv = String(edVals[d[0]] || '').trim(), old = d[1] || ''; if (nv === old || d[0] === 'البنك') return; ch.push([d[0], old, nv]);
+        if (OVK[d[0]]) o[OVK[d[0]]] = nv; else if (d[0].indexOf('IBAN') === 0) { var c = { 'IBAN الشيكل': 'ILS', 'IBAN الدولار': 'USD', 'IBAN الدينار': 'JOD' }[d[0]]; o.iban = Object.assign({}, o.iban || {}); o.iban[c] = nv; } });
+      if (edVals.__name !== undefined && String(edVals.__name).trim() && String(edVals.__name).trim() !== A.name) { ch.push(['اسم الحساب', A.name, String(edVals.__name).trim()]); o.name = String(edVals.__name).trim(); }
+      if (edVals.__st !== undefined && edVals.__st !== (A.st || 'نشط')) { ch.push(['الحالة', A.st || 'نشط', edVals.__st]); o.st = edVals.__st; }
+      if (!ch.length) { set({ ed: null }); return; }
+      var a = Object.assign({}, self.state.audit); a[A.k] = ch.map(function (c) { return { d: '2026-11-14', by: 'أحمد', what: 'تعديل «' + c[0] + '»', det: (c[1] || '—') + ' ← ' + (c[2] || '—') }; }).concat(a[A.k] || []);
+      var ov = Object.assign({}, st.ov); ov[A.k] = o; set({ ov: ov, ed: null, audit: a, saved: 'حُفظ التعديل · ' + (ch.length === 1 ? 'حقل واحد' : ch.length === 2 ? 'حقلان' : ch.length + ' حقول') });
+    };
+    RV.eName = edVals && edVals.__name !== undefined ? edVals.__name : A.name; RV.eSt = edVals && edVals.__st !== undefined ? edVals.__st : (A.st || 'نشط');
+    RV.stOpts = ['نشط', 'مقيّد', 'مجمّد', 'مغلق'];
+    RV.onEName = function (e) { var v = Object.assign({}, self.state.ed.vals, { __name: e.target.value }); set({ ed: Object.assign({}, self.state.ed, { vals: v }) }); };
+    RV.onESt = function (e) { var v = Object.assign({}, self.state.ed.vals, { __st: e.target.value }); set({ ed: Object.assign({}, self.state.ed, { vals: v }) }); };
+    RV.props = ['docs', 'limits', 'cards'].map(function (k) { var on = ed && ed.sec === 'props' ? !!ed.vals[k] : !!P[k];
+      return { name: PNAME[k][0], hint: PNAME[k][1], txt: on ? 'يدعم' : 'لا يدعم', pill: on ? 'pill ok' : 'pill neutral', on: on ? 'true' : 'false',
+        toggle: function () { var v = Object.assign({}, self.state.ed.vals); v[k] = !v[k]; set({ ed: Object.assign({}, self.state.ed, { vals: v }) }); } }; });
+    RV.editProps = function () { set({ ed: { acc: A.k, sec: 'props', vals: Object.assign({}, P) }, saved: '' }); };
+    RV.saveProps = function () { var nv = edVals, ch = ['docs', 'limits', 'cards'].filter(function (k) { return !!nv[k] !== !!P[k]; });
+      if (!ch.length) { set({ ed: null }); return; }
+      var a = Object.assign({}, self.state.audit); a[A.k] = ch.map(function (k) { return { d: '2026-11-14', by: 'أحمد', what: 'خصائص الحساب: ' + PNAME[k][0], det: (P[k] ? 'يدعم' : 'لا يدعم') + ' ← ' + (nv[k] ? 'يدعم' : 'لا يدعم') }; }).concat(a[A.k] || []);
+      var pr = Object.assign({}, st.props); pr[A.k] = Object.assign({}, nv); set({ props: pr, ed: null, audit: a, saved: 'حُفظت خصائص الحساب' }); };
+    RV.supLim = !!P.limits; RV.noLim = !P.limits; RV.supDocs = !!P.docs; RV.noDocs = !P.docs; RV.supCards = !!P.cards; RV.noCards = !P.cards; RV.cardsCls = P.cards ? '' : ' ns';
+    RV.editNote = function () { set({ ed: { acc: A.k, sec: 'note', vals: { t: A.note || '' } }, saved: '' }); };
+    RV.edVal = ed && ed.sec === 'note' ? ed.vals.t : '';
+    RV.onNote = function (e) { set({ ed: Object.assign({}, self.state.ed, { vals: { t: e.target.value } }) }); };
+    RV.saveNote = function () { var nv = String(edVals.t || '').trim(); if (nv === (A.note || '')) { set({ ed: null }); return; } var n = Object.assign({}, st.notes); n[A.k] = nv; set({ notes: n, ed: null, audit: addAudit('تعديل «الملاحظات»', nv ? 'نص جديد' : 'حُذفت الملاحظة'), saved: 'حُفظت الملاحظة' }); };
+    var rawDocs = A.docs || [];
+    RV.xd.list = RV.xd.list.map(function (d, i) { var editing = !!(ed && ed.sec === 'doc' && ed.i === i), v = editing ? ed.vals : rawDocs[i];
+      var onF = function (key) { return function (e) { var x = Object.assign({}, self.state.ed.vals); x[key] = e.target.value; set({ ed: Object.assign({}, self.state.ed, { vals: x }) }); }; };
+      return Object.assign({}, d, { view: !editing, editing: editing, e_type: v.type || '', e_who: v.who || '', e_exp: v.exp || '', e_note: v.note || '',
+        on_type: onF('type'), on_who: onF('who'), on_exp: onF('exp'), on_note: onF('note'),
+        edit: function () { set({ ed: { acc: A.k, sec: 'doc', i: i, vals: Object.assign({}, rawDocs[i]) }, saved: '' }); },
+        save: function () { var nd = rawDocs.slice(); nd[i] = Object.assign({}, rawDocs[i], self.state.ed.vals); var dv = Object.assign({}, st.docsOv); dv[A.k] = nd; set({ docsOv: dv, ed: null, audit: addAudit('تعديل وثيقة', (rawDocs[i].type || '') + ' ' + (rawDocs[i].who || '')), saved: 'حُفظ تعديل الوثيقة' }); } }); });
+    var AU = (st.audit[A.k] || []);
+    RV.audit = AU.map(function (x) { return { d: x.d.split('-').reverse().join('/'), w: DW(x.d), what: x.what, det: x.det, by: x.by }; });
+    RV.noAudit = !AU.length; RV.auditCount = AU.length === 0 ? 'لا تعديلات' : AU.length === 1 ? 'تعديل واحد' : AU.length === 2 ? 'تعديلان' : AU.length + ' تعديلات';
     return RV;
   }
 }

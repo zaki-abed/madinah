@@ -165,6 +165,16 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
 .pmsec{display:flex;flex-direction:column;gap:12px;padding-top:14px;border-top:1px solid #EDF1F5}
 .pmsec h3{margin:0;font-size:13px;font-weight:700;color:#4A5A70}
 .newtag{font-size:11px;font-weight:700;color:#0A5F56;background:#DDF5F2;border-radius:999px;padding:0 8px;line-height:18px;margin-inline-start:6px}
+.capg .pr{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid #EDF1F5}
+.capg .pr-t{flex:1;display:flex;flex-direction:column;line-height:1.4}
+.capg .pr-t b{font-size:14px}
+.sw{position:relative;display:inline-block;width:42px;height:24px;flex:none}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;border-radius:999px;background:#C9D2DE;transition:background .15s;cursor:pointer}
+.sw span::before{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(20,43,74,.2);transition:inset-inline-start .15s}
+.sw input:checked+span{background:#16B8A6}
+.sw input:checked+span::before{inset-inline-start:21px}
+.sw input:focus-visible+span{outline:2px solid #142B4A;outline-offset:2px}
 /*DS:start — Madina Design System v1 (layer موحّد، لا تعدّل داخل الصفحة)*/
 :root{--ds-navy:#142B4A;--ds-navy-2:#1C3A60;--ds-ink:#0B1626;--ds-teal:#16B8A6;--ds-teal-ink:#0A5F56;--ds-link:#0E7C70;--ds-amber:#F2B84B;--ds-bg:#F5F7FA;--ds-surface:#fff;--ds-subtle:#F8FAFC;--ds-line:#E1E6EE;--ds-line-2:#EDF1F5;--ds-field:#D3DAE5;--ds-text:#142B4A;--ds-text-2:#4A5A70;--ds-text-3:#8795A8;--ds-ok:#136A43;--ds-ok-bg:#E2F4EC;--ds-bad:#A3291D;--ds-bad-bg:#FBE7E5;--ds-warn:#7A5200;--ds-warn-bg:#FDF0D5;--ds-info:#1F3F66;--ds-info-bg:#E6EEF7;--ds-r-sm:8px;--ds-r-md:10px;--ds-r-lg:12px;--ds-r-xl:16px;--ds-f-ar:'IBM Plex Sans Arabic',Tajawal,system-ui,sans-serif;--ds-f-en:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;--ds-f-num:'IBM Plex Mono',ui-monospace,monospace}
 /* الخطوط */
@@ -372,6 +382,12 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
         </sc-for>
         <sc-if value="{{S.canAddGroup}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn addr" onClick="{{S.addGroup}}">{{S.addGroupLabel}}</button></sc-if>
       </sc-if>
+      <sc-if value="{{S.isIdentSec}}" hint-placeholder-val="{{ true }}">
+        <div class="fg capg"><div class="fgh"><span>خصائص الحساب</span></div>
+          <div class="note lockn">تُعبّأ حسب نوع الجهة، ويمكن تغييرها الآن أو لاحقاً من صفحة الحساب. ما لا يدعمه الحساب لا يظهر في صفحته الخاصة.</div>
+          <sc-for list="{{capRows}}" as="p" hint-placeholder-count="3"><div class="pr"><div class="pr-t"><b>{{p.name}}</b><span class="cap">{{p.hint}}</span></div><span class="{{p.pill}}">{{p.txt}}</span><label class="sw"><input type="checkbox" checked="{{p.on}}" onChange="{{p.toggle}}" aria-label="{{p.name}}"><span></span></label></div></sc-for>
+        </div>
+      </sc-if>
 
       <!-- العملات -->
       <sc-if value="{{S.isCurs}}" hint-placeholder-val="{{ false }}">
@@ -573,7 +589,7 @@ class Component extends DCLogic {
     this.state = this.fresh();
   }
   fresh() {
-    return { step: 1, cat: 'all', q: '', prov: '', cBase: 'pay', cCat: 'pay', cName: '', sec: 'basic', v: { status: 'نشط' }, curs: [], open: {}, openD: {}, lims: [], limMode: 'has', thr: 80, dd: {}, xdocs: [], secOn: {}, cards: [], links: [], ib: [1], seq: 2, saved: false, flash: '', err: '', copied: '' };
+    return { caps: null, step: 1, cat: 'all', q: '', prov: '', cBase: 'pay', cCat: 'pay', cName: '', sec: 'basic', v: { status: 'نشط' }, curs: [], open: {}, openD: {}, lims: [], limMode: 'has', thr: 80, dd: {}, xdocs: [], secOn: {}, cards: [], links: [], ib: [1], seq: 2, saved: false, flash: '', err: '', copied: '' };
   }
   renderVals() {
     var self = this, st = this.state;
@@ -906,7 +922,7 @@ class Component extends DCLogic {
       }).filter(function (g) { return g.items.length; });
       var secMeta = T.mergeBasic && cur === 'ident' ? MERGED : SECS.filter(function (s) { return s[0] === cur; })[0];
       var S = { title: secMeta[1], desc: secMeta[2], lvl: LVL[curL][0], pill: LVL[curL][1], isNa: curL === 'na', naNote: (T.naNote || {})[cur] || (cur === 'limits' ? 'يُحدَّد الليميت من شاشة «حدود الحسابات» بعد حفظ الحساب.' : cur === 'cards' ? 'تُضاف البطاقات من صفحة «البطاقات والربط» بعد حفظ الحساب.' : 'هذا القسم لا ينطبق على هذه الجهة.'), canEnable: curL === 'na' && (T.enableable || []).indexOf(cur) >= 0, canDisable: T.secs[cur] === 'na' && !!(st.secOn || {})[cur],
-        isForm: curL !== 'na' && (cur === 'basic' || cur === 'ident' || cur === 'ops'), groups: G[cur] || [],
+        isForm: curL !== 'na' && (cur === 'basic' || cur === 'ident' || cur === 'ops'), isIdentSec: cur === 'ident' || (cur === 'basic' && !T.mergeBasic), groups: G[cur] || [],
         isCurs: cur === 'curs' && curL !== 'na', isLimits: cur === 'limits' && curL !== 'na', isDocs: cur === 'docs' && curL !== 'na', isCards: cur === 'cards' && curL !== 'na', isLinks: cur === 'links' && curL !== 'na',
         canAddGroup: cur === 'ident' && !!T.addGroup, addGroupLabel: '+ ' + (T.addGroup || ''), addGroup: function () { var n = self.state.seq + 1; set({ ib: self.state.ib.concat([n]), seq: n }); } };
       var prevId = idx > 0 ? visible[idx - 1] : (idx < 0 ? visible[visible.length - 1] : '');
@@ -1026,6 +1042,13 @@ class Component extends DCLogic {
       savedLine: prov ? (st.curs.length ? 'أُضيف الحساب بأرصدة افتتاحية ' + st.curs.map(function (c) { return fmt(num(st.open[c]) || 0) + ' ' + c; }).join(' · ') : (lvl('curs') === 'na' ? 'أُضيف الحساب' : 'أُضيف الحساب بدون عملات')) + '، ويظهر الآن في: ' + (R.uniq || []).join(' · ') + '.' : '',
       auditLine: (st.curs.length ? 'إنشاء الحساب بأرصدة افتتاحية' : 'إنشاء الحساب') + ' · أحمد · ' + fd(TODAY),
       pageHref: prov && prov.page ? prov.page[0] : 'Accounts.dc.html', pageLabel: prov && prov.page ? 'فتح صفحة ' + prov.page[1] + ' ←' : 'فتح الحسابات والخزائن ←',
+      capRows: (function () {
+        var tpl = prov ? prov.tpl : '', def = { docs: true, limits: ['crypto', 'cardapp'].indexOf(tpl) < 0, cards: tpl === 'cardapp' };
+        var cv = Object.assign({}, def, st.caps || {});
+        var N = { docs: ['يدعم الوثائق', 'تظهر الوثائق وتواريخ انتهائها في صفحة الحساب'], limits: ['يدعم الليميت', 'يظهر في صفحة «حدود الحسابات»'], cards: ['يدعم البطاقات', 'يظهر في صفحة «البطاقات والربط»'] };
+        return ['docs', 'limits', 'cards'].map(function (k) { return { name: N[k][0], hint: N[k][1], on: cv[k] ? 'true' : 'false', txt: cv[k] ? 'نعم' : 'لا', pill: cv[k] ? 'pill ok' : 'pill neutral',
+          toggle: function () { var c = Object.assign({}, def, self.state.caps || {}); c[k] = !c[k]; self.setState({ caps: c }); } }; });
+      })(),
       restart: function () { self.setState(self.fresh()); }
     };
     return Object.assign(out, pmVals);
