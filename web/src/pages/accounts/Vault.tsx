@@ -6,6 +6,7 @@ import { useBalances } from '../../balances';
 import { formatAmount, isNegative } from '../../money';
 import '../../styles/accounts.css';
 import { errorMessage, type ApproxFields, type CurrencyPart } from './data';
+import { DateCell } from '../../components/DateCell';
 
 interface VaultAccount {
   id: string;
@@ -113,7 +114,7 @@ export function Vault() {
         </div>
       </header>
 
-      <section className="card" style={{ padding: '24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '20px' }}>
+      <section className="card navybar" style={{ padding: '24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '20px' }}>
         <div style={{ flex: '1 1 240px' }}>
           <div style={{ fontSize: '13px', fontWeight: 600 }} className="sub">إجمالي الخزنة</div>
           {vault.total !== null ? (
@@ -150,7 +151,7 @@ export function Vault() {
           <h2 style={{ margin: 0, fontSize: '22px', lineHeight: '32px', fontWeight: 700 }}>الحسابات التابعة</h2>
           <span className="pill neutral">{accountsCount(vault.accounts.length)}</span>
         </div>
-        <div style={{ overflowX: 'auto' }}>
+        <div style={{ overflowX: 'auto', position: 'relative' }}>
           <table className="tbl">
             <thead>
               <tr>
@@ -222,7 +223,7 @@ export function Vault() {
         <div style={{ padding: '20px 24px' }}>
           <h2 style={{ margin: 0, fontSize: '22px', lineHeight: '32px', fontWeight: 700 }}>آخر الحركات في الخزنة</h2>
         </div>
-        <div style={{ overflowX: 'auto' }}>
+        <div style={{ overflowX: 'auto', position: 'relative' }}>
           <table className="tbl">
             <thead>
               <tr><th>التاريخ</th><th>الحساب</th><th>البيان</th><th>المبلغ</th><th>المنفّذ</th></tr>
@@ -230,7 +231,7 @@ export function Vault() {
             <tbody>
               {vault.moves.map((move) => (
                 <tr key={move.id}>
-                  <td className="amt">{move.date}</td>
+                  <td><DateCell date={move.date} /></td>
                   <td>{move.account}</td>
                   <td>{move.description}</td>
                   <td>

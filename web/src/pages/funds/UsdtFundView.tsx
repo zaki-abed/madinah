@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
+import { dayLabel } from '../../components/DateCell';
 
 /** العرض منقول من لوحة WeightedAvg.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function UsdtFundView({ vm }: { vm: any }) {
@@ -80,7 +81,7 @@ export function UsdtFundView({ vm }: { vm: any }) {
         </>)}
         {r.readOnly && (<>
           <div className="fields">
-            <div className="fl"><span>التاريخ</span><span className="val" style={{ flexWrap: 'wrap', gap: '6px' }}><span className="amt" style={r.dateStyle}>{r.date}</span>{r.isCancelled && (<><span className="tp cn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>ملغاة</span></>)}</span></div>
+            <div className="fl"><span>التاريخ</span><span className="val" style={{ flexWrap: 'wrap', gap: '6px' }}><span className="amt" style={r.dateStyle}>{r.date}</span><span className="cap">{dayLabel(r.date)}</span>{r.isCancelled && (<><span className="tp cn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>ملغاة</span></>)}</span></div>
             <div className="fl"><span>النوع</span><span className="val"><span className={r.typePill}>{r.typeLabel}</span></span></div>
             <div className="fl"><span>المرسل / المستقبل</span><span className="val" style={{ fontWeight: '600' }}>{r.party}</span></div>
             <div className="fl"><span>{amtLbl}</span><span className="val amt" style={{ justifyContent: 'flex-end', ...r.amtStyle }}>{r.amount}</span></div>
