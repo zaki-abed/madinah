@@ -301,7 +301,7 @@ tr.cx a,tr.cx td span[style*="font-weight:600"]{color:#6A7A90 !important}
   <section class="card" style="display:flex;flex-direction:column;gap:14px;padding:22px" aria-label="صافي رأس المال">
     <div class="secthead">
       <span class="ic" style="background:#EEF1F5;color:#142B4A"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></span>
-      <div style="flex:1"><h2 class="h2">صافي رأس المال</h2><p class="cap" style="margin:2px 0 0;font-size:13px">ما يملكه المكتب فعلياً: أرصدة الحسابات + ما لنا عند الزبائن والمكاتب − ما علينا للمكاتب · التغير مقارنة بأول الشهر (تقديري حتى إغلاق الشهر)</p></div>
+      <div style="flex:1"><h2 class="h2">صافي رأس المال</h2><p class="cap" style="margin:2px 0 0;font-size:13px">ما يملكه المكتب فعلياً: أرصدة الحسابات + أرصدة تطبيقات البطاقات + ما لنا عند الزبائن والمكاتب − ما علينا للمكاتب · التغير مقارنة بأول الشهر (تقديري حتى إغلاق الشهر)</p></div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">
       <div class="cap-card" style="border-top:3px solid #16B8A6">
@@ -317,6 +317,7 @@ tr.cx a,tr.cx td span[style*="font-weight:600"]{color:#6A7A90 !important}
           <span class="{{c.chPill}}" style="align-self:flex-end">{{c.ch}}</span>
           <div style="border-top:1px solid #EDF1F5;padding-top:8px;display:flex;flex-direction:column;gap:4px">
             <div class="cl"><span>أرصدة الحسابات</span><b>{{c.acc}}</b></div>
+            <sc-if value="{{c.hasCa}}" hint-placeholder-val="{{ false }}"><div class="cl"><span>+ أرصدة تطبيقات البطاقات</span><b style="{{c.caC}}">{{c.ca}}</b></div></sc-if>
             <div class="cl"><span>+ لنا (زبائن ومكاتب)</span><b style="{{c.plusC}}">{{c.plus}}</b></div>
             <div class="cl"><span>− علينا (للمكاتب)</span><b style="{{c.minusC}}">{{c.minus}}</b></div>
           </div>
@@ -423,15 +424,15 @@ class Component extends DCLogic {
     ];
     var shownA = ALERTS;
     var CAP = [
-      ['الدولار', 'USD', 39880, 15250, 3999.80, 49780],
+      ['الدولار', 'USD', 39880, 15250, 3999.80, 49780, 2529.50],
       ['الشيكل', 'ILS', 122500, 9500, 0, 130700],
       ['الجنيه', 'EGP', 70000, 0, 0, 73500],
-      ['اليورو', 'EUR', 10000, 1000, 0, 11000],
+      ['اليورو', 'EUR', 10000, 1000, 0, 11000, 0],
       ['الدينار', 'JOD', 2000, 1450, 0, 3450],
-      ['USDT', 'USDT', 10500, 0, 0, 10100]
+      ['USDT', 'USDT', 10500, 0, 0, 10100, 370]
     ].map(function (c) {
-      var net = c[2] + c[3] - c[4], ch = net - c[5];
-      return { name: c[0], cur: c[1], acc: fmt(c[2]), plus: c[3] ? '+' + fmt(c[3]) : '0.00', minus: c[4] ? '−' + fmt(c[4]) : '0.00', plusC: c[3] ? 'color:#136A43' : 'color:#8795A8', minusC: c[4] ? 'color:#A3291D' : 'color:#8795A8', net: fmt(net),
+      var ca = c[6] || 0, net = c[2] + ca + c[3] - c[4], ch = net - c[5];
+      return { name: c[0], cur: c[1], acc: fmt(c[2]), plus: c[3] ? '+' + fmt(c[3]) : '0.00', minus: c[4] ? '−' + fmt(c[4]) : '0.00', plusC: c[3] ? 'color:#136A43' : 'color:#8795A8', hasCa: c[6] !== undefined, ca: ca ? '+' + fmt(ca) : '0.00', caC: ca ? 'color:#136A43' : 'color:#8795A8', minusC: c[4] ? 'color:#A3291D' : 'color:#8795A8', net: fmt(net),
         ch: Math.abs(ch) < 0.005 ? 'بدون تغيير منذ أول الشهر' : (ch > 0 ? '▲ +' : '▼ −') + fmt(Math.abs(ch)) + ' منذ أول الشهر',
         chPill: Math.abs(ch) < 0.005 ? 'pill neutral' : ch > 0 ? 'pill ok' : 'pill bad' };
     });
