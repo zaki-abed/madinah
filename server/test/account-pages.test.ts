@@ -69,9 +69,9 @@ describe('صفحات الأنواع', () => {
     const account = page.accounts.find((a) => a.id === created.json().id)!;
     expect(account).toMatchObject({ provider: 'بنك فلسطين', name, status: 'ACTIVE' });
     expect(account.fields.map((f) => [f.label, f.value, f.copy])).toEqual([
-      ['الجهة', 'بنك فلسطين', false],
+      ['البنك', 'بنك فلسطين', true],
       ['الفرع', 'المغازي', true],
-      ['نوع الحساب', 'جاري', false],
+      ['نوع الحساب', 'جاري', true],
       ['اسم صاحب الحساب', 'مكتب المدينة', true],
       ['رقم الحساب', '0400991', true],
       ['IBAN الشيكل', 'PS35PALS000000000400400991702', true],

@@ -48,15 +48,17 @@ function accountFields(row: AccountRow) {
   const template = TEMPLATES[row.template];
   const currencies = row.currencies.map((c) => c.currency);
   const linked = row.template === 'ip' ? linkedIds(row.details) : [];
+  const bank = row.template === 'bank';
   const fields: { label: string; value: string; en: boolean; copy: boolean }[] = [
-    { label: 'الجهة', value: row.provider, en: /^[A-Za-z]/.test(row.provider), copy: false },
+    // لوحة البنوك: السطر الأول «البنك»، وزر «نسخ» بجانب كل سطر ما عدا «المسؤول عنه في المكتب»
+    { label: bank ? 'البنك' : 'الجهة', value: row.provider, en: /^[A-Za-z]/.test(row.provider), copy: bank },
   ];
   for (const group of template.ident(row.details, currencies, linked)) {
     const prefix = group.title && /\d$/.test(group.title) ? `${group.title} · ` : '';
     for (const field of group.fields) {
       const raw = row.details[field.k];
       const value = Array.isArray(raw) ? raw.join('، ') : String(raw ?? '').trim();
-      if (value) fields.push({ label: prefix + field.label, value, en: !!field.en, copy: !!field.copy });
+      if (value) fields.push({ label: prefix + field.label, value, en: !!field.en, copy: bank || !!field.copy });
     }
   }
   fields.push({ label: 'المسؤول عنه في المكتب', value: row.responsible ?? '—', en: false, copy: false });
