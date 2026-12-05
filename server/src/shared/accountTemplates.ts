@@ -3,8 +3,9 @@
 // لا يستورد أي شيء خاص بالخادم أو بالمتصفح.
 
 export type TemplateKey = 'bank' | 'paypal' | 'emi' | 'cardapp' | 'crypto' | 'vf' | 'ip' | 'plw';
-// قرار 13 (05/12/2026): لا قسم «الحدود» ولا «البطاقات» في النموذج. الليميت من «حدود الحسابات»، والبطاقات من «البطاقات والربط».
-export type SectionId = 'ident' | 'curs' | 'docs' | 'ops';
+// القرار 27أ (05/12/2026): النموذج قسمان فقط. الوثائق والملاحظات والخصائص من صفحة الحساب،
+// والليميت من «حدود الحسابات»، والبطاقات من «البطاقات والربط».
+export type SectionId = 'ident' | 'curs';
 export type SectionLevel = 'core' | 'opt' | 'na';
 export type FormValue = string | string[];
 export type FormValues = Record<string, FormValue | undefined>;
@@ -281,21 +282,15 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
   },
 };
 
-/** مستوى القسم لقالب الجهة. الوثائق اختيارية لكل الجهات، والملاحظات اختيارية دائماً. */
+/** مستوى القسم لقالب الجهة: البيانات أساسية دائماً، والعملات حسب القالب (تطبيقات البطاقات بلا عملات). */
 export function sectionLevel(template: Template, id: SectionId): SectionLevel {
-  if (id === 'ident') return 'core';
-  if (id === 'ops') return 'opt';
-  if (id === 'curs') return template.secs.curs ?? 'core';
-  if (id === 'docs') return 'opt';
-  return template.secs[id] ?? 'na';
+  return id === 'curs' ? template.secs.curs ?? 'core' : 'core';
 }
 
 /** ترتيب الأقسام في النموذج وعناوينها. */
 export const SECTIONS: { id: SectionId; title: string; desc: string }[] = [
   { id: 'ident', title: 'بيانات الحساب', desc: 'اسم الحساب وحالته والمسؤول عنه، مع بيانات الجهة التي تظهر في صفحة الحساب ومعها أزرار النسخ' },
   { id: 'curs', title: 'العملات والأرصدة', desc: 'العملات المتاحة والرصيد الافتتاحي لكل عملة' },
-  { id: 'docs', title: 'الوثائق والتوثيق', desc: 'الوثائق المطلوبة لهذه الجهة مع تواريخ الإصدار والانتهاء' },
-  { id: 'ops', title: 'الملاحظات', desc: 'ملاحظات داخلية لا تظهر خارج المكتب' },
 ];
 
 /** أقسام تُبنى في المرحلة الخامسة: تظهر في النموذج بوسم «قريباً» بدون حقول. */
@@ -313,7 +308,8 @@ export function linkedIds(values: FormValues): number[] {
 }
 
 export interface Issue {
-  sec: SectionId;
+  /** 'docs': وثائق تُرسل مع طلب الإنشاء مباشرة (النموذج لا يرسلها). */
+  sec: SectionId | 'docs';
   label: string;
 }
 

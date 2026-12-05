@@ -117,12 +117,34 @@ describe('تسجيل الليميت', () => {
     expect((await save('00000000-0000-4000-8000-000000000000', { state: 'none' })).statusCode).toBe(404);
   });
 
-  it('لا ليميت لمنصات USDT ولا لتطبيقات البطاقات: لا تظهر في القائمة، والقاعدة ترفض', async () => {
+  it('الليميت يتبع خاصية الحساب لا نوعه: ما لا يدعمه لا يظهر في القائمة، والقاعدة ترفض', async () => {
+    // منصة USDT: بلا ليميت افتراضياً
     const usdt = await account([['USDT', '0']], 'Binance');
     expect(await listed(usdt.accountId)).toBeUndefined();
     const response = await save(usdt.accountId, { state: 'has', rows: ALL });
     expect(response.statusCode).toBe(422);
-    expect(response.json().error.message).toBe('لا يُسجَّل ليميت لهذا النوع من الحسابات.');
+    expect(response.json().error.message).toBe('هذا الحساب لا يدعم الليميت.');
+    // بعد تفعيل الخاصية يظهر ويُسجَّل له حد بعملته
+    await db.owner.query('UPDATE accounts SET supports_limits = true WHERE id = $1', [usdt.accountId]);
+    expect((await save(usdt.accountId, { state: 'has', currency: 'USDT', rows: ALL })).statusCode).toBe(200);
+    expect(await listed(usdt.accountId)).toMatchObject({ state: 'has', limitCurrency: 'USDT' });
+  });
+
+  it('إيقاف «يدعم الليميت» يخفي الحساب ولا يحذف حدوده المسجّلة', async () => {
+    const a = await account([['USD', '0']]);
+    expect((await save(a.accountId, { state: 'has', rows: ALL })).statusCode).toBe(200);
+    await db.owner.query('UPDATE accounts SET supports_limits = false WHERE id = $1', [a.accountId]);
+    expect(await listed(a.accountId)).toBeUndefined();
+    const kept = await db.owner.query('SELECT count(*)::int AS n FROM account_limits WHERE account_id = $1', [a.accountId]);
+    expect(kept.rows[0].n).toBe(ALL.length);
+    await db.owner.query('UPDATE accounts SET supports_limits = true WHERE id = $1', [a.accountId]);
+    expect((await listed(a.accountId))!.limits).toHaveLength(ALL.length);
+  });
+
+  it('القاعدة: «يدعم الليميت» لا يُفعَّل لحساب بلا عملات', async () => {
+    const card = await createAccount(db, userId, { provider: 'KAST', currencies: [] });
+    await expect(db.owner.query('UPDATE accounts SET supports_limits = true WHERE id = $1', [card.accountId]))
+      .rejects.toMatchObject({ code: 'MD029', message: 'لا يُفعَّل الليميت لحساب بلا عملات.' });
   });
 
   it('القاعدة: لا حدود على حساب «غير معرّف»، ولا حد مكرر أو غير موجب', async () => {

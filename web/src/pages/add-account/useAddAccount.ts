@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   CURRENCY_NAME,
-  DOC_TYPES,
   IDENTIFIER_RX,
   SECTIONS as FORM_SECTIONS,
   SOON_SECTIONS,
@@ -27,7 +26,6 @@ import type { Provider } from '../accounts/data';
 // مع بيانات حقيقية من الخادم بدل البيانات التجريبية.
 
 interface Staff { id: string; name: string }
-interface Doc { dtype?: string; who?: string; expiry?: string; dnote?: string; showNote?: boolean }
 interface Issue { sec: SectionId; label: string }
 
 interface FormState {
@@ -40,8 +38,6 @@ interface FormState {
   curs: string[];
   open: Record<string, string>;
   openD: Record<string, string>;
-  dd: Record<string, Doc>;
-  xdocs: string[];
   ib: number[];
   seq: number;
 }
@@ -57,7 +53,7 @@ const CATEGORY_SINGULAR: Record<CategoryId, string> = {
 const DEFAULT_CURRENCIES: Record<TemplateKey, string[]> = {
   bank: ['ILS', 'USD'], paypal: ['USD'], emi: ['USD', 'EUR'], cardapp: [], crypto: ['USDT'], vf: ['EGP'], ip: ['EGP'], plw: ['ILS', 'USD'],
 };
-const SHORT: Partial<Record<SectionId, string>> = { curs: 'عملات', ident: 'بيانات', docs: 'وثائق' };
+const SHORT: Partial<Record<SectionId, string>> = { curs: 'عملات', ident: 'بيانات' };
 const LEVEL: Record<string, [string, string]> = {
   core: ['أساسي', 'pill info'], opt: ['اختياري', 'pill neutral'], na: ['لا ينطبق', 'pill neutral'], soon: ['قريباً', 'pill neutral'],
 };
@@ -65,20 +61,24 @@ const CUSTOM_AVATAR = { background: '#fff', color: '#142B4A', border: '1px dashe
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
 const showDate = (iso: string) => (iso ? iso.split('-').reverse().join('/') : '');
-const daysUntil = (iso: string) => Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${today()}T00:00:00Z`)) / 86_400_000);
 const isNumber = (raw: string) => /^-?\d{1,14}(\.\d{1,4})?$/.test(raw.replace(/[,\s]/g, ''));
 const cleanNumber = (raw: string) => (raw.trim() === '' ? '0' : raw.replace(/[,\s]/g, ''));
 const text = (value: unknown) => String(value ?? '').trim();
 const chip = (on: boolean, extra = '') => `chipf${extra}${on ? ' on' : ''}`;
 
 const fresh = (): FormState => ({
-  step: 1, cat: 'all', q: '', prov: '', sec: 'ident', v: { status: 'نشط' }, curs: [], open: {}, openD: {}, dd: {}, xdocs: [], ib: [1], seq: 2,
+  step: 1, cat: 'all', q: '', prov: '', sec: 'ident', v: { status: 'نشط' }, curs: [], open: {}, openD: {}, ib: [1], seq: 2,
 });
 
 function readDraft(): FormState | null {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
-    return raw ? ({ ...fresh(), ...JSON.parse(raw) } as FormState) : null;
+    if (!raw) return null;
+    // مسودة قديمة قد تحمل قسمي الوثائق والملاحظات المحذوفين من النموذج (القرار 27أ): تُهمل بياناتهما
+    const { dd: _dd, xdocs: _xdocs, ...rest } = JSON.parse(raw);
+    const state = { ...fresh(), ...rest } as FormState;
+    const { note: _note, ...v } = state.v;
+    return { ...state, v, sec: state.sec === 'curs' ? 'curs' : 'ident' };
   } catch {
     return null;
   }
@@ -99,7 +99,6 @@ export function useAddAccount(initialProviderId: string | null) {
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<{ openings: { currency: string; initialBalance: string }[] } | null>(null);
   const [existing, setExisting] = useState<Record<string, string>>({});
-  const [docUsage, setDocUsage] = useState<Record<string, string[]>>({});
   const [draft, setDraft] = useState<FormState | null>(readDraft);
 
   const set = useCallback((patch: Partial<FormState>) => {
@@ -116,7 +115,7 @@ export function useAddAccount(initialProviderId: string | null) {
     (provider: Provider): Partial<FormState> => {
       const defaults = DEFAULT_CURRENCIES[provider.template as TemplateKey].filter((c) => provider.currencies.includes(c));
       const curs = defaults.length ? defaults : provider.currencies.slice(0, 1);
-      return { prov: provider.id, sec: 'ident', v: { status: 'نشط' }, curs, open: {}, openD: {}, dd: {}, xdocs: [], ib: [1], seq: 10 };
+      return { prov: provider.id, sec: 'ident', v: { status: 'نشط' }, curs, open: {}, openD: {}, ib: [1], seq: 10 };
     },
     [],
   );
@@ -207,13 +206,11 @@ export function useAddAccount(initialProviderId: string | null) {
 
   const R: any = {};
   let idents: string[] = [];
-  let docPairs: { type: string; holder: string }[] = [];
 
   if (prov && T) {
     const identDefs = T.ident(v, st.curs, st.ib);
     const identGroups = buildGroups(identDefs, 'ident', basicFields());
-    const noteField: Field = { k: 'note', label: 'ملاحظات داخلية', t: 'area', wide: true, ph: T.noteHint ?? 'لا تظهر خارج المكتب' };
-    const G: Record<string, any[]> = { ident: identGroups, ops: buildGroups([{ fields: [noteField] }], 'ops') };
+    const G: Record<string, any[]> = { ident: identGroups };
     idents = identDefs.flatMap((g) => g.fields)
       .filter((f) => f.rx && IDENTIFIER_RX.includes(f.rx) && !fieldError(f, v[f.k]) && text(v[f.k]))
       .map((f) => text(v[f.k]));
@@ -231,50 +228,11 @@ export function useAddAccount(initialProviderId: string | null) {
       };
     });
 
-    // الوثائق
-    const setDD = (key: string, patch: Doc) => set({ dd: { ...st.dd, [key]: { ...st.dd[key], ...patch } } });
-    const docName = (d: Doc) => [d.dtype, text(d.who)].filter(Boolean).join(' ');
-    const docState = (d: Doc): [string, string, string] => {
-      if (!d.dtype || !text(d.who)) return ['غير مكتملة', 'pill warn', 'empty'];
-      if (d.expiry) {
-        const n = daysUntil(d.expiry);
-        if (n < 0) return ['منتهية', 'pill bad', 'exp'];
-        if (n <= 60) return [`تنتهي خلال ${n} يوماً`, 'pill warn', 'soon'];
-      }
-      return ['مسجّلة', 'pill info', 'ok'];
-    };
-    R.docRows = st.xdocs.map((key, index) => {
-      const d = st.dd[key] ?? {};
-      const state = docState(d);
-      const name = state[2] === 'empty' ? '' : docName(d);
-      const used = docUsage[`${d.dtype}|${text(d.who)}`] ?? [];
-      if (!d.dtype) issues.push({ sec: 'docs', label: `وثيقة ${index + 1}: اختر نوع الوثيقة` });
-      if (!text(d.who)) issues.push({ sec: 'docs', label: `وثيقة ${index + 1}: اكتب باسم مَن` });
-      if (state[2] === 'exp' || state[2] === 'soon') warns.push({ t: `${docName(d)}: ${state[0]}` });
-      return {
-        n: String(index + 1), dtype: d.dtype ?? '', typeOpts: DOC_TYPES, who: d.who ?? '', expiry: d.expiry ?? '', text: name, hasText: !!name,
-        onType: (e: { target: { value: string } }) => setDD(key, { dtype: e.target.value }),
-        onWho: (e: { target: { value: string } }) => setDD(key, { who: e.target.value }),
-        onExpiry: (e: { target: { value: string } }) => setDD(key, { expiry: e.target.value }),
-        st: state[0], stPill: state[1], shared: used.length ? `مستخدمة أيضاً في: ${used.join('، ')}` : '', hasShared: used.length > 0,
-        // إرفاق الملف مؤجل: الوثيقة تُسجَّل بدون ملف
-        file: '', hasFile: false, noFile: false, upload: () => undefined, clear: () => undefined,
-        dnote: d.dnote ?? '', showNoteIn: !!d.showNote || !!d.dnote, canAddNote: !d.showNote && !d.dnote,
-        addNote: () => setDD(key, { showNote: true }), onNote: (e: { target: { value: string } }) => setDD(key, { dnote: e.target.value }),
-        remove: () => {
-          const next = { ...st.dd };
-          delete next[key];
-          set({ dd: next, xdocs: st.xdocs.filter((x) => x !== key) });
-        },
-      };
-    });
-    docPairs = st.xdocs.map((key) => st.dd[key] ?? {}).filter((d) => d.dtype && text(d.who)).map((d) => ({ type: d.dtype!, holder: text(d.who) }));
     for (const value of idents) if (existing[value]) warns.push({ t: `الرقم ${value} مسجّل مسبقاً في «${existing[value]}».` });
 
     // حالة الأقسام والتنقل
-    const order: SectionId[] = ['ident', 'curs', 'docs', 'ops'];
+    const order: SectionId[] = ['ident', 'curs'];
     const titleOf = (id: SectionId) => FORM_SECTIONS.find((s) => s.id === id)!.title;
-    const has: Partial<Record<SectionId, boolean>> = { docs: st.xdocs.length > 0, ops: !!text(v.note) };
     const group = (id: SectionId) => (lvl(id) === 'na' ? 'na' : isSoon(id) ? 'soon' : lvl(id));
     const visible = order.filter((id) => group(id) === 'core' || group(id) === 'opt');
     const count = (id: SectionId) => issues.filter((i) => i.sec === id).length;
@@ -288,7 +246,7 @@ export function useAddAccount(initialProviderId: string | null) {
           const n = count(id);
           const on = id === cur;
           const muted = key === 'na' || key === 'soon';
-          const done = key === 'core' || has[id];
+          const done = key === 'core';
           return {
             label: titleOf(id), cls: `sni${on ? ' on' : ''}${muted ? ' na' : ''}`, cur: on ? 'step' : 'false', go: () => set({ sec: id }),
             badge: key === 'na' ? '' : key === 'soon' ? 'قريباً' : n ? String(n) : done ? '✓' : '—',
@@ -304,8 +262,8 @@ export function useAddAccount(initialProviderId: string | null) {
       isNa: curGroup === 'na', naNote: T.naNote[cur] ?? 'هذا القسم لا ينطبق على هذه الجهة.', canEnable: false, canDisable: false,
       isSoon: curGroup === 'soon',
       soonNote: 'تسجيل البطاقات يُضاف مع صفحة «البطاقات والربط». يُحفظ الحساب الآن بدون بطاقات، وتُضاف لاحقاً من هناك.',
-      isForm: active && (cur === 'ident' || cur === 'ops'), groups: G[cur] ?? [],
-      isCurs: active && cur === 'curs', isDocs: active && cur === 'docs', isLimits: false, isCards: false, isLinks: false,
+      isForm: active && cur === 'ident', groups: G[cur] ?? [],
+      isCurs: active && cur === 'curs', isDocs: false, isLimits: false, isCards: false, isLinks: false,
       canAddGroup: cur === 'ident' && !!T.addGroup, addGroupLabel: `+ ${T.addGroup ?? ''}`,
       addGroup: () => set({ ib: [...st.ib, st.seq + 1], seq: st.seq + 1 }),
     };
@@ -329,47 +287,32 @@ export function useAddAccount(initialProviderId: string | null) {
     R.doCopy = doCopy;
     R.allTxt = pFields.filter((f) => f.copy).map((f) => `${f.label}: ${f.shown}`).join('\n');
     const status = text(v.status) || 'نشط';
-    const docCount = st.xdocs.length;
     R.P = {
       title: `${prov.name} – ${text(v.name) || 'الحساب الجديد'}`,
       sub: `${CATEGORY_SINGULAR[category.id]} · المسؤول: ${ownerName}${st.curs.length ? ` · ${st.curs.join(' · ')}` : ''}`,
       status, stPill: status === 'نشط' ? 'pill ok' : status === 'مجمّد' ? 'pill bad' : status === 'مغلق' ? 'pill neutral' : 'pill warn',
-      hasDocBadge: true, docBadge: docCount ? (docCount === 1 ? 'وثيقة واحدة' : docCount === 2 ? 'وثيقتان' : `${docCount} وثائق`) : 'لا توجد وثائق',
-      docPill: docCount ? 'pill info' : 'pill neutral',
+      hasDocBadge: false, docBadge: '', docPill: '',
       fields: pFields.map((f, index) => {
         const done = copied === `c:${index}`;
         return { label: f.label, val: f.shown, vcls: f.en ? 'en' : '', share: !!f.copy, bcls: `cpy${done ? ' ok2' : ''}`, btn: done ? '✓ نُسخ' : 'نسخ', aria: `نسخ ${f.label}`, copy: () => doCopy(`c:${index}`, f.shown) };
       }),
       curs: st.curs.map((c) => ({ cur: c, bal: `${isNumber(st.open[c] ?? '') ? formatAmount(cleanNumber(st.open[c]!)) : '0.00'} ${c}`, date: showDate(st.openD[c] || today()) })),
       showLim: false, showCards: false, cards: [], showLinks: false, links: [],
-      showDocs: docCount > 0,
-      docs: st.xdocs.map((key) => {
-        const d = st.dd[key] ?? {};
-        const state = docState(d);
-        return { label: (state[2] === 'empty' ? 'وثيقة غير مكتملة' : `تم استخدام ${docName(d)}`) + (d.dnote ? ` · ${d.dnote}` : ''), st: state[0], stPill: state[1] };
-      }),
-      showOps: !!text(v.note), ops: text(v.note) ? [{ label: 'ملاحظات داخلية', val: text(v.note) }] : [],
+      showDocs: false, docs: [], showOps: false, ops: [],
     };
     const page = providerPage(prov);
     R.page = page;
-    R.uniq = ['الحسابات والخزائن', ...(page ? [PAGE_LABEL[page]!] : []), ...(docCount ? ['قسم الوثائق في صفحة الحساب'] : [])].filter((x, i, all) => all.indexOf(x) === i);
+    R.uniq = ['الحسابات والخزائن', ...(page ? [PAGE_LABEL[page]!] : [])].filter((x, i, all) => all.indexOf(x) === i);
   }
 
-  // تنبيهات لا تمنع الحفظ: رقم مسجّل في حساب آخر، ووثيقة مستعملة في حسابات أخرى
-  const checkKey = JSON.stringify([idents, docPairs]);
+  // تنبيه لا يمنع الحفظ: رقم مسجّل في حساب آخر
+  const checkKey = JSON.stringify(idents);
   useEffect(() => {
-    const [identifiers, documents] = JSON.parse(checkKey) as [string[], { type: string; holder: string }[]];
-    if (!identifiers.length && !documents.length) return;
+    const identifiers = JSON.parse(checkKey) as string[];
+    if (!identifiers.length) return;
     const timer = setTimeout(() => {
-      api<{ identifiers: { value: string; account: string }[]; documents: { type: string; holder: string; account: string }[] }>(
-        'POST', '/api/accounts/check', { identifiers, documents },
-      )
-        .then((result) => {
-          setExisting(Object.fromEntries(result.identifiers.map((row) => [row.value, row.account])));
-          const usage: Record<string, string[]> = {};
-          for (const row of result.documents) (usage[`${row.type}|${row.holder}`] ??= []).push(row.account);
-          setDocUsage(usage);
-        })
+      api<{ identifiers: { value: string; account: string }[] }>('POST', '/api/accounts/check', { identifiers, documents: [] })
+        .then((result) => setExisting(Object.fromEntries(result.identifiers.map((row) => [row.value, row.account]))))
         .catch(() => undefined);
     }, 400);
     return () => clearTimeout(timer);
@@ -388,7 +331,7 @@ export function useAddAccount(initialProviderId: string | null) {
           isNew: justAdded.includes(p.id), name: p.name, ini: providerInitial(p.name), av: category.iconStyle,
           cls: `pc${on ? ' on' : ''}`, pressed: on ? 'true' : 'false',
           go: () => (on ? undefined : set(initFor(p))),
-          sub: (['curs', 'ident', 'docs'] as SectionId[])
+          sub: (['curs', 'ident'] as SectionId[])
             .filter((id) => sectionLevel(template, id) === 'core' && !SOON_SECTIONS.includes(id))
             .map((id) => SHORT[id]).join(' · '),
         };
@@ -456,7 +399,7 @@ export function useAddAccount(initialProviderId: string | null) {
     if (!prov || busy) return;
     setBusy(true);
     try {
-      const { name, owner, status, note, ...details } = st.v;
+      const { name, owner, status, ...details } = st.v;
       const result = await api<{ openings: { currency: string; initialBalance: string }[] }>('POST', '/api/accounts', {
         providerId: prov.id,
         name: text(name),
@@ -464,8 +407,6 @@ export function useAddAccount(initialProviderId: string | null) {
         status: STATUS_CODE[text(status)] ?? 'ACTIVE',
         details,
         currencies: st.curs.map((c) => ({ currency: c, initialBalance: st.open[c] ?? '', openingDate: st.openD[c] || today() })),
-        documents: st.xdocs.map((key) => st.dd[key] ?? {}).map((d) => ({ type: d.dtype ?? '', holder: text(d.who), expiry: d.expiry || null, note: text(d.dnote) || null })),
-        note: text(note) || null,
       });
       try {
         localStorage.removeItem(DRAFT_KEY);
@@ -547,8 +488,7 @@ export function useAddAccount(initialProviderId: string | null) {
     curFixed: !!T && (!!T.curFixed || curOpts.length === 1),
     curFixedNote: T ? (T.curFixed ?? `هذه الجهة تعمل بعملة واحدة: ${curOpts[0] ?? ''}`) : '',
     curRows: R.curRows ?? [],
-    docRows: R.docRows ?? [], noDocs: !st.xdocs.length,
-    addDoc: () => set({ seq: st.seq + 1, xdocs: [...st.xdocs, `x${st.seq + 1}`], dd: { ...st.dd, [`x${st.seq + 1}`]: {} } }),
+    docRows: [], noDocs: true, addDoc: () => undefined,
     enableSec: () => undefined, disableSec: () => undefined,
     // الحدود والبطاقات والربط: المرحلة الخامسة
     limRows: [], hasLimRows: false, limModeChips: [], calcChips: [], calcHint: '', wsChips: [], showWs: false, thrChips: [], hasPresets: false,

@@ -86,17 +86,34 @@ describe('البطاقات', () => {
     expect((await listed(a.accountId)).cards).toHaveLength(1);
   });
 
-  it('القاعدة: لتطبيقات البطاقات فقط، ولا تُنقل بين الحسابات، وآخر 4 أرقام فقط', async () => {
+  it('القاعدة: للحساب الذي يدعم البطاقات فقط، ولا تُنقل بين الحسابات، وآخر 4 أرقام فقط', async () => {
     const a = await cardApp();
     const other = await cardApp('nsave');
     const bank = await createAccount(db, userId, { currency: 'USD' });
     const insert = (accountId: string, last4 = '1234') =>
       db.owner.query("INSERT INTO cards (account_id, kind, network, holder_name, last4, exp_month, exp_year) VALUES ($1, 'VIRTUAL', 'Visa', 'X', $2, 1, 2030) RETURNING id", [accountId, last4]);
-    await expect(insert(bank.accountId)).rejects.toMatchObject({ code: 'MD030', message: 'البطاقات تُسجَّل لحسابات تطبيقات البطاقات فقط.' });
+    await expect(insert(bank.accountId)).rejects.toMatchObject({ code: 'MD030', message: 'هذا الحساب لا يدعم البطاقات.' });
     await expect(insert(a.accountId, '4111111111111111')).rejects.toMatchObject({ code: '23514' });
     const id = (await insert(a.accountId)).rows[0].id;
     await expect(db.owner.query('UPDATE cards SET account_id = $2 WHERE id = $1', [id, other.accountId])).rejects.toMatchObject({ code: 'MD030' });
     expect((await add(bank.accountId)).statusCode).toBe(422);
+  });
+
+  it('البطاقات تتبع خاصية الحساب لا نوعه، والإيقاف يخفي الحساب ولا يحذف بطاقاته', async () => {
+    // حساب بنكي: لا يظهر، وبعد تفعيل الخاصية يظهر وتُضاف له بطاقة
+    const bank = await createAccount(db, userId, { currency: 'USD' });
+    expect((await page()).accounts.find((x) => x.id === bank.accountId)).toBeUndefined();
+    await db.owner.query('UPDATE accounts SET supports_cards = true WHERE id = $1', [bank.accountId]);
+    expect((await add(bank.accountId)).statusCode).toBe(201);
+    expect((await listed(bank.accountId)).cards).toHaveLength(1);
+    // تطبيق بطاقات أُوقفت خاصيته: يختفي من الصفحة، وتُرفض بطاقة جديدة، وبطاقته باقية
+    const a = await cardApp();
+    expect((await add(a.accountId)).statusCode).toBe(201);
+    await db.owner.query('UPDATE accounts SET supports_cards = false WHERE id = $1', [a.accountId]);
+    expect((await page()).accounts.find((x) => x.id === a.accountId)).toBeUndefined();
+    expect((await add(a.accountId, { last4: '9999' })).statusCode).toBe(422);
+    const kept = await db.owner.query('SELECT count(*)::int AS n FROM cards WHERE account_id = $1', [a.accountId]);
+    expect(kept.rows[0].n).toBe(1);
   });
 });
 

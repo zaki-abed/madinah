@@ -78,7 +78,7 @@ export function registerCards(app: FastifyInstance, pool: Pool): void {
          FROM accounts a
          JOIN providers p ON p.id = a.provider_id
          LEFT JOIN users u ON u.id = a.responsible_id
-         WHERE p.type = 'CARD_APP'
+         WHERE a.supports_cards
          ORDER BY p.is_builtin DESC, p.created_at, p.name, a.created_at, a.id`,
       ),
       pool.query(

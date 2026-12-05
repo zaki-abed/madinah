@@ -50,11 +50,10 @@ const issuesOf = async (payload: unknown): Promise<string[]> =>
 
 describe('قوالب الحقول المشتركة', () => {
   it('مستويات الأقسام حسب الجهة', () => {
-    // قرار 13 (05/12/2026): لا قسم «الحدود» ولا «البطاقات» في النموذج، ولا حتى بصيغة «لا ينطبق»
-    expect(SECTIONS.map((x) => x.id)).toEqual(['ident', 'curs', 'docs', 'ops']);
-    expect(SECTIONS.map((x) => x.title).join(' ')).not.toMatch(/الحدود|البطاقات/);
+    // القرار 27أ (05/12/2026): النموذج قسمان فقط، بلا وثائق ولا ملاحظات ولا حدود ولا بطاقات
+    expect(SECTIONS.map((x) => x.title)).toEqual(['بيانات الحساب', 'العملات والأرصدة']);
     expect(sectionLevel(TEMPLATES.cardapp, 'curs')).toBe('na');
-    expect(sectionLevel(TEMPLATES.vf, 'docs')).toBe('opt');
+    expect(sectionLevel(TEMPLATES.vf, 'curs')).toBe('core');
     expect(sectionLevel(TEMPLATES.plw, 'ident')).toBe('core');
   });
 

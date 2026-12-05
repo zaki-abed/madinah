@@ -341,3 +341,60 @@ describe('الخزائن', () => {
     expect((await api('GET', '/api/vaults/cash')).statusCode).toBe(404);
   });
 });
+
+// القراران 27 و27أ (05/12/2026): خصائص الحساب. الحسابات القديمة تُنشأ في global-setup قبل 0032.
+describe('خصائص الحساب', () => {
+  const DEFAULTS: Record<string, [documents: boolean, limits: boolean, cards: boolean]> = {
+    BANK: [true, true, false],
+    EG_WALLET: [false, true, false],
+    PS_WALLET: [false, true, false],
+    USDT_PLATFORM: [true, false, false],
+    CARD_APP: [true, false, true],
+    PAYPAL: [true, true, false],
+    PAYMENT_PLATFORM: [true, true, false],
+  };
+  const flags = async (where: string, params: unknown[]) =>
+    (await db.owner.query<{ type: string; d: boolean; l: boolean; c: boolean }>(
+      `SELECT p.type, a.supports_documents AS d, a.supports_limits AS l, a.supports_cards AS c
+       FROM accounts a JOIN providers p ON p.id = a.provider_id WHERE ${where}`, params)).rows;
+
+  it('الحسابات الموجودة قبل الـ migration تأخذ خصائص نوع جهتها، بلا أثر في سجل التدقيق', async () => {
+    const rows = await flags("a.name LIKE 'خصائص قديم %'", []);
+    // لا جهة أساسية من نوع «منصات الدفع»، فقيمها تُفحص من دالة القيم الافتراضية نفسها
+    expect(rows.map((r) => r.type).sort()).toEqual(Object.keys(DEFAULTS).filter((t) => t !== 'PAYMENT_PLATFORM').sort());
+    for (const [type, expected] of Object.entries(DEFAULTS)) {
+      const d = await db.owner.query('SELECT documents, limits, cards FROM account_feature_defaults($1::account_type)', [type]);
+      expect([d.rows[0].documents, d.rows[0].limits, d.rows[0].cards]).toEqual(expected);
+    }
+    for (const row of rows) expect([row.type, row.d, row.l, row.c]).toEqual([row.type, ...DEFAULTS[row.type]!]);
+    const audit = await db.owner.query(
+      `SELECT 1 FROM audit_logs g JOIN accounts a ON a.id::text = g.entity_id
+       WHERE g.entity = 'accounts' AND g.action = 'UPDATE' AND a.name LIKE 'خصائص قديم %'`);
+    expect(audit.rowCount).toBe(0);
+  });
+
+  it('الحساب الذي عليه وثائق يبقى داعماً لها مهما كان نوعه', async () => {
+    expect(await flags("a.name = 'محفظة قديمة بوثيقة'", [])).toEqual([{ type: 'EG_WALLET', d: true, l: true, c: false }]);
+  });
+
+  it('الحساب الجديد يأخذ خصائص نوع جهته', async () => {
+    for (const [provider, type] of [['بنك فلسطين', 'BANK'], ['Vodafone Cash', 'EG_WALLET'], ['Binance', 'USDT_PLATFORM'], ['KAST', 'CARD_APP'], ['PayPal', 'PAYPAL']] as const) {
+      const created = await createAccount(db, userId, { provider, currencies: [] });
+      const [row] = await flags('a.id = $1', [created.accountId]);
+      expect([row!.type, row!.d, row!.l, row!.c]).toEqual([type, ...DEFAULTS[type]!]);
+    }
+  });
+
+  it('ملاحظات الحساب دُمجت في واحدة: النصوص كاملة بترتيب تاريخها، وملاحظة واحدة لكل حساب', async () => {
+    const merged = await db.owner.query<{ body: string }>(
+      "SELECT n.body FROM account_notes n JOIN accounts a ON a.id = n.account_id WHERE a.name = 'خصائص قديم BANK'");
+    expect(merged.rows).toEqual([{ body: 'الملاحظة الأولى\nبسطرين\nالملاحظة الثانية\nالملاحظة الثالثة' }]);
+    const single = await db.owner.query<{ body: string }>(
+      "SELECT n.body FROM account_notes n JOIN accounts a ON a.id = n.account_id WHERE a.name = 'محفظة قديمة بوثيقة'");
+    expect(single.rows).toEqual([{ body: 'ملاحظة وحيدة' }]);
+    const account = await createAccount(db, userId);
+    await db.owner.query("INSERT INTO account_notes (account_id, body) VALUES ($1, 'أولى')", [account.accountId]);
+    await expect(db.owner.query("INSERT INTO account_notes (account_id, body) VALUES ($1, 'ثانية')", [account.accountId]))
+      .rejects.toMatchObject({ code: '23505' });
+  });
+});
