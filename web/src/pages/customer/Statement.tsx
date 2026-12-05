@@ -4,6 +4,7 @@ import { api } from '../../api';
 import { formatAmount, sumAmounts } from '../../money';
 import { errorMessage } from '../accounts/data';
 import { DEBT_CURRENCIES, fmtD, type Customer } from '../customers/shared';
+import { DateCell } from '../../components/DateCell';
 
 // «كشف حساب» الزبون (لوحة Customer.dc.html): حركات الدين والسداد بكل العملات، والرصيد الجاري لكل صف بعملته.
 // الدين والسداد يُسجَّلان من نموذج الحوالة، فإلغاء الحركة من هنا يلغي حوالتها كلها مع سبب إلزامي.
@@ -163,9 +164,9 @@ export function Statement({ customer, today, version, onChanged }: { customer: C
  <div style={{ overflow: 'auto', maxHeight: '560px' }}><table className="bst" dir="rtl">
   <thead><tr><th style={{ width: '96px' }}>التاريخ<small>Date</small></th><th className="ar">البيان<small>Description</small></th><th className="n" style={{ width: '140px' }}>مدين<small>Debit · أخذ</small></th><th className="n" style={{ width: '140px' }}>دائن<small>Credit · سدّد</small></th><th className="n" style={{ width: '170px' }}>الرصيد الجاري<small>Current Balance</small></th><th style={{ width: '44px' }}><span className="vh">إجراءات</span></th></tr></thead>
   <tbody>
-   {!allCur && !desc && firstDate && (<tr className="ob"><td className="dt">{fmtD(firstDate)}</td><td className="ar"><b>رصيد افتتاحي</b> <span className="en" style={{ color: '#4A5A70', fontSize: '12px' }}>Opening Balance</span></td><td className="n"></td><td className="n"></td><td className="n"><b>{m2(tabOpening?.amount ?? '0')}</b>{tabOpening && (<span className="bsd">عليه</span>)}</td><td></td></tr>)}
+   {!allCur && !desc && firstDate && (<tr className="ob"><td className="dt"><DateCell date={fmtD(firstDate)} /></td><td className="ar"><b>رصيد افتتاحي</b> <span className="en" style={{ color: '#4A5A70', fontSize: '12px' }}>Opening Balance</span></td><td className="n"></td><td className="n"></td><td className="n"><b>{m2(tabOpening?.amount ?? '0')}</b>{tabOpening && (<span className="bsd">عليه</span>)}</td><td></td></tr>)}
    {rows.map((r) => (<tr className={r.rowCls} key={r.key}>
-    <td className="dt">{r.date}</td>
+    <td className="dt"><DateCell date={r.date} /></td>
     <td className="ar"><b className="l1">{r.l1}{r.cancelled && (<> <span className="tp cn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>ملغاة</span></>)}</b>{r.ref ? (<span className="l2">رقم العملية <span className="en">{r.ref}</span>{r.account && (<> · الحساب المقابل: {r.account}</>)}</span>) : (<span className="l2">{r.l2}</span>)}{r.l3 && (<span className="l3">{r.l3}</span>)}</td>
     <td className="n dr"><span style={r.strike}>{r.dr}</span></td><td className="n cr"><span style={r.strike}>{r.cr}</span></td>
     <td className="n"><b>{r.bal}</b><span className="bsd">{r.side}</span></td>

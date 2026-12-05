@@ -1,0 +1,8 @@
+/* مكوّن التاريخ في الجداول (DateCell): التاريخ في سطر، وتحته اليوم ثم الوقت. منقول من لوحات التصميم (.dtm). */
+@layer board {
+.dtm{display:flex;flex-direction:column;gap:1px;white-space:nowrap}
+.dtm .d{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;font-weight:500;color:#142B4A;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;text-align:start}
+.dtm .w{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12px;font-weight:500;color:#6A7A90}
+.dtm .w .amt{font-size:12px}
+tr.cx .dtm .d,tr.cxr .dtm .d{color:#6A7A90}
+}

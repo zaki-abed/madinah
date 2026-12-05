@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
+import { DateCell } from '../../components/DateCell';
 
 /** العرض منقول من لوحة BankAccounts.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function AccountPagesView({ vm }: { vm: any }) {
@@ -80,9 +81,9 @@ export function AccountPagesView({ vm }: { vm: any }) {
  <div style={{ overflow: 'auto', maxHeight: '560px' }}><table className="bst" dir="rtl">
   <thead><tr><th style={{ width: '84px' }}>التاريخ<small>Date</small></th><th className="ar">البيان<small>Description</small></th><th className="n" style={{ width: '120px' }}>مدين<small>Debit · خارج</small></th><th className="n" style={{ width: '120px' }}>دائن<small>Credit · داخل</small></th><th className="n" style={{ width: '150px' }}>الرصيد الجاري<small>Current Balance</small></th></tr></thead>
   <tbody>
-   <tr className="ob"><td className="dt">{bsOpenDate}</td><td className="ar"><b>رصيد افتتاحي</b> <span className="en" style={{ color: '#4A5A70', fontSize: '12px' }}>Opening Balance</span></td><td className="n"></td><td className="n"></td><td className="n"><b>{bsOpenBal}</b><span className="bsd">{bsOpenSide}</span></td></tr>
+   <tr className="ob"><td className="dt"><DateCell date={bsOpenDate} /></td><td className="ar"><b>رصيد افتتاحي</b> <span className="en" style={{ color: '#4A5A70', fontSize: '12px' }}>Opening Balance</span></td><td className="n"></td><td className="n"></td><td className="n"><b>{bsOpenBal}</b><span className="bsd">{bsOpenSide}</span></td></tr>
    {bsRows.map((r: any, r_i: number) => (<Fragment key={r_i}><tr>
-    <td className="dt">{r.d}</td>
+    <td className="dt"><DateCell date={r.d} /></td>
     <td className="ar"><b className="l1">{r.l1}</b><span className="l2">{r.l2}</span>{r.hasL3 && (<><span className="l3">{r.l3}</span></>)}</td>
     <td className="n dr">{r.dr}</td><td className="n cr">{r.cr}</td>
     <td className="n"><b>{r.bal}</b><span className="bsd">{r.side}</span></td>

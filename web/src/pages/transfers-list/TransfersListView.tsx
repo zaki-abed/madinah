@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
+import { DateCell } from '../../components/DateCell';
 
 /** العرض منقول من لوحة TransfersList.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function TransfersListView({ vm }: { vm: any }) {
@@ -21,9 +22,9 @@ export function TransfersListView({ vm }: { vm: any }) {
 
   {vm.pageErr && (<div className="err" role="alert">{vm.pageErr}</div>)}
 
-  <section className="card sts" aria-label="ملخص اليوم">
-    <div className="st" style={{ ['--c' as any]: '#142B4A' }}><span className="cap"><i className="dot"></i>حركات اليوم</span><b className="amt">{tCount}</b><span className="cap">{tSplit} · {tCountNote}</span></div>
-    <div className="st" style={{ ['--c' as any]: '#16B8A6' }}><span className="cap"><i className="dot"></i>الربح الصافي اليوم · <span className="en">USDT</span></span><b className="amt" style={{ color: '#136A43' }}>{tProfit}</b><span className="cap">{tProfitN}{tProfitMore && (<> · <span className="amt">{tProfitMore}</span></>)}</span></div>
+  <section className="hero" aria-label="ملخص اليوم">
+    <div className="hs"><span className="hl">حركات اليوم</span><b className="amt">{tCount}</b><span className="hn">{tSplit} · {tCountNote}</span></div>
+    <div className="hs"><span className="hl">الربح الصافي اليوم · <span className="en">USDT</span></span><b className="amt hp">{tProfit}</b><span className="hn">{tProfitN}{tProfitMore && (<> · <span className="amt">{tProfitMore}</span></>)}</span></div>
   </section>
 
   <section className="card" style={{ overflow: 'hidden' }} aria-label="سجل الحركات">
@@ -47,7 +48,7 @@ export function TransfersListView({ vm }: { vm: any }) {
           {rows.map((t: any, t_i: number) => (<Fragment key={t_i}>
             <tr className={t.rowCls}>
               <td><span className="en" style={{ fontWeight: '600' }}>{t.id}</span>{t.cancelled && (<><div style={{ marginTop: '4px' }}><span className="tp cn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>ملغاة</span></div><div className="cxr">{t.reason}</div></>)}</td>
-              <td><span className="amt">{t.date}</span><div className="cap amt">{t.time}</div></td>
+              <td><DateCell date={t.date} time={t.time} /></td>
               <td><span className={t.tcls}>{t.type}</span></td>
               <td><div className="pty">{t.fLink && (<><Link className="plink" to={t.fHref}>{t.fName}</Link></>)}{t.fNoLink && (<><b>{t.fName}</b></>)}<span className="cap">· {t.fKind}</span></div><span className="amt" style={t.inStyle}>{t.inAmt}</span><div className="cap">{t.inAcc}</div></td>
               <td><div className="pty">{t.tLink && (<><Link className="plink" to={t.tHref}>{t.tName}</Link></>)}{t.tNoLink && (<><b>{t.tName}</b></>)}<span className="cap">· {t.tKind}</span></div><span className="amt" style={t.outStyle}>{t.outAmt}</span><div className="cap">{t.outAcc}</div>{t.hasDebt && (<><div style={{ marginTop: '2px' }}><span className="tp dbt">{t.debt}</span></div></>)}</td>

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
+import { DateCell } from '../../components/DateCell';
 
 /** العرض منقول من لوحة Expenses.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function ExpensesView({ vm }: { vm: any }) {
@@ -47,7 +48,7 @@ export function ExpensesView({ vm }: { vm: any }) {
           {rows.map((r: any) => (<Fragment key={r.key}>
             <tr className={r.rowCls}>
               <td><span className="en" style={{ fontWeight: '600' }}>{r.id}</span>{r.cancelled && (<><div style={{ marginTop: '4px' }}><span className="tp cn">ملغى</span></div><div className="cxr">{r.reason}</div></>)}</td>
-              <td><span className="amt">{r.date}</span></td>
+              <td><DateCell date={r.date} /></td>
               <td><span className={r.catCls}>{r.cat}</span><div style={{ marginTop: '4px', fontWeight: '600' }}>{r.type}</div></td>
               <td>{r.ben}</td>
               <td>{r.acc}</td>

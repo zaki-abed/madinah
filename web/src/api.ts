@@ -11,6 +11,10 @@ export class ApiError extends Error {
   }
 }
 
+let clockOffset = 0;
+/** الوقت الآن بساعة الخادم (ملّي ثانية): ساعة الجهاز مصحَّحة بفرقها عن آخر رد من الخادم. */
+export const serverNow = () => Date.now() + clockOffset;
+
 export async function api<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
@@ -23,6 +27,9 @@ export async function api<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: s
   } catch {
     throw new ApiError('تعذّر الاتصال بالخادم. تُعاد المحاولة بعد قليل.', 0, 'NETWORK');
   }
+
+  const stamp = Date.parse(response.headers.get('date') ?? '');
+  if (!Number.isNaN(stamp)) clockOffset = stamp - Date.now();
 
   if (response.status === 204) return undefined as T;
 
