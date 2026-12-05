@@ -269,7 +269,7 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
  <label class="f"><span>النوع</span><select value="{{mType}}" onChange="{{onType}}" disabled="{{typeLocked}}"><sc-for list="{{typeOpts}}" as="o" hint-placeholder-count="6"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></label>
  <sc-if value="{{typeLocked}}" hint-placeholder-val="{{ false }}"><p class="hint" style="margin:-8px 0 0">لا يتغير النوع لأن على الجهة حسابات.</p></sc-if>
  <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600">العملات المسموحة</span>
-  <sc-if value="{{mNoCurs}}" hint-placeholder-val="{{ false }}"><p class="hint" style="margin:0">تطبيقات البطاقات بلا عملات ولا أرصدة.</p></sc-if>
+  <sc-if value="{{mNoCurs}}" hint-placeholder-val="{{ false }}"><p class="hint" style="margin:0">أرصدة تطبيقات البطاقات للمتابعة فقط، ولا تدخل في أي خزنة.</p></sc-if>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{curOpts}}" as="c" hint-placeholder-count="3"><button type="button" class="{{c.cls}}" aria-pressed="{{c.on}}" disabled="{{c.locked}}" title="{{c.title}}" onClick="{{c.toggle}}"><span class="amt">{{c.code}}</span>{{c.mark}}</button></sc-for></div>
   <sc-if value="{{hasLocked}}" hint-placeholder-val="{{ false }}"><p class="hint" style="margin:0">العملة التي عليها حسابات لا تُحذف من الجهة.</p></sc-if>
  </div>
@@ -297,8 +297,8 @@ class Component extends DCLogic {
       P('bank', 'البنك العربي', ['ILS', 'USD', 'JOD'], ['حساب المكتب'], { used: ['USD'] }),
       P('bank', 'بنك القدس', ['ILS', 'USD'], []),
       P('pay', 'PayPal', ['USD', 'EUR'], ['حساب المكتب', 'حساب زكي'], { used: ['USD'] }),
-      P('cards', 'KAST', [], ['حساب زكي', 'حساب المكتب']),
-      P('cards', 'nsave', [], ['حساب أحمد']),
+      P('cards', 'KAST', ['USD', 'USDT'], ['حساب زكي', 'حساب المكتب']),
+      P('cards', 'nsave', ['USD', 'EUR', 'USDT'], ['حساب أحمد']),
       P('crypto', 'Binance', ['USDT'], ['الحساب الرئيسي', 'حساب إضافي']),
       P('crypto', 'Bybit', ['USDT'], ['حساب Bybit']),
       P('crypto', 'Kraken', ['USDT'], ['حساب Kraken']),
@@ -316,7 +316,7 @@ class Component extends DCLogic {
     var TYPES = [
       { id: 'bank', name: 'البنوك', allowed: ['ILS', 'USD', 'JOD', 'EUR'], pv: 'background:#E6EEF7;color:#1F3F66' },
       { id: 'pay', name: 'منصات الدفع والتحويل', allowed: ['USD', 'EUR', 'ILS', 'JOD'], pv: 'background:#DDF5F2;color:#0A5F56' },
-      { id: 'cards', name: 'تطبيقات البطاقات', allowed: [], pv: 'background:#EAEAF6;color:#3B3D7A' },
+      { id: 'cards', name: 'تطبيقات البطاقات', allowed: ['USD', 'EUR', 'USDT'], pv: 'background:#EAEAF6;color:#3B3D7A' },
       { id: 'crypto', name: 'منصات USDT', allowed: ['USDT'], pv: 'background:#FDF0D5;color:#7A5200' },
       { id: 'wallet', name: 'المحافظ المصرية', allowed: ['EGP'], pv: 'background:#EEF1F5;color:#3A4A60' },
       { id: 'palwallet', name: 'المحافظ الفلسطينية', allowed: ['ILS', 'USD', 'JOD'], pv: 'background:#E2F4EC;color:#136A43' }
@@ -378,7 +378,7 @@ class Component extends DCLogic {
       mName: m ? m.name : '', onName: function (e) { set({ m: Object.assign({}, st.m, { name: e.target.value }), err: '' }); },
       mType: m ? m.type : 'bank', typeLocked: !!locked, typeOpts: TYPES,
       onType: function (e) { if (locked) return; set({ m: Object.assign({}, st.m, { type: e.target.value, curs: [] }), err: '' }); },
-      mNoCurs: !!m && T[m.type].allowed.length === 0, curOpts: curOpts, hasLocked: curOpts.some(function (o) { return o.locked; }),
+      mNoCurs: !!m && m.type === 'cards', curOpts: curOpts, hasLocked: curOpts.some(function (o) { return o.locked; }),
       err: st.err,
       close: function () { set({ m: null, c: null, err: '' }); },
       save: function () {
