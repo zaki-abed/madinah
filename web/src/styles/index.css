@@ -1,7 +1,8 @@
 /* ترتيب الطبقات كما في لوحات التصميم: أنماط اللوحة أولاً، ثم طبقة نظام التصميم فوقها. */
-@layer board, ds;
+@layer board, ds, wins;
 @import './base.css' layer(board);
 @import './shell.css' layer(board);
 @import './navy.css';
 @import './ds-layer.css' layer(ds);
 @import './shell-responsive.css' layer(ds);
+@import './board-wins.css' layer(wins);

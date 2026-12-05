@@ -8,8 +8,9 @@
 .btn:disabled{opacity:.6;cursor:default}
 .tb-b:disabled{color:#8795A8;cursor:default;background:transparent}
 /* النص المخفي (.vh) يبقى داخل عنصره، فلا يوسّع الصفحة على الموبايل */
-.bss, .bst th{position:relative}
+.bss{position:relative}
+/* النافذة في وسط الشاشة كما في اللوحة، والطويلة تبدأ من الأعلى وتتمرّر */
 .ov{align-items:flex-start;overflow:auto}
-.modal{max-height:none}
+.modal{max-height:none;margin-block:auto}
 }
 }

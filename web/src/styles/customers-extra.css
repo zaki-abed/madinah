@@ -21,8 +21,9 @@
 .odr input:focus{outline:2px solid #16B8A6;outline-offset:1px;border-color:#16B8A6}
 .odr input:disabled{background:#F5F7FA;color:#4A5A70}
 .odl{grid-column:2/-1;margin-top:-6px}
+/* النافذة في وسط الشاشة كما في اللوحة، والطويلة تبدأ من الأعلى وتتمرّر */
 .ov{align-items:flex-start;overflow:auto}
-.modal{max-height:none}
+.modal{max-height:none;margin-block:auto}
 }
 }
 @media (max-width: 560px) {

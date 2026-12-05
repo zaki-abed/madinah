@@ -98,8 +98,11 @@ textarea{font:inherit;font-size:15px;border:1px solid #D3DAE5;border-radius:10px
 .hs+.hs{border-inline-start:1px solid rgba(255,255,255,.14)}
 .hl{font-size:13px;font-weight:500;color:#B8C4D4}
 .hs b.amt{font-size:30px;line-height:40px;font-weight:600;color:#fff;text-align:start}
-.hs b.hp{color:#5FE0CF}
-.hn{font-size:12px;color:#9FB0C6}
+/* !important: الملخص الكحلي المشترك يجعل الأرقام بيضاء، والربح هنا تركوازي والسطر الصغير رمادي كما في اللوحة */
+.hs b.hp{color:#5FE0CF!important}
+.hero .hn{font-size:12px;color:#9FB0C6!important}
+.hero::after{display:none}
+.hero .hero-x{position:absolute;inset-inline-end:-50px;top:-70px;width:210px;height:210px;border-radius:999px;border:28px solid rgba(22,184,166,.13);pointer-events:none;z-index:0}
 .acts{display:flex;gap:2px;align-items:center;justify-content:flex-end}
 .ib{width:30px;height:30px;min-height:0;padding:0;border-radius:8px;border:1px solid #E1E6EE;color:#9FB0C6;display:inline-flex;align-items:center;justify-content:center}
 .ib:hover{color:#A3291D;background:#FBE7E5}
