@@ -321,6 +321,41 @@ a.lk2:hover{background:#D6E3F2}
 }
 .main h2.h-xl{font-size:22px!important;line-height:32px!important}
 /*DS:end*/
+/*NAVY:start — الملخص الكحلي الموحّد (لا تعدّل داخل الصفحة)*/
+:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid){background:linear-gradient(135deg,#142B4A 0%,#1F4470 100%)!important;border:0!important;border-radius:20px!important;color:#fff!important;position:relative;overflow:hidden;box-shadow:none!important}
+:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid)::after{content:"";position:absolute;inset-inline-end:-56px;top:-76px;width:210px;height:210px;border-radius:999px;border:24px solid rgba(22,184,166,.08);pointer-events:none}
+:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid)>*{position:relative;z-index:1}
+:where(.sts,.stats) .st{background:transparent!important;border-top:0!important;margin-top:0!important;color:#fff!important}
+:where(.sts,.stats) .st+.st,:where(.stats) .st,:where(.hero) .hc+.hc{border-inline-start:1px solid rgba(255,255,255,.14)!important}
+:where(.stats) .st:first-child{border-inline-start:0!important}
+:where(.sts){padding:6px 0!important}
+:where(.sts) button.st:hover,:where(.kgrid) .kpi:hover{background:rgba(255,255,255,.06)!important}
+:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) :where(.cap,.sub,.hl,.l,.hint){color:#B8C4D4!important}
+:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) :where(.v,.hn,.n,b.amt,div.amt,.amt b){color:#fff!important}
+:where(.sts) .st b.amt{color:color-mix(in srgb,var(--c,#fff) 28%,#fff)!important}
+:where(.sts) .st .dot{box-shadow:0 0 0 2px rgba(255,255,255,.22)}
+:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) a{color:#5FE0CF!important}
+:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) span[aria-hidden="true"]{color:rgba(255,255,255,.4)!important}
+:where(.stats4){padding:8px!important;gap:0!important}
+:where(.stats4) .s4,:where(.navybar) .part,:where(.kgrid) .kpi{background:transparent!important;border:0!important;box-shadow:none!important}
+:where(.stats4) .s4[style*="border-top"]{background:rgba(255,255,255,.08)!important;border-radius:14px!important;border-top:0!important}
+:where(.stats4) .op4{color:rgba(255,255,255,.4)!important}
+:where(.kgrid){padding:6px!important;gap:0!important}
+:where(.kgrid) .kpi+.kpi{border-inline-start:1px solid rgba(255,255,255,.14)!important;border-radius:0!important}
+/* ألوان المعنى على الخلفية الكحلية (الصيغتان: hex و rgb) */
+:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) [style*="#136A43"],:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) [style*="rgb(19, 106, 67)"]{color:#6EE7B7!important}
+:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) [style*="#0E7C70"],:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) [style*="rgb(14, 124, 112)"],:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) [style*="#0A5F56"],:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) [style*="rgb(10, 95, 86)"]{color:#5FE0CF!important}
+:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) [style*="#A3291D"],:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) [style*="rgb(163, 41, 29)"]{color:#FF9C92!important}
+:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) [style*="#7A5200"],:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) [style*="rgb(122, 82, 0)"]{color:#F7CF7A!important}
+:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) [style*="#4A5A70"],:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) [style*="rgb(74, 90, 112)"],:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) [style*="#3A4A60"],:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) [style*="rgb(58, 74, 96)"]{color:#B8C4D4!important}
+:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) [style*="#142B4A"],:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) [style*="rgb(20, 43, 74)"]{color:#FFFFFF!important}
+:where(.sts,.stats,.stats4,.navybar,.hero,.kgrid) .late{color:#FF9C92!important}
+:where(.hero) .hc{background:transparent!important;border-top:0!important;border-bottom:0!important}
+/*NAVY:end*/
+.xa-curbar{display:flex;align-items:center;gap:10px}
+.xa-seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#EEF1F5}
+.xa-seg button{font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;letter-spacing:.02em;min-height:34px;min-width:56px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#3A4A60;cursor:pointer}
+.xa-seg button.on{background:#fff;color:#142B4A;box-shadow:0 1px 2px rgba(20,43,74,.12)}
 </style>
 </helmet>
 <div class="app" dir="rtl">
@@ -366,6 +401,7 @@ a.lk2:hover{background:#D6E3F2}
       <p class="sub" style="margin:4px 0 0">KAST وnsave · بيانات كل حساب وبطاقاته وتفاصيل استلام الدولار، وربطها مع حسابات PayPal</p>
     </div>
   </header>
+  <div class="bsnote" role="note" style="border-radius:12px;border:1px solid #F1DDB0;background:#FFF8E8;color:#7A5200">أرصدة تطبيقات البطاقات وحركاتها للمتابعة فقط، ولا تدخل في خزنة الدولار ولا خزنة USDT ولا أي خزنة أخرى.</div>
 
   <div style="display:flex;gap:10px;flex-wrap:wrap" role="tablist" aria-label="الحسابات">
     <sc-for list="{{accts}}" as="a" hint-placeholder-count="3"><button type="button" role="tab" class="{{a.cls}}" aria-selected="{{a.sel}}" onClick="{{a.go}}"><span style="{{a.iniStyle}}">{{a.ini}}</span><span style="display:flex;flex-direction:column;align-items:flex-start"><b style="font-size:14px;line-height:20px">{{a.name}}</b><span class="cap">{{a.meta}}</span></span></button></sc-for>
@@ -411,7 +447,7 @@ a.lk2:hover{background:#D6E3F2}
     <span class="cap">لا يوجد ليميت معرّف لهذا الحساب بعد. يُحدَّد من صفحة «حدود الحسابات».</span>
    </div>
   </sc-if>
-  <sc-if value="{{noLim}}" hint-placeholder-val="{{ false }}"><div class="card sp ns"><h3>حدود الحساب</h3><span class="cap">تطبيقات البطاقات بلا عملات، فلا ليميت لها، ولا تظهر في صفحة «حدود الحسابات».</span></div></sc-if>
+  <sc-if value="{{noLim}}" hint-placeholder-val="{{ false }}"><div class="card sp ns"><h3>حدود الحساب</h3><span class="cap">هذا الحساب لا يدعم الليميت، ولا يظهر في صفحة «حدود الحسابات». يمكن تفعيله من «خصائص الحساب».</span></div></sc-if>
  </div>
 </section>
 <section class="sg">
@@ -475,6 +511,53 @@ a.lk2:hover{background:#D6E3F2}
 </sc-if>
 
 
+<sc-if value="{{xt_st}}" hint-placeholder-val="{{ false }}">
+  <div class="xa-curbar"><span class="cap" style="font-weight:600">العملة</span><div class="xa-seg" role="tablist" aria-label="العملة"><sc-for list="{{curTabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" class="{{t.cls}}" aria-selected="{{t.sel}}" onClick="{{t.go}}">{{t.code}}</button></sc-for></div></div>
+
+  <section class="stats4" aria-label="ملخص الفترة">
+    <div class="s4"><span class="cap" style="font-weight:600">رصيد أول الفترة</span><span class="v">{{bsOpenBal}}</span><span class="cap amt">{{bsOpenDate}}</span></div>
+    <span class="op4" aria-hidden="true">+</span>
+    <div class="s4"><span class="cap" style="font-weight:600">الداخل</span><span class="v" style="color:#136A43">{{bsCr}}</span><span class="cap">دائن</span></div>
+    <span class="op4" aria-hidden="true">−</span>
+    <div class="s4"><span class="cap" style="font-weight:600">الخارج</span><span class="v" style="color:#A3291D">{{bsDr}}</span><span class="cap">مدين</span></div>
+    <span class="op4" aria-hidden="true">=</span>
+    <div class="s4" style="border-top:3px solid #16B8A6"><span style="font-size:12px;font-weight:600;color:#4A5A70">الرصيد آخر الفترة</span><span class="v">{{bsClose}}</span><span class="amt" style="font-size:12px;color:#4A5A70">{{bsCloseDate}}</span></div>
+  </section>
+
+<section class="card" style="overflow:hidden" aria-label="كشف الحساب">
+ <div class="bshead">
+  <div><h2 style="margin:0;font-size:20px;line-height:30px;font-weight:700">كشف حساب <span class="en" style="font-size:13px;font-weight:600;color:#4A5A70">Account Statement</span></h2><div class="cap" style="font-size:13px">{{bsName}} · العملة <b class="en">{{bsCur}}</b> · الفترة <span class="amt">{{bsRange}}</span></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn mb" onClick="{{bsExcel}}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>تحميل Excel</button><button type="button" class="btn mb" onClick="{{bsPdf}}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>تحميل PDF</button></div>
+ </div>
+ <sc-if value="{{hasFlash}}" hint-placeholder-val="{{ false }}"><div class="bsnote" style="background:#E2F4EC;color:#136A43;border-color:#BFE3CF">{{flash}}</div></sc-if>
+ <div class="bstool">
+  <label class="bsf"><span>من</span><input type="date" value="{{bsFrom}}" onChange="{{bsOnFrom}}"></label>
+  <label class="bsf"><span>إلى</span><input type="date" value="{{bsTo}}" onChange="{{bsOnTo}}"></label>
+  <div style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="فترات جاهزة"><sc-for list="{{bsPresets}}" as="c" hint-placeholder-count="3"><button type="button" class="{{c.cls}}" style="height:34px;font-size:12px" onClick="{{c.go}}" aria-pressed="{{c.pressed}}">{{c.label}}</button></sc-for></div>
+  <label class="bss"><span class="vh">بحث</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" value="{{bsQ}}" onChange="{{bsOnQ}}" placeholder="بحث برقم العملية أو الطرف"></label>
+  <button type="button" class="btn mb" onClick="{{bsToggleSort}}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg>{{bsSortLabel}}</button>
+ </div>
+ <sc-if value="{{bsSearching}}" hint-placeholder-val="{{ false }}"><div class="bsnote">تُعرض نتائج البحث فقط · الرصيد الجاري لكل صف محسوب على كل الحركات، والرصيد الختامي لكامل الفترة</div></sc-if>
+ <div style="overflow:auto;max-height:560px"><table class="bst" dir="rtl">
+  <thead><tr><th style="width:84px">التاريخ<small>Date</small></th><th class="ar">البيان<small>Description</small></th><th class="n" style="width:120px">مدين<small>Debit · خارج</small></th><th class="n" style="width:120px">دائن<small>Credit · داخل</small></th><th class="n" style="width:150px">الرصيد الجاري<small>Current Balance</small></th></tr></thead>
+  <tbody>
+   <tr class="ob"><td class="dt">{{bsOpenDate}}</td><td class="ar"><b>رصيد افتتاحي</b> <span class="en" style="color:#4A5A70;font-size:12px">Opening Balance</span></td><td class="n"></td><td class="n"></td><td class="n"><b>{{bsOpenBal}}</b><span class="bsd">{{bsOpenSide}}</span></td></tr>
+   <sc-for list="{{bsRows}}" as="r" hint-placeholder-count="6"><tr>
+    <td class="dt"><div class="dtm"><span class="d">{{r.d}}</span><span class="w">{{r.dw}}</span></div></td>
+    <td class="ar"><b class="l1">{{r.l1}}</b><span class="l2">{{r.l2}}</span><sc-if value="{{r.hasL3}}" hint-placeholder-val="{{ false }}"><span class="l3">{{r.l3}}</span></sc-if></td>
+    <td class="n dr">{{r.dr}}</td><td class="n cr">{{r.cr}}</td>
+    <td class="n"><b>{{r.bal}}</b><span class="bsd">{{r.side}}</span></td>
+   </tr></sc-for>
+   <sc-if value="{{bsEmpty}}" hint-placeholder-val="{{ false }}"><tr><td colspan="5" class="ar" style="text-align:center;color:#4A5A70;padding:20px">لا توجد حركات في هذه الفترة</td></tr></sc-if>
+  </tbody>
+  <tfoot>
+   <tr><td colspan="2" class="ar">الإجمالي <span class="en" style="font-size:12px;opacity:.8">Totals</span> · {{bsCount}}</td><td class="n">{{bsDr}}</td><td class="n">{{bsCr}}</td><td class="n"></td></tr>
+   <tr class="bsclose"><td colspan="4" class="ar">الرصيد الختامي <span class="en" style="font-size:12px;opacity:.8">Closing Balance</span> · <span class="amt">{{bsCloseDate}}</span></td><td class="n">{{bsClose}}<span class="bsd" style="color:#B8C4D4">{{bsCloseSide}}</span></td></tr>
+  </tfoot>
+ </table></div>
+</section>
+</sc-if>
+
 <sc-if value="{{xt_cards}}" hint-placeholder-val="{{ true }}">
   <section class="card" style="padding:20px 22px;display:flex;flex-direction:column;gap:12px" aria-label="البطاقات">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-size:18px;line-height:28px;font-weight:700">البطاقات</h2><span class="cap">آخر 4 أرقام فقط · لا يُحفظ رقم البطاقة الكامل ولا CVV</span></div>
@@ -523,7 +606,7 @@ var DW = function (s, today) {
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { ed: null, ov: {}, props: {}, notes: {}, docsOv: {}, saved: '', audit: {}, acc: 'ks1', copied: '', edit: null, draft: [],
+    this.state = { cur: '', bsFrom: '', bsTo: '', bsQ: '', bsDesc: false, flash: '', ed: null, ov: {}, props: {}, notes: {}, docsOv: {}, saved: '', audit: {}, acc: 'ks1', copied: '', edit: null, draft: [],
       links: { c1: ['ppz'], c2: ['ppo'], c3: ['ppo'], c4: [], r_ns1: ['ppo'], r_ks1: [] } };
     try { var h = String((typeof location !== 'undefined' && location.hash) || '').replace('#', ''), hp = h.split(':'); if (hp[0]) this.state.acc = hp[0]; if (hp[1] === 'edit') { this.state.xtab = 'acc'; this.state.edOnOpen = true; } } catch (e) {}
   }
@@ -552,21 +635,56 @@ class Component extends DCLogic {
     var TARGETS = [{ k: 'ppz', n: 'PayPal · حساب زكي', href: 'Paypal.dc.html' }, { k: 'ppo', n: 'PayPal · حساب المكتب', href: 'Paypal.dc.html' }];
     var TG = {}; TARGETS.forEach(function (t) { TG[t.k] = t; });
     var CST = { 'فعّالة': 'pill ok', 'مجمّدة': 'pill warn', 'ملغاة': 'pill neutral' };
+    var T = function (d, amt, l1, l2, l3) { return { d: d, amt: amt, l1: l1, l2: l2 || '', l3: l3 || '' }; };
+    var ledger = function (o) { var bal = o[0]; return [{ d: '2026-10-01', kind: 'open', delta: o[0], bal: o[0], l1: 'رصيد افتتاحي', l2: '' }].concat(o[1].map(function (t) { bal = Math.round((bal + t.amt) * 100) / 100; return { d: t.d, kind: t.amt < 0 ? 'out' : 'in', delta: t.amt, bal: bal, l1: t.l1, l2: t.l2, l3: t.l3 }; })); };
+    var lastBal = function (o) { var L = ledger(o); return L[L.length - 1].bal; };
+    var bankStmt = function (all, cur, name) {
+      var fmtB = function (n) { return Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+      var fdB = function (d) { return d ? d.split('-').reverse().join('/') : ''; };
+      var sdB = function (b) { return b < -0.004 ? 'سالب' : ''; };
+      var from = st.bsFrom || '', to = st.bsTo || '', qq = String(st.bsQ || '').trim().toLowerCase();
+      var openTx = all.filter(function (t) { return t.kind === 'open'; })[0];
+      var openBal, openDate, inR;
+      if (!from) { openBal = openTx ? openTx.bal : 0; openDate = openTx ? openTx.d : (all[0] ? all[0].d : ''); inR = all.filter(function (t) { return t.kind !== 'open' && (!to || t.d <= to); }); }
+      else { var before = all.filter(function (t) { return t.d < from; }); openBal = before.length ? before[before.length - 1].bal : 0; openDate = from; inR = all.filter(function (t) { return t.d >= from && (!to || t.d <= to); }); }
+      var closeBal = inR.length ? inR[inR.length - 1].bal : openBal;
+      var shown = inR.filter(function (t) { return !qq || (t.l1 + ' ' + t.l2 + ' ' + (t.l3 || '')).toLowerCase().indexOf(qq) >= 0; });
+      if (st.bsDesc) shown = shown.slice().reverse();
+      var dr = shown.reduce(function (s2, t) { return s2 + (t.delta < 0 ? -t.delta : 0); }, 0), cr = shown.reduce(function (s2, t) { return s2 + (t.delta > 0 ? t.delta : 0); }, 0);
+      var PRE = [['all', 'كل الفترة', '', ''], ['month', 'هذا الشهر', '2026-11-01', '2026-11-30'], ['last', 'الشهر الماضي', '2026-10-01', '2026-10-31']];
+      var cnt = shown.length === 0 ? 'لا حركات' : shown.length === 1 ? 'حركة واحدة' : shown.length === 2 ? 'حركتان' : shown.length + ' حركات';
+      return {
+        bsName: name, bsCur: cur, bsRange: (from ? fdB(from) : 'بداية الحساب') + ' – ' + (to ? fdB(to) : 'اليوم'),
+        bsFrom: from, bsTo: to, bsQ: st.bsQ || '',
+        bsOnFrom: function (e) { set({ bsFrom: e.target.value }); }, bsOnTo: function (e) { set({ bsTo: e.target.value }); }, bsOnQ: function (e) { set({ bsQ: e.target.value }); },
+        bsPresets: PRE.map(function (p) { var on = from === p[2] && to === p[3]; return { label: p[1], cls: 'chipf' + (on ? ' on' : ''), pressed: on ? 'true' : 'false', go: function () { set({ bsFrom: p[2], bsTo: p[3] }); } }; }),
+        bsSortLabel: st.bsDesc ? 'الترتيب: الأحدث أولاً' : 'الترتيب: الأقدم أولاً', bsToggleSort: function () { set({ bsDesc: !st.bsDesc }); },
+        bsExcel: function () { set({ flash: 'سيُنزَّل الكشف بصيغة Excel للفترة ' + (from ? fdB(from) : 'بداية الحساب') + ' – ' + (to ? fdB(to) : 'اليوم') }); },
+        bsPdf: function () { set({ flash: 'سيُنزَّل الكشف بصيغة PDF للفترة ' + (from ? fdB(from) : 'بداية الحساب') + ' – ' + (to ? fdB(to) : 'اليوم') }); },
+        bsSearching: !!qq, bsOpenDate: fdB(openDate), bsOpenBal: fmtB(openBal), bsOpenSide: sdB(openBal),
+        bsRows: shown.map(function (t) { return { d: fdB(t.d), dw: DW(t.d), l1: t.l1, l2: t.l2, l3: t.l3 || '', hasL3: !!t.l3, dr: t.delta < 0 ? fmtB(t.delta) : '', cr: t.delta > 0 ? fmtB(t.delta) : '', bal: fmtB(t.bal), side: sdB(t.bal) }; }),
+        bsEmpty: shown.length === 0, bsDr: fmtB(dr), bsCr: fmtB(cr), bsCount: cnt,
+        bsClose: fmtB(closeBal), bsCloseSide: sdB(closeBal), bsCloseDate: to ? fdB(to) : fdB('2026-11-14')
+      };
+    };
     var ACCS = [
       { k: 'ks1', prov: 'KAST', name: 'حساب زكي', st: 'نشط', email: 'zaki.kast@example.com', phone: '+970 592 118 880', holder: 'Zaki Al-Madina', country: 'فلسطين', owner: 'زكي',
         rcv: { m: ['ACH'], bank: 'Lead Bank', bankAddr: '1801 Main St, Kansas City, MO 64108', bankCountry: 'US', acc: '2100448821', routing: '101019644', swift: '', ben: 'Zaki Al-Madina', benAddr: '' },
         dep: [['TRC20', 'TN4pXq8Wm2Rk7Vb3Lc9Hd5Fs1Zt6Gy0JaE']],
         cards: [{ id: 'c1', kind: 'افتراضية', net: 'Visa', holder: 'ZAKI ALMADINA', last: '4821', exp: '08/28', st: 'فعّالة' }, { id: 'c2', kind: 'فعلية', net: 'Visa', holder: 'ZAKI ALMADINA', last: '7390', exp: '11/27', st: 'فعّالة' }],
         docs: [{ type: 'هوية', who: 'زكي', exp: '2030-06-14' }],
-        note: 'الهدف من فتح الحساب: سحب أرصدة PayPal بالبطاقة.\nكلمة المرور ورمز PIN عند زكي.' },
+        note: 'الهدف من فتح الحساب: سحب أرصدة PayPal بالبطاقة.\nكلمة المرور ورمز PIN عند زكي.',
+        curs: { USD: [850, [T('2026-10-12', 1500, 'شحن من PayPal – حساب زكي', 'رقم العملية NT-0190'), T('2026-10-18', -420.5, 'مشتريات بالبطاقة •• 4821', 'Amazon'), T('2026-11-03', -900, 'سحب صراف آلي بالبطاقة •• 7390', 'رقم العملية NT-0214'), T('2026-11-12', 600, 'استلام ACH', 'Lead Bank')]], USDT: [120, [T('2026-11-06', 250, 'إيداع TRC20', 'TN4p…y0JaE')]] } },
       { k: 'ks2', prov: 'KAST', name: 'حساب المكتب', st: 'نشط', email: 'office.kast@example.com', phone: '', holder: 'Ahmad Al-Madina', country: 'فلسطين', owner: 'أحمد',
         rcv: null, dep: [],
         cards: [{ id: 'c3', kind: 'افتراضية', net: 'Visa', holder: 'AHMAD ALMADINA', last: '1056', exp: '03/29', st: 'فعّالة' }, { id: 'c4', kind: 'فعلية', net: 'Mastercard', holder: 'AHMAD ALMADINA', last: '6612', exp: '05/27', st: 'مجمّدة' }],
-        docs: [{ type: 'جواز سفر', who: 'أحمد', exp: '2027-01-05' }, { type: 'صورة سيلفي', who: 'أحمد', note: 'مع الجواز' }, { type: 'إثبات عنوان', who: 'أحمد', note: 'كشف بنكي', file: 'كشف_بنكي.pdf' }],
+        docs: [{ type: 'جواز سفر', who: 'أحمد', exp: '2027-01-05' }, { type: 'صورة سيلفي', who: 'أحمد', note: 'مع الجواز',
+        curs: { USD: [0, [T('2026-10-25', 2000, 'شحن من PayPal – حساب المكتب', 'رقم العملية NT-0203'), T('2026-11-09', -1250, 'سحب صراف آلي بالبطاقة •• 1056', 'رقم العملية NT-0221')]] } }, { type: 'إثبات عنوان', who: 'أحمد', note: 'كشف بنكي', file: 'كشف_بنكي.pdf' }],
         note: 'الهدف من فتح الحساب: بطاقات لسحب أرصدة PayPal المكتب.\nالعمل أو النشاط: صرافة وتحويل أموال · حجم التعامل المتوقع: 20,000 – 50,000 USD شهرياً.\nكلمة المرور ورمز PIN عند أحمد.' },
       { k: 'ns1', prov: 'nsave', name: 'حساب أحمد', st: 'نشط', email: 'ahmad.nsave@example.com', phone: '+970 599 214 214', holder: 'Ahmad Al-Madina', country: 'فلسطين', owner: 'أحمد',
         rcv: { m: ['ACH', 'SWIFT'], bank: 'Community Federal Savings Bank', bankAddr: '810 Seventh Ave, New York, NY 10019', bankCountry: 'US', acc: '831044729915', routing: '026073150', swift: 'CMFGUS33', ben: 'Ahmad Al-Madina', benAddr: 'Gaza, Palestine' },
-        dep: [], cards: [], docs: [], note: '' }
+        dep: [], cards: [], docs: [], note: '',
+        curs: { USD: [300, [T('2026-11-02', 1100, 'استلام SWIFT', 'Community Federal Savings Bank')]], EUR: [0, []] } }
     ];
     var A0 = ACCS.filter(function (a) { return a.k === st.acc; })[0] || ACCS[0];
     var A = Object.assign({}, A0, st.ov[A0.k] || {});
@@ -593,8 +711,12 @@ class Component extends DCLogic {
       if (a.rcv) { var id = 'r_' + a.k, l = lk(id); map.push({ id: id, acc: an, item: a.rcv.m.join(' · ') + ' •• ' + a.rcv.acc.slice(-4), kind: 'حساب استلام دولار · ' + a.rcv.bank, links: l, none: !l.length, pill: XST[a.st] || 'pill neutral', state: 'الحساب ' + a.st, edit: function () { openEdit(id); } }); }
     });
     var E = st.edit ? map.filter(function (m) { return m.id === st.edit; })[0] : null;
-    var RV = Object.assign({}, xExtra(A), xTabsOf([['cards', 'البطاقات'], ['acc', 'الحساب']]), {
-      accts: ACCS.map(function (a) { var on = a.k === A.k, n = a.cards.length; return { name: a.prov + ' · ' + a.name, ini: a.prov === 'KAST' ? 'K' : 'n', iniStyle: 'width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none;font-family:IBM Plex Sans,sans-serif;' + (a.prov === 'KAST' ? 'background:#DDF5F2;color:#0A5F56' : 'background:#E6EEF7;color:#1F3F66'), meta: [n ? (n === 1 ? 'بطاقة واحدة' : n === 2 ? 'بطاقتان' : n + ' بطاقات') : 'بدون بطاقات', a.rcv ? 'استلام دولار' : ''].filter(Boolean).join(' · ') + (a.st !== 'نشط' ? ' · ' + a.st : ''), cls: 'acct' + (on ? ' on' : ''), sel: on ? 'true' : 'false', go: function () { set({ acc: a.k }); } }; }),
+    var curKeys = Object.keys(A.curs), cur = curKeys.indexOf(st.cur) >= 0 ? st.cur : curKeys[0];
+    var BS = bankStmt(ledger(A.curs[cur]), cur, A.prov + ' – ' + A.name);
+    var RV = Object.assign(BS, xExtra(A), xTabsOf([['st', 'الكشف'], ['cards', 'البطاقات'], ['acc', 'الحساب']]), {
+      hasFlash: !!st.flash, flash: st.flash || '',
+      curTabs: curKeys.map(function (c) { var on = c === cur; return { code: c, cls: on ? 'on' : '', sel: on ? 'true' : 'false', go: function () { set({ cur: c, flash: '' }); } }; }),
+      accts: ACCS.map(function (a) { var on = a.k === A.k, n = a.cards.length; return { name: a.prov + ' · ' + a.name, ini: a.prov === 'KAST' ? 'K' : 'n', iniStyle: 'width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none;font-family:IBM Plex Sans,sans-serif;' + (a.prov === 'KAST' ? 'background:#DDF5F2;color:#0A5F56' : 'background:#E6EEF7;color:#1F3F66'), meta: [n ? (n === 1 ? 'بطاقة واحدة' : n === 2 ? 'بطاقتان' : n + ' بطاقات') : 'بدون بطاقات', a.rcv ? 'استلام دولار' : ''].filter(Boolean).join(' · ') + (a.st !== 'نشط' ? ' · ' + a.st : ''), cls: 'acct' + (on ? ' on' : ''), sel: on ? 'true' : 'false', go: function () { set({ acc: a.k, cur: '', bsFrom: '', bsTo: '', bsQ: '', flash: '' }); } }; }),
       fields: DEFS.map(function (d) { return fld(A.k, d[0], d[1], d[2], d[3]); }), copyAllCls: CA.cls, copyAllTxt: CA.txt, copyAll: CA.go,
       rcvHas: !!R, rcvNone: !R, rcvM: R ? R.m : [], rcvFields: RDEFS.map(function (d) { return fld(A.k + 'r', d[0], d[1], d[2], d[3]); }), rcvCopyCls: RC.cls, rcvCopyTxt: RC.txt, rcvCopy: RC.go,
       depHas: DDEFS.length > 0, depNone: !DDEFS.length, depFields: DDEFS.map(function (d) { return fld(A.k + 'd', d[0], d[1], d[2], d[3]); }),
@@ -642,9 +764,8 @@ class Component extends DCLogic {
     RV.props = ['docs', 'limits', 'cards'].map(function (k) { var on = ed && ed.sec === 'props' ? !!ed.vals[k] : !!P[k];
       return { name: PNAME[k][0], hint: PNAME[k][1], txt: on ? 'يدعم' : 'لا يدعم', pill: on ? 'pill ok' : 'pill neutral', on: on ? 'true' : 'false',
         toggle: function () { var v = Object.assign({}, self.state.ed.vals); v[k] = !v[k]; set({ ed: Object.assign({}, self.state.ed, { vals: v }) }); } }; });
-    RV.props = RV.props.filter(function (p) { return p.name !== PNAME.limits[0]; }); // تطبيقات البطاقات بلا عملات: الليميت مقفل على «لا يدعم»
     RV.editProps = function () { set({ ed: { acc: A.k, sec: 'props', vals: Object.assign({}, P) }, saved: '' }); };
-    RV.saveProps = function () { var nv = edVals, ch = ['docs', 'cards'].filter(function (k) { return !!nv[k] !== !!P[k]; });
+    RV.saveProps = function () { var nv = edVals, ch = ['docs', 'limits', 'cards'].filter(function (k) { return !!nv[k] !== !!P[k]; });
       if (!ch.length) { set({ ed: null }); return; }
       var a = Object.assign({}, self.state.audit); a[A.k] = ch.map(function (k) { return { d: DW_TODAY, by: 'أحمد', what: 'خصائص الحساب: ' + PNAME[k][0], det: (P[k] ? 'يدعم' : 'لا يدعم') + ' ← ' + (nv[k] ? 'يدعم' : 'لا يدعم') }; }).concat(a[A.k] || []);
       var pr = Object.assign({}, st.props); pr[A.k] = Object.assign({}, nv); set({ props: pr, ed: null, audit: a, saved: 'حُفظت خصائص الحساب' }); };

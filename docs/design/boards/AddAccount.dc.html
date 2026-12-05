@@ -394,7 +394,7 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
             <div class="fw"><div class="flab"><span>بتاريخ</span></div><input class="inp" type="date" value="{{r.date}}" onChange="{{r.onDate}}" aria-label="تاريخ الرصيد الافتتاحي"></div>
           </div>
         </sc-for>
-        <div class="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>الرصيد الافتتاحي يظهر كأول سطر في كشف الحساب، ويُحسب ضمن خزنة العملة نفسها في «الحسابات والخزائن».</span></div>
+        <div class="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>{{cursNote}}</span></div>
       </sc-if>
 
       <!-- الحدود -->
@@ -678,8 +678,9 @@ class Component extends DCLogic {
         sample: function (p) { return { v: { name: 'حساب ' + p.name + ' 2', owner: 'المكتب', status: 'نشط', email: 'office2@example.com', holder: 'Madina Office' }, open: { USD: '500', EUR: '250' }, docs: [{ dtype: 'إقامة', who: 'هبة' }, { dtype: 'إثبات عنوان', who: 'هبة', dnote: 'عقد إيجار', file: 'إثبات_عنوان_هبة.pdf' }] }; }
       },
       cardapp: {
-        secs: { curs: 'na', limits: 'na', docs: 'core', cards: 'na', links: 'na' },
-        naNote: { curs: 'تطبيقات البطاقات بدون أرصدة في النظام. تُسجَّل بيانات الحساب فقط، والبطاقات تُضاف من صفحة «البطاقات والربط».', limits: 'لا يُسجَّل ليميت لتطبيقات البطاقات.' },
+        secs: { curs: 'core', limits: 'na', docs: 'core', cards: 'na', links: 'na' },
+        cursNote: 'أرصدة تطبيقات البطاقات وحركاتها للمتابعة فقط، ولا تدخل في خزنة الدولار ولا خزنة USDT ولا أي خزنة أخرى. تظهر في كشف الحساب بصفحة «البطاقات والربط».',
+        naNote: { limits: 'لا يُسجَّل ليميت لتطبيقات البطاقات.' },
         noteHint: NOTE_HINT,
         curOpts: ['USD'], curDef: ['USD'], limCur: 'USD', presets: [],
         ident: function (v) {
@@ -822,7 +823,7 @@ class Component extends DCLogic {
       var curRows = st.curs.map(function (c) {
         var raw = st.open[c] == null ? '' : st.open[c], x = num(raw), bad = String(raw).trim() !== '' && x === null;
         if (bad) issues.push({ sec: 'curs', label: 'الرصيد الافتتاحي ' + c + ' ليس رقماً' });
-        return { cur: c, name: prov.tpl === 'cardapp' && c === 'USDT' ? 'للعلم فقط · لا يُحسب ضمن خزنة USDT' : CN[c], val: raw, aria: 'الرصيد الافتتاحي ' + c, err: 'اكتب رقماً فقط', hasErr: bad, date: st.openD[c] || TODAY,
+        return { cur: c, name: prov.tpl === 'cardapp' ? CN[c] + ' · للمتابعة فقط' : CN[c], val: raw, aria: 'الرصيد الافتتاحي ' + c, err: 'اكتب رقماً فقط', hasErr: bad, date: st.openD[c] || TODAY,
           on: function (e) { var o = Object.assign({}, self.state.open); o[c] = e.target.value; set({ open: o }); },
           onDate: function (e) { var o = Object.assign({}, self.state.openD); o[c] = e.target.value; set({ openD: o }); } };
       });
@@ -1007,6 +1008,7 @@ class Component extends DCLogic {
       tplSecs: tplSecs, toS2: toS2, toS1: function () { set({ step: 1 }); },
       fillSample: function () { if (!prov) return; var s = T.sample(prov); var o = Object.assign({}, s.v); if (prov.custom) o.name = 'حساب ' + prov.name; set({ v: o, open: s.open || {}, curs: self.state.curs.length ? self.state.curs : Object.keys(s.open || {}).filter(function (c) { return curOpts.indexOf(c) >= 0; }), xdocs: (s.docs || []).map(function (d, i) { return 'x' + (i + 1); }), dd: (s.docs || []).reduce(function (o, d, i) { o['x' + (i + 1)] = d; return o; }, {}), seq: 20, cards: s.cards || [], links: s.links || [], ib: [1], lims: s.lims || self.state.lims, limMode: s.lims ? 'has' : (self.state.limMode || 'has'), flash: 'عُبّئ النموذج ببيانات مثال. يمكن تعديل أي حقل.' }); },
       S: R.S || {}, navGroups: R.navGroups || [],
+      cursNote: T && T.cursNote ? T.cursNote : 'الرصيد الافتتاحي يظهر كأول سطر في كشف الحساب، ويُحسب ضمن خزنة العملة نفسها في «الحسابات والخزائن».',
       curChips: curOpts.map(function (c) { var on = st.curs.indexOf(c) >= 0, fixed = !!T.curFixed || (curOpts.length === 1 && lvl('curs') !== 'opt'); return { label: c + ' · ' + CN[c], cls: 'chipf' + (fixed ? ' lock' : on ? ' on' : ''), pressed: on ? 'true' : 'false', go: function () { if (fixed) return; set({ curs: on ? self.state.curs.filter(function (x) { return x !== c; }) : curOpts.filter(function (x) { return x === c || self.state.curs.indexOf(x) >= 0; }) }); } }; }),
       curFixed: !!(T && (T.curFixed || (curOpts.length === 1 && lvl('curs') !== 'opt'))), curFixedNote: T ? (T.curFixed || 'هذه الجهة تعمل بعملة واحدة: ' + curOpts[0]) : '', curRows: R.curRows || [],
       limModeChips: [['has', 'للحساب ليميت'], ['unknown', 'غير معرّف'], ['none', 'لا يوجد ليميت']].map(function (o) { var on = (st.limMode || 'has') === o[0]; return { label: o[1], cls: 'chipf' + (on ? ' on' : ''), pressed: on ? 'true' : 'false', go: function () { set({ limMode: o[0] }); } }; }),
