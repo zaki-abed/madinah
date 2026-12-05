@@ -3,7 +3,8 @@
 // لا يستورد أي شيء خاص بالخادم أو بالمتصفح.
 
 export type TemplateKey = 'bank' | 'paypal' | 'emi' | 'cardapp' | 'crypto' | 'vf' | 'ip' | 'plw';
-export type SectionId = 'ident' | 'curs' | 'limits' | 'docs' | 'cards' | 'ops';
+// قرار 13 (05/12/2026): لا قسم «الحدود» ولا «البطاقات» في النموذج. الليميت من «حدود الحسابات»، والبطاقات من «البطاقات والربط».
+export type SectionId = 'ident' | 'curs' | 'docs' | 'ops';
 export type SectionLevel = 'core' | 'opt' | 'na';
 export type FormValue = string | string[];
 export type FormValues = Record<string, FormValue | undefined>;
@@ -78,7 +79,7 @@ export interface FieldGroup {
 
 export interface Template {
   /** مستوى كل قسم لهذه الجهة. غير المذكور = اختياري (الوثائق) أو أساسي (العملات). */
-  secs: Partial<Record<'curs' | 'limits' | 'docs' | 'cards', SectionLevel>>;
+  secs: Partial<Record<'curs' | 'docs', SectionLevel>>;
   naNote: Partial<Record<SectionId, string>>;
   /** ملاحظة تثبيت العملة (جهة بعملة واحدة). */
   curFixed?: string;
@@ -101,8 +102,8 @@ const NOTE_HINT =
 
 export const TEMPLATES: Record<TemplateKey, Template> = {
   bank: {
-    secs: { limits: 'na', cards: 'na' },
-    naNote: { cards: 'البطاقات لا تُسجَّل عادةً مع الحسابات البنكية. يمكن تفعيل القسم لحساب بعينه عند الحاجة.' },
+    secs: {},
+    naNote: {},
     ownerHelp: 'هو نفسه صاحب تطبيق البنك على جواله',
     ident: (_values, currencies) => [
       {
@@ -125,8 +126,8 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     ],
   },
   paypal: {
-    secs: { limits: 'na', cards: 'na' },
-    naNote: { cards: 'PayPal لا يُصدر بطاقات. ربط بطاقات KAST وnsave بحسابات PayPal يتم من صفحة «البطاقات والربط».' },
+    secs: {},
+    naNote: {},
     noteHint: NOTE_HINT,
     ident: () => [
       {
@@ -141,8 +142,8 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     ],
   },
   emi: {
-    secs: { limits: 'na', cards: 'na' },
-    naNote: { limits: 'لا يُسجَّل ليميت لهذا النوع من الحسابات.', cards: 'لا تُسجَّل بطاقات لهذا النوع من الحسابات.' },
+    secs: {},
+    naNote: {},
     noteHint: NOTE_HINT,
     ident: () => [
       {
@@ -155,11 +156,9 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
   },
   cardapp: {
     // البطاقات تُضاف من صفحة «البطاقات والربط» بعد حفظ الحساب (C5)
-    secs: { curs: 'na', limits: 'na', cards: 'na' },
+    secs: { curs: 'na' },
     naNote: {
-      cards: 'تُضاف البطاقات من صفحة «البطاقات والربط» بعد حفظ الحساب.',
       curs: 'تطبيقات البطاقات بدون أرصدة في النظام. تُسجَّل بيانات الحساب والبطاقات فقط.',
-      limits: 'لا يُسجَّل ليميت لتطبيقات البطاقات.',
     },
     noteHint: NOTE_HINT,
     ident: (values) => {
@@ -203,8 +202,8 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     },
   },
   crypto: {
-    secs: { limits: 'na', cards: 'na' },
-    naNote: { limits: 'منصات USDT بدون ليميت في النظام.', cards: 'منصات USDT في النظام بدون بطاقات.' },
+    secs: {},
+    naNote: {},
     curFixed: 'منصات USDT: عملة واحدة فقط هي USDT.',
     ident: (values) => {
       const networks = list(values.nets);
@@ -226,8 +225,8 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     },
   },
   vf: {
-    secs: { limits: 'na', cards: 'na' },
-    naNote: { cards: 'لا توجد بطاقات لهذه المحفظة في النظام.' },
+    secs: {},
+    naNote: {},
     curFixed: 'المحافظ المصرية بالجنيه فقط، وتُحسب ضمن «صندوق الجنيه».',
     ident: () => [
       {
@@ -239,8 +238,8 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     ],
   },
   ip: {
-    secs: { limits: 'na', cards: 'na' },
-    naNote: { cards: 'إنستاباي تطبيق تحويل بدون بطاقات خاصة به.' },
+    secs: {},
+    naNote: {},
     curFixed: 'إنستاباي بالجنيه فقط، وتُحسب ضمن «صندوق الجنيه».',
     addGroup: 'ربط حساب بنكي آخر',
     ident: (_values, _currencies, linked) => {
@@ -269,8 +268,8 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     },
   },
   plw: {
-    secs: { limits: 'na', cards: 'na' },
-    naNote: { cards: 'لا توجد بطاقات لهذه المحفظة في النظام.' },
+    secs: {},
+    naNote: {},
     ident: () => [
       {
         fields: [
@@ -295,9 +294,7 @@ export function sectionLevel(template: Template, id: SectionId): SectionLevel {
 export const SECTIONS: { id: SectionId; title: string; desc: string }[] = [
   { id: 'ident', title: 'بيانات الحساب', desc: 'اسم الحساب وحالته والمسؤول عنه، مع بيانات الجهة التي تظهر في صفحة الحساب ومعها أزرار النسخ' },
   { id: 'curs', title: 'العملات والأرصدة', desc: 'العملات المتاحة والرصيد الافتتاحي لكل عملة' },
-  { id: 'limits', title: 'الحدود (الليميت)', desc: 'حدود الدخول والخروج وفتراتها وطريقة احتسابها' },
   { id: 'docs', title: 'الوثائق والتوثيق', desc: 'الوثائق المطلوبة لهذه الجهة مع تواريخ الإصدار والانتهاء' },
-  { id: 'cards', title: 'البطاقات', desc: 'البطاقات الصادرة من هذا الحساب' },
   { id: 'ops', title: 'الملاحظات', desc: 'ملاحظات داخلية لا تظهر خارج المكتب' },
 ];
 

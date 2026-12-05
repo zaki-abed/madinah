@@ -57,7 +57,7 @@ const CATEGORY_SINGULAR: Record<CategoryId, string> = {
 const DEFAULT_CURRENCIES: Record<TemplateKey, string[]> = {
   bank: ['ILS', 'USD'], paypal: ['USD'], emi: ['USD', 'EUR'], cardapp: [], crypto: ['USDT'], vf: ['EGP'], ip: ['EGP'], plw: ['ILS', 'USD'],
 };
-const SHORT: Partial<Record<SectionId, string>> = { curs: 'عملات', ident: 'بيانات', limits: 'حدود', docs: 'وثائق', cards: 'بطاقات' };
+const SHORT: Partial<Record<SectionId, string>> = { curs: 'عملات', ident: 'بيانات', docs: 'وثائق' };
 const LEVEL: Record<string, [string, string]> = {
   core: ['أساسي', 'pill info'], opt: ['اختياري', 'pill neutral'], na: ['لا ينطبق', 'pill neutral'], soon: ['قريباً', 'pill neutral'],
 };
@@ -270,7 +270,7 @@ export function useAddAccount(initialProviderId: string | null) {
     for (const value of idents) if (existing[value]) warns.push({ t: `الرقم ${value} مسجّل مسبقاً في «${existing[value]}».` });
 
     // حالة الأقسام والتنقل
-    const order: SectionId[] = ['ident', 'curs', 'limits', 'docs', 'cards', 'ops'];
+    const order: SectionId[] = ['ident', 'curs', 'docs', 'ops'];
     const titleOf = (id: SectionId) => FORM_SECTIONS.find((s) => s.id === id)!.title;
     const has: Partial<Record<SectionId, boolean>> = { docs: st.xdocs.length > 0, ops: !!text(v.note) };
     const group = (id: SectionId) => (lvl(id) === 'na' ? 'na' : isSoon(id) ? 'soon' : lvl(id));
@@ -299,7 +299,7 @@ export function useAddAccount(initialProviderId: string | null) {
     const active = curGroup === 'core' || curGroup === 'opt';
     R.S = {
       title: meta.title, desc: meta.desc, lvl: LEVEL[curGroup]![0], pill: LEVEL[curGroup]![1],
-      isNa: curGroup === 'na', naNote: T.naNote[cur] ?? (cur === 'limits' ? 'يُحدَّد الليميت من شاشة «حدود الحسابات» بعد حفظ الحساب.' : 'هذا القسم لا ينطبق على هذه الجهة.'), canEnable: false, canDisable: false,
+      isNa: curGroup === 'na', naNote: T.naNote[cur] ?? 'هذا القسم لا ينطبق على هذه الجهة.', canEnable: false, canDisable: false,
       isSoon: curGroup === 'soon',
       soonNote: 'تسجيل البطاقات يُضاف مع صفحة «البطاقات والربط». يُحفظ الحساب الآن بدون بطاقات، وتُضاف لاحقاً من هناك.',
       isForm: active && (cur === 'ident' || cur === 'ops'), groups: G[cur] ?? [],
@@ -386,7 +386,7 @@ export function useAddAccount(initialProviderId: string | null) {
           isNew: !p.isBuiltin, name: p.name, ini: providerInitial(p.name), av: category.iconStyle,
           cls: `pc${on ? ' on' : ''}`, pressed: on ? 'true' : 'false',
           go: () => (on ? undefined : set(initFor(p))),
-          sub: (['curs', 'ident', 'limits', 'docs', 'cards'] as SectionId[])
+          sub: (['curs', 'ident', 'docs'] as SectionId[])
             .filter((id) => sectionLevel(template, id) === 'core' && !SOON_SECTIONS.includes(id))
             .map((id) => SHORT[id]).join(' · '),
         };
