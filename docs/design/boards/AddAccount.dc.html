@@ -382,12 +382,6 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
         </sc-for>
         <sc-if value="{{S.canAddGroup}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn addr" onClick="{{S.addGroup}}">{{S.addGroupLabel}}</button></sc-if>
       </sc-if>
-      <sc-if value="{{S.isIdentSec}}" hint-placeholder-val="{{ true }}">
-        <div class="fg capg"><div class="fgh"><span>خصائص الحساب</span></div>
-          <div class="note lockn">تُعبّأ حسب نوع الجهة، ويمكن تغييرها الآن أو لاحقاً من صفحة الحساب. ما لا يدعمه الحساب لا يظهر في صفحته الخاصة.</div>
-          <sc-for list="{{capRows}}" as="p" hint-placeholder-count="3"><div class="pr"><div class="pr-t"><b>{{p.name}}</b><span class="cap">{{p.hint}}</span></div><span class="{{p.pill}}">{{p.txt}}</span><label class="sw"><input type="checkbox" checked="{{p.on}}" onChange="{{p.toggle}}" aria-label="{{p.name}}"><span></span></label></div></sc-for>
-        </div>
-      </sc-if>
 
       <!-- العملات -->
       <sc-if value="{{S.isCurs}}" hint-placeholder-val="{{ false }}">
@@ -589,7 +583,7 @@ class Component extends DCLogic {
     this.state = this.fresh();
   }
   fresh() {
-    return { caps: null, step: 1, cat: 'all', q: '', prov: '', cBase: 'pay', cCat: 'pay', cName: '', sec: 'basic', v: { status: 'نشط' }, curs: [], open: {}, openD: {}, lims: [], limMode: 'has', thr: 80, dd: {}, xdocs: [], secOn: {}, cards: [], links: [], ib: [1], seq: 2, saved: false, flash: '', err: '', copied: '' };
+    return { step: 1, cat: 'all', q: '', prov: '', cBase: 'pay', cCat: 'pay', cName: '', sec: 'basic', v: { status: 'نشط' }, curs: [], open: {}, openD: {}, lims: [], limMode: 'has', thr: 80, dd: {}, xdocs: [], secOn: {}, cards: [], links: [], ib: [1], seq: 2, saved: false, flash: '', err: '', copied: '' };
   }
   renderVals() {
     var self = this, st = this.state;
@@ -756,7 +750,7 @@ class Component extends DCLogic {
     var BKEYS = { name: 1, owner: 1, status: 1 };
     var OPS = [F('note', 'ملاحظات داخلية', { t: 'area', wide: 1, ph: 'لا تظهر خارج المكتب' })];
     var SECS = [['basic', 'البيانات الأساسية', 'اسم الحساب وحالته والمسؤول عنه'], ['curs', 'العملات والأرصدة', 'العملات المتاحة والرصيد الافتتاحي لكل عملة'], ['ident', 'بيانات الجهة', 'المعرّفات الخاصة بهذه الجهة، وهي نفسها التي تظهر في صفحة الحساب مع أزرار النسخ'], ['limits', 'الحدود (الليميت)', 'حدود الدخول والخروج وفتراتها وطريقة احتسابها'], ['docs', 'الوثائق والتوثيق', 'الوثائق المطلوبة لهذه الجهة مع تواريخ الإصدار والانتهاء'], ['cards', 'البطاقات', 'البطاقات الصادرة من هذا الحساب'], ['ops', 'الملاحظات', 'ملاحظات داخلية لا تظهر خارج المكتب']];
-    SECS = SECS.filter(function (s) { return s[0] !== 'limits' && s[0] !== 'cards'; }); // الليميت من «حدود الحسابات»، والبطاقات من «البطاقات والربط»
+    SECS = SECS.filter(function (s) { return ['limits', 'cards', 'docs', 'ops'].indexOf(s[0]) < 0; }); // الفورم: البيانات والعملات فقط. الوثائق والملاحظات والخصائص من صفحة الحساب
     var SECN = {}; SECS.forEach(function (s) { SECN[s[0]] = s[1]; });
     var MERGED = ['ident', 'بيانات الحساب', 'اسم الحساب وحالته والمسؤول عنه، مع بيانات الجهة التي تظهر في صفحة الحساب ومعها أزرار النسخ'];
     var LVL = { core: ['أساسي', 'pill info'], opt: ['اختياري', 'pill neutral'], na: ['لا ينطبق', 'pill neutral'] };
@@ -770,7 +764,7 @@ class Component extends DCLogic {
       if (id === 'basic' && T.mergeBasic) return 'hide';
       if (id === 'curs') return T.secs.curs || 'core';
       if (id === 'basic' || id === 'ident') return 'core';
-      if (id === 'ops') return 'opt';
+      if (id === 'ops' || id === 'docs') return 'na';
       if (id === 'links') return 'hide';
       var l = T.secs[id];
       if (l === 'na' && (T.enableable || []).indexOf(id) >= 0 && (st.secOn || {})[id]) return 'opt';
@@ -909,7 +903,7 @@ class Component extends DCLogic {
       // ---- حالة الأقسام والتنقل
       var has = { cards: st.cards.length > 0, links: st.links.length > 0, docs: slots.length > 0, limits: LM !== 'has' || st.lims.length > 0, ops: OPS.some(function (f) { var x = v[f.k]; return Array.isArray(x) ? x.length : !!x; }) };
       if (T.mergeBasic) SECN.ident = MERGED[1];
-      var order = T.mergeBasic ? ['ident', 'curs', 'docs', 'ops'] : SECS.map(function (s) { return s[0]; });
+      var order = T.mergeBasic ? ['ident', 'curs'] : SECS.map(function (s) { return s[0]; });
       var visible = order.filter(function (id) { var l = lvl(id); return l !== 'na' && l !== 'hide'; });
       var cnt = function (id) { return issues.filter(function (i) { return i.sec === id; }).length; };
       var cur = st.sec === 'basic' && T.mergeBasic ? 'ident' : st.sec, curL = lvl(cur), idx = visible.indexOf(cur);
@@ -1042,13 +1036,6 @@ class Component extends DCLogic {
       savedLine: prov ? (st.curs.length ? 'أُضيف الحساب بأرصدة افتتاحية ' + st.curs.map(function (c) { return fmt(num(st.open[c]) || 0) + ' ' + c; }).join(' · ') : (lvl('curs') === 'na' ? 'أُضيف الحساب' : 'أُضيف الحساب بدون عملات')) + '، ويظهر الآن في: ' + (R.uniq || []).join(' · ') + '.' : '',
       auditLine: (st.curs.length ? 'إنشاء الحساب بأرصدة افتتاحية' : 'إنشاء الحساب') + ' · أحمد · ' + fd(TODAY),
       pageHref: prov && prov.page ? prov.page[0] : 'Accounts.dc.html', pageLabel: prov && prov.page ? 'فتح صفحة ' + prov.page[1] + ' ←' : 'فتح الحسابات والخزائن ←',
-      capRows: (function () {
-        var tpl = prov ? prov.tpl : '', def = { docs: true, limits: ['crypto', 'cardapp'].indexOf(tpl) < 0, cards: tpl === 'cardapp' };
-        var cv = Object.assign({}, def, st.caps || {});
-        var N = { docs: ['يدعم الوثائق', 'تظهر الوثائق وتواريخ انتهائها في صفحة الحساب'], limits: ['يدعم الليميت', 'يظهر في صفحة «حدود الحسابات»'], cards: ['يدعم البطاقات', 'يظهر في صفحة «البطاقات والربط»'] };
-        return ['docs', 'limits', 'cards'].map(function (k) { return { name: N[k][0], hint: N[k][1], on: cv[k] ? 'true' : 'false', txt: cv[k] ? 'نعم' : 'لا', pill: cv[k] ? 'pill ok' : 'pill neutral',
-          toggle: function () { var c = Object.assign({}, def, self.state.caps || {}); c[k] = !c[k]; self.setState({ caps: c }); } }; });
-      })(),
       restart: function () { self.setState(self.fresh()); }
     };
     return Object.assign(out, pmVals);
