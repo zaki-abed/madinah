@@ -7,6 +7,7 @@ import { useBalances } from '../../balances';
 import { formatAmount, isNegative } from '../../money';
 import '../../styles/account-pages.css';
 import { errorMessage } from '../accounts/data';
+import { KN, PN, levelOf, limitCurrencyOf, m0, type LimitsData } from '../limits/shared';
 import { AccountPagesView } from './AccountPagesView';
 
 // صفحات الأنواع الأربع (البنوك، المحافظ المصرية، المحافظ الفلسطينية، منصات USDT ومعها Cash Plus).
@@ -22,6 +23,8 @@ export interface PageConfig {
   emptyText: string;
   /** شريط المجاميع أعلى الصفحة: تسمية مجموع كل عملة. بدونه لا يظهر الشريط (كما في لوحتي البنوك وCash Plus). */
   totals?: { label: string; currencies: Record<string, string> };
+  /** كارد «حدود الحساب» في تبويب الملخص (لوحات البنوك والمحافظ). منصات USDT بلا ليميت. */
+  limits?: boolean;
 }
 
 interface AccountView {
@@ -44,6 +47,7 @@ interface Statement {
 type Tab = 'sum' | 'st' | 'dn';
 
 const HIDDEN = '••••••';
+const WSN: Record<string, string> = { sat: 'السبت', sun: 'الأحد', mon: 'الاثنين' };
 const showDate = (iso: string) => (iso ? iso.split('-').reverse().join('/') : '');
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
 const daysUntil = (iso: string) => Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${today()}T00:00:00Z`)) / 86_400_000);
@@ -71,6 +75,22 @@ export function AccountPages({ config }: { config: PageConfig }) {
   const [desc, setDesc] = useState(false);
   const [statement, setStatement] = useState<Statement | null>(null);
   const [pageErr, setPageErr] = useState('');
+  const [limits, setLimits] = useState<LimitsData | null>(null);
+
+  // حدود الحسابات والمستعمل منها الآن، لكارد «حدود الحساب». للعرض فقط.
+  useEffect(() => {
+    setLimits(null);
+    if (!config.limits) return;
+    let cancelled = false;
+    api<LimitsData>('GET', '/api/limits')
+      .then((data) => {
+        if (!cancelled) setLimits(data);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [config.page, config.limits]);
 
   const money = (value: string) => (balances.hidden ? HIDDEN : formatAmount(value).replace('−', ''));
 
@@ -173,12 +193,52 @@ export function AccountPages({ config }: { config: PageConfig }) {
   const note = (A?.notes ?? []).join('\n');
   const summary = config.totals;
 
+  // كارد «حدود الحساب» كما في اللوحة: المتبقي من كل فترة، وزر «تعديل» يفتح الحساب في شاشة الحدود.
+  const L = limits?.accounts.find((a) => a.id === acc);
+  const lc = (() => {
+    if (!L) return null;
+    const unk = L.state === 'unknown';
+    const rows = L.state === 'has' ? L.limits : [];
+    const anyUnk = rows.some((l) => l.max === null);
+    const worst = rows.reduce((top, l) => Math.max(top, levelOf(l, L.threshold)), 0);
+    const cur = limitCurrencyOf(L);
+    const RESET: Record<string, Record<string, string>> = {
+      cal: { d: 'يتجدد منتصف الليل', w: `يتجدد يوم ${WSN[L.weekStart]}`, m: 'يتجدد أول الشهر' },
+      roll: { d: 'آخر 24 ساعة', w: 'آخر 7 أيام', m: 'آخر 30 يوماً' },
+    };
+    const cols = ['d', 'w', 'm'].map((p) => {
+      // إن وُجد للفترة حدّان يظهر الأقرب للحد، كما في شاشة الحدود
+      const inPeriod = rows.filter((x) => x.period === p);
+      const l = [...inPeriod].sort((x, y) => (y.max ? Number(y.used) / Number(y.max) : -1) - (x.max ? Number(x.used) / Number(x.max) : -1))[0];
+      if (!l) return { label: PN[p], has: false, none: true, noneTxt: 'لا يوجد حد' };
+      if (l.max === null) return { label: PN[p], has: false, none: true, noneTxt: 'غير معرّف' };
+      const pc = (Number(l.used) / Number(l.max)) * 100;
+      const cl = levelOf(l, L.threshold);
+      return {
+        label: PN[p], has: true, none: false, noneTxt: '',
+        left: `${l.approximate ? '≈ ' : ''}${m0(Math.max(0, Number(l.max) - Number(l.used)))}`, max: m0(l.max),
+        reset: [RESET[L.mode]![p], inPeriod.length > 1 ? KN[l.direction] : ''].filter(Boolean).join(' · '),
+        leftStyle: { color: ['#142B4A', '#7A5200', '#A3291D'][cl] },
+        bar: { width: `${Math.min(100, pc).toFixed(1)}%`, background: ['#16B8A6', '#F2B84B', '#D9534A'][cl] },
+      };
+    });
+    const calc = L.mode === 'roll' ? 'متحرك' : `تقويمي${rows.some((x) => x.period === 'w') ? ` · الأسبوع يبدأ ${WSN[L.weekStart]}` : ''}`;
+    return {
+      sub: rows.length ? [KN[rows[0]!.direction], cur, calc].join(' · ') : '', hasSub: rows.length > 0,
+      cols, some: rows.length > 0, none: rows.length === 0, href: `/limits#${L.id}`,
+      noneText: unk ? 'الليميت غير معروف بعد' : 'لا يوجد ليميت لهذا الحساب',
+      state: unk ? 'غير معرّف' : !rows.length ? 'بدون ليميت' : worst === 2 ? 'وصل للحد' : worst === 1 ? 'قريب من الحد' : anyUnk ? 'معرّف جزئياً' : 'ضمن الحد',
+      statePill: unk || !rows.length ? 'pill neutral' : worst === 2 ? 'pill bad' : worst === 1 ? 'pill warn' : anyUnk ? 'pill neutral' : 'pill ok',
+    };
+  })();
+
   const vm: any = {
     title: config.title, sub: config.sub, tabsLabel: config.tabsLabel, pageErr,
     hasTotals: !!summary && totals.length > 0, totalsLabel: summary?.label ?? '',
     totals: totals.map((t) => ({ label: summary?.currencies[t.currency] ?? `مجموع ${t.currency}`, value: `${money(t.total)} ${t.currency}` })),
     isEmpty: accounts !== null && accounts.length === 0, emptyText: config.emptyText, hasAccounts: !!A,
     accGroups,
+    hasLc: !!lc, lc: lc ?? {},
     xTabs: tabs.map(([id, label]) => ({ label, cls: id === tab ? 'on' : '', sel: id === tab ? 'true' : 'false', go: () => setXtab(id) })),
     xt_sum: tab === 'sum', xt_st: tab === 'st' && !!statement, xt_dn: tab === 'dn',
     stTxt: A ? STATUS_LABEL[A.status] : '', stPill: A ? STATUS_PILL[A.status] : '',
@@ -226,16 +286,16 @@ export function AccountPages({ config }: { config: PageConfig }) {
 export const ACCOUNT_PAGES: Record<string, PageConfig> = {
   '/banks': {
     page: 'banks', title: 'البنوك', sub: 'بيانات كل حساب جاهزة للنسخ والمشاركة · رصيد كل عملة وكشفها',
-    tabsLabel: 'الحسابات البنكية', emptyText: 'لا توجد حسابات بنكية بعد.',
+    tabsLabel: 'الحسابات البنكية', emptyText: 'لا توجد حسابات بنكية بعد.', limits: true,
   },
   '/egyptian-wallets': {
     page: 'egyptian-wallets', title: 'المحافظ المصرية', sub: 'فودافون كاش وإنستاباي · بيانات كل محفظة جاهزة للنسخ، مع رصيدها وحدودها وكشفها',
-    tabsLabel: 'المحافظ', emptyText: 'لا توجد محافظ مصرية بعد.',
+    tabsLabel: 'المحافظ', emptyText: 'لا توجد محافظ مصرية بعد.', limits: true,
     totals: { label: 'ملخص الجنيه', currencies: { EGP: 'مجموع الجنيه في المحافظ' } },
   },
   '/palestinian-wallets': {
     page: 'palestinian-wallets', title: 'المحافظ الفلسطينية', sub: 'JAWWAL Pay وPalPay وMaalchat · بيانات كل محفظة جاهزة للنسخ، مع رصيدها بكل عملة وحدودها وكشفها',
-    tabsLabel: 'المحافظ', emptyText: 'لا توجد محافظ فلسطينية بعد.',
+    tabsLabel: 'المحافظ', emptyText: 'لا توجد محافظ فلسطينية بعد.', limits: true,
     totals: { label: 'مجموع المحافظ', currencies: { ILS: 'مجموع الشيكل في المحافظ', USD: 'مجموع الدولار في المحافظ', JOD: 'مجموع الدينار في المحافظ' } },
   },
   '/usdt-platforms': {

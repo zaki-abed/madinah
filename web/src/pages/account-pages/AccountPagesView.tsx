@@ -5,7 +5,7 @@ import { DateCell } from '../../components/DateCell';
 
 /** العرض منقول من لوحة BankAccounts.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function AccountPagesView({ vm }: { vm: any }) {
-  const { title, sub, tabsLabel, pageErr, hasTotals, totalsLabel, totals, isEmpty, emptyText, hasAccounts, accGroups, bsClose, bsCloseDate, bsCloseSide, bsCount, bsCr, bsCur, bsDr, bsEmpty, bsFrom, bsName, bsOnFrom, bsOnQ, bsOnTo, bsOpenBal, bsOpenDate, bsOpenSide, bsPresets, bsQ, bsRange, bsRows, bsSearching, bsSortLabel, bsTo, bsToggleSort, copyAll, copyAllTxt, curTabs, fields, flash, hasFlash, stPill, stTxt, xTabs, xd, xn, xt_dn, xt_st, xt_sum } = vm;
+  const { title, sub, tabsLabel, pageErr, hasTotals, totalsLabel, totals, isEmpty, emptyText, hasAccounts, accGroups, bsClose, bsCloseDate, bsCloseSide, bsCount, bsCr, bsCur, bsDr, bsEmpty, bsFrom, bsName, bsOnFrom, bsOnQ, bsOnTo, bsOpenBal, bsOpenDate, bsOpenSide, bsPresets, bsQ, bsRange, bsRows, bsSearching, bsSortLabel, bsTo, bsToggleSort, copyAll, copyAllTxt, curTabs, fields, flash, hasFlash, hasLc, lc, stPill, stTxt, xTabs, xd, xn, xt_dn, xt_st, xt_sum } = vm;
   return (
     <div className="pg-accpages" style={{ display: 'contents' }}>
 <main className="main">
@@ -36,7 +36,7 @@ export function AccountPagesView({ vm }: { vm: any }) {
     {accGroups.map((g: any, g_i: number) => (<Fragment key={g_i}><div className="xa-ag"><span className="xa-agl">{g.name}</span><div className="xa-chips">{g.items.map((a: any, a_i: number) => (<Fragment key={a_i}><button type="button" role="tab" className={a.cls} aria-selected={a.sel} onClick={a.go}>{a.label}{a.off && (<><span className={a.offPill}>{a.offTxt}</span></>)}</button></Fragment>))}</div></div></Fragment>))}
   </div>
 
-  <div className="xa-tabs" role="tablist" aria-label="أقسام الحساب">{xTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onClick={t.go}>{t.label}</button></Fragment>))}</div>
+  <div className="xa-tabs" role="tablist" aria-label="أقسام الحساب">{xTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onMouseDown={(e) => e.preventDefault()} onClick={t.go}>{t.label}</button></Fragment>))}</div>
 
 {xt_sum && (<>
 <section className="sg">
@@ -48,6 +48,18 @@ export function AccountPagesView({ vm }: { vm: any }) {
    {f.share && (<><button type="button" className="cl2" onClick={f.copy} aria-label={f.aria}>{f.btn}</button></>)}
   </div></Fragment>))}
  </div>
+ {hasLc && (<div className="card sp" aria-label="حدود الحساب">
+  <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><h3>حدود الحساب</h3><span className={lc.statePill}>{lc.state}</span></div><Link className="cl2" to={lc.href}>تعديل</Link></div>
+  {lc.hasSub && (<span className="cap" style={{ paddingBottom: '10px' }}>{lc.sub}</span>)}
+  {lc.none && (<div className="cap" style={{ padding: '12px 0', borderTop: '1px solid #EDF1F5' }}>{lc.noneText}</div>)}
+  {lc.some && (<div className="lg">
+   {lc.cols.map((x: any, x_i: number) => (<div className="lg-c" key={x_i}>
+    <span className="cap" style={{ fontWeight: '600' }}>{x.label}</span>
+    {x.has && (<><div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', flexWrap: 'wrap' }}><b className="amt" style={x.leftStyle}>{x.left}</b><span className="cap">من <span className="amt">{x.max}</span></span></div><span className="sbar" style={{ marginTop: '2px' }}><span style={x.bar}></span></span><span className="cap">{x.reset}</span></>)}
+    {x.none && (<span className="cap">{x.noneTxt}</span>)}
+   </div>))}
+  </div>)}
+ </div>)}
 </section>
 </>)}
 
