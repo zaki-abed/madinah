@@ -31,6 +31,10 @@ npm run dev:server   # الخادم على http://127.0.0.1:3001
 npm run dev:web      # الواجهة على http://localhost:5173
 ```
 
+## الرفع على الاستضافة
+
+الرفع على Render بملف `render.yaml`. الخطوات كاملة في [docs/deploy.md](docs/deploy.md).
+
 ## قاعدة البيانات
 
 ### ماذا يفعل `npm run db:setup`

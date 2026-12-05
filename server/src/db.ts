@@ -5,8 +5,15 @@ import pg from 'pg';
 export type Pool = pg.Pool;
 export type PoolClient = pg.PoolClient;
 
-export function createPool(connectionString: string): Pool {
-  return new pg.Pool({ connectionString, max: 10 });
+/**
+ * role: دور محدود الصلاحيات يتحوّل إليه كل اتصال جديد (SET ROLE). يُستعمل في الاستضافة،
+ * حيث يتصل الخادم بمستخدم مالك القاعدة ويعمل بصلاحيات دور التطبيق. محلياً الاتصال بدور التطبيق مباشرة.
+ */
+export function createPool(connectionString: string, role: string | null = null): Pool {
+  if (!role) return new pg.Pool({ connectionString, max: 10 });
+  if (!/^[a-z_][a-z0-9_]{0,62}$/.test(role)) throw new Error(`Invalid database role: ${role}`);
+  // الدور يُضبط مع بدء كل اتصال (إعداد role في PostgreSQL)، فلا استعلام يسبقه.
+  return new pg.Pool({ connectionString, max: 10, options: `-c role=${role}` });
 }
 
 /**

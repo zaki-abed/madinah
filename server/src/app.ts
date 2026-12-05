@@ -1,4 +1,5 @@
 import cookie from '@fastify/cookie';
+import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { registerAccountPages } from './account-pages.js';
 import { registerAccounts } from './accounts.js';
@@ -18,6 +19,10 @@ export interface AppOptions {
   pool: Pool;
   cookieSecure: boolean;
   logger?: boolean;
+  /** خلف موزّع يُنهي HTTPS: عنوان الزائر من ترويسات الموزّع (لحدّ المحاولات). */
+  trustProxy?: boolean;
+  /** مجلد الواجهة المبنية ليقدّمها الخادم نفسه (الإنتاج). */
+  webDir?: string | null;
 }
 
 export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
@@ -25,9 +30,32 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     logger: options.logger
       ? { redact: ['req.headers.cookie', 'req.headers.authorization'] }
       : false,
+    trustProxy: options.trustProxy ?? false,
   });
 
   await app.register(cookie);
+
+  // ترويسات الأمان. HSTS فقط عند التشغيل على HTTPS (الكوكي الآمنة).
+  app.addHook('onSend', async (_request, reply) => {
+    reply.header('X-Content-Type-Options', 'nosniff');
+    reply.header('X-Frame-Options', 'DENY');
+    reply.header('Referrer-Policy', 'same-origin');
+    if (options.cookieSecure) reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  });
+
+  // الواجهة المبنية من الخادم نفسه: نفس النطاق، فلا حاجة لأي CORS.
+  const webDir = options.webDir ?? null;
+  if (webDir) {
+    await app.register(fastifyStatic, {
+      root: webDir,
+      wildcard: false,
+      cacheControl: false,
+      setHeaders(response, filePath) {
+        // ملفات Vite في assets/ بأسماء فيها بصمة المحتوى: تُحفظ طويلاً. الباقي يُتحقق منه كل مرة.
+        void response.header('Cache-Control', filePath.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache');
+      },
+    });
+  }
 
   app.setErrorHandler((error, request, reply) => {
     // قاعدة مالية رفضتها القاعدة: رسالتها عربية وتُعرض كما هي.
@@ -45,9 +73,12 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
       .send({ error: { code: 'INTERNAL', message: 'حدث خطأ غير متوقع. تُعاد المحاولة لاحقاً.' } });
   });
 
-  app.setNotFoundHandler((_request, reply) =>
-    reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'المسار غير موجود.' } }),
-  );
+  app.setNotFoundHandler((request, reply) => {
+    // مسارات الواجهة (مثل /transfers و /o/الرمز) تفتح الصفحة نفسها، والتوجيه داخل الواجهة.
+    const isPage = webDir && request.method === 'GET' && !request.url.startsWith('/api/') && request.url !== '/api';
+    if (isPage) return reply.sendFile('index.html');
+    return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'المسار غير موجود.' } });
+  });
 
   registerAuth(app, options.pool, options.cookieSecure);
   registerAccounts(app, options.pool);

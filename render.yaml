@@ -1,0 +1,57 @@
+# Render Blueprint: مكتب المدينة للخدمات المالية
+# الشرح الكامل وخطوات الرفع في docs/deploy.md
+#
+# للترقية من الخطة المجانية إلى المدفوعة: غيّري قيمتَي plan أدناه فقط (أو من لوحة Render)، بلا أي تغيير في الكود.
+# اسم الخطة المدفوعة يُؤخذ كما يظهر في لوحة Render. التفاصيل في docs/deploy.md.
+
+databases:
+  - name: madinah-db
+    plan: free
+    region: frankfurt            # الأقرب لفلسطين ومصر. لا تتغير بعد الإنشاء.
+    postgresMajorVersion: '18'   # النظام يحتاج PostgreSQL 18. لا يتغير بعد الإنشاء.
+    databaseName: madinah
+    user: madinah
+    ipAllowList: []              # اتصالات داخلية فقط: القاعدة لا تُفتح على الإنترنت.
+
+services:
+  - type: web
+    name: madinah
+    runtime: node
+    plan: free
+    region: frankfurt
+    # devDependencies لازمة للبناء (TypeScript و Vite) حتى مع NODE_ENV=production.
+    buildCommand: npm ci --include=dev && npm run build
+    # الخادم نفسه يجهّز القاعدة قبل أن يبدأ (RUN_MIGRATIONS)، ويقدّم الواجهة المبنية (SERVE_WEB).
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit    # نشر تلقائي عند كل دمج في main
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: TRUST_PROXY
+        value: 'true'
+      - key: SERVE_WEB
+        value: 'true'
+      - key: RUN_MIGRATIONS
+        value: 'true'
+      - key: DB_APP_ROLE
+        value: madinah_app
+      # رابط القاعدة يربطه Render تلقائياً. لا يُكتب في أي ملف.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: madinah-db
+          property: connectionString
+      # أول عضو في فريق العمل. تُدخل قيمها في لوحة Render عند تشغيل الـ Blueprint.
+      # تُستعمل فقط إذا كان فريق العمل فارغاً، ولا أثر لها بعد ذلك.
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_NAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

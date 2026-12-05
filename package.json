@@ -20,6 +20,7 @@
     "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
     "test": "npm run test -w server",
     "db:seed-demo": "npm run db:seed-demo -w server",
-    "db:reset-dev": "npm run db:reset-dev -w server"
+    "db:reset-dev": "npm run db:reset-dev -w server",
+    "start": "npm run start -w server"
   }
 }

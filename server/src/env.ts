@@ -49,14 +49,28 @@ export interface ServerConfig {
   host: string;
   port: number;
   cookieSecure: boolean;
+  /** الخادم خلف موزّع يُنهي HTTPS (مثل Render): عنوان الزائر يُقرأ من ترويسات الموزّع. */
+  trustProxy: boolean;
+  /** مجلد الواجهة المبنية (web/dist) ليقدّمها الخادم نفسه، أو null في التطوير (Vite يقدّمها). */
+  webDir: string | null;
+  /** في الاستضافة: تجهيز القاعدة قبل بدء الخادم (الدور، الـ migrations، العضو الأول). */
+  prepare: { ownerUrl: string; appRole: string | null } | null;
 }
 
 export function serverConfig(): ServerConfig {
   loadEnv();
+  const databaseUrl = required('DATABASE_URL');
+  const webDir = path.join(repoRoot, 'web', 'dist');
   return {
-    databaseUrl: required('DATABASE_URL'),
+    databaseUrl,
     host: process.env.HOST ?? '127.0.0.1',
     port: Number(process.env.PORT ?? 3001),
     cookieSecure: process.env.COOKIE_SECURE === 'true',
+    trustProxy: process.env.TRUST_PROXY === 'true',
+    webDir: process.env.SERVE_WEB === 'true' && existsSync(path.join(webDir, 'index.html')) ? webDir : null,
+    prepare:
+      process.env.RUN_MIGRATIONS === 'true'
+        ? { ownerUrl: process.env.MIGRATION_DATABASE_URL || databaseUrl, appRole: process.env.DB_APP_ROLE || null }
+        : null,
   };
 }
