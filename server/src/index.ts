@@ -1,11 +1,25 @@
 import { buildApp } from './app.js';
+import { prepareDatabase } from './bootstrap.js';
 import { createPool } from './db.js';
 import { serverConfig } from './env.js';
 import { scheduleRatesRefresh } from './rates.js';
 
 const config = serverConfig();
-const pool = createPool(config.databaseUrl);
-const app = await buildApp({ pool, cookieSecure: config.cookieSecure, logger: true });
+
+// في الاستضافة: الدور المحدود، الـ migrations، والعضو الأول قبل أن يبدأ الخادم. إن فشل شيء لا يبدأ.
+let role: string | null = null;
+if (config.prepare) {
+  role = await prepareDatabase({ ...config.prepare, env: process.env, log: (message) => console.log(`[startup] ${message}`) });
+}
+
+const pool = createPool(config.databaseUrl, role);
+const app = await buildApp({
+  pool,
+  cookieSecure: config.cookieSecure,
+  logger: true,
+  trustProxy: config.trustProxy,
+  webDir: config.webDir,
+});
 
 const shutdown = async () => {
   await app.close();
