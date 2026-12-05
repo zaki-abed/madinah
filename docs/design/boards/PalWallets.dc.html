@@ -429,6 +429,7 @@ tr.cx .dtm .d,tr.cxr .dtm .d{color:#6A7A90}
     </sc-for>
   </section>
   </sc-if>
+  <sc-if value="{{noDocs}}" hint-placeholder-val="{{ false }}"><section class="card xa-sec ns" aria-label="الوثائق"><div class="xa-h"><h2>الوثائق</h2></div><span class="cap">هذا الحساب لا يدعم الوثائق. يمكن تفعيلها من «خصائص الحساب».</span></section></sc-if>
   <section class="card xa-sec" aria-label="الملاحظات">
     <div class="xa-h"><h2>الملاحظات</h2><sc-if value="{{nView}}" hint-placeholder-val="{{ true }}"><button type="button" class="cl2 ed" onClick="{{editNote}}">تعديل</button></sc-if></div>
     <sc-if value="{{nView}}" hint-placeholder-val="{{ true }}"><sc-if value="{{xn.none}}" hint-placeholder-val="{{ false }}"><div class="xa-empty">لا توجد ملاحظات لهذا الحساب</div></sc-if><sc-if value="{{xn.has}}" hint-placeholder-val="{{ true }}"><p class="xa-note">{{xn.text}}</p></sc-if></sc-if>
@@ -603,9 +604,9 @@ class Component extends DCLogic {
     // ===== تبويب «الحساب»: الخصائص والتعديل وسجل التعديلات =====
     if (st.edOnOpen && !st.ed) { var v0 = {}; DEFS.forEach(function (d) { v0[d[0]] = d[1] || ''; }); st.ed = { acc: A.k, sec: 'data', vals: v0 }; st.edOnOpen = false; }
     var ed = st.ed && st.ed.acc === A.k ? st.ed : null;
-    var PDEF = { docs: true, limits: true, cards: false };
+    var PDEF = { docs: false, limits: true, cards: false };
     var P = Object.assign({}, PDEF, st.props[A.k] || {});
-    var PNAME = { docs: ['الوثائق', 'تظهر الوثائق وتواريخ انتهائها في صفحة الحساب'], limits: ['الليميت', 'يظهر الحساب في صفحة «حدود الحسابات»'], cards: ['البطاقات والربط', 'يظهر الحساب في صفحة «البطاقات والربط»'] };
+    var PNAME = { docs: ['الوثائق', 'تُدار وثائق الحساب من صفحة الحساب'], limits: ['الليميت', 'يظهر ليميت الحساب في صفحة «حدود الحسابات» وفي صفحة الحساب'], cards: ['البطاقات والربط', 'يظهر الحساب للربط في صفحة «البطاقات والربط»، ويظهر قسمها في صفحة الحساب'] };
     var addAudit = function (what, det) { var a = Object.assign({}, self.state.audit); a[A.k] = [{ d: DW_TODAY, by: 'أحمد', what: what, det: det }].concat(a[A.k] || []); return a; };
     var edVals = ed ? ed.vals : null;
     RV.dView = !(ed && ed.sec === 'data'); RV.dEdit = !!(ed && ed.sec === 'data');
@@ -633,15 +634,15 @@ class Component extends DCLogic {
     RV.stOpts = ['نشط', 'مقيّد', 'مجمّد', 'مغلق'];
     RV.onEName = function (e) { var v = Object.assign({}, self.state.ed.vals, { __name: e.target.value }); set({ ed: Object.assign({}, self.state.ed, { vals: v }) }); };
     RV.onESt = function (e) { var v = Object.assign({}, self.state.ed.vals, { __st: e.target.value }); set({ ed: Object.assign({}, self.state.ed, { vals: v }) }); };
-    RV.props = ['limits', 'cards'].map(function (k) { var on = ed && ed.sec === 'props' ? !!ed.vals[k] : !!P[k];
+    RV.props = ['docs', 'limits', 'cards'].map(function (k) { var on = ed && ed.sec === 'props' ? !!ed.vals[k] : !!P[k];
       return { name: PNAME[k][0], hint: PNAME[k][1], txt: on ? 'يدعم' : 'لا يدعم', pill: on ? 'pill ok' : 'pill neutral', on: on ? 'true' : 'false',
         toggle: function () { var v = Object.assign({}, self.state.ed.vals); v[k] = !v[k]; set({ ed: Object.assign({}, self.state.ed, { vals: v }) }); } }; });
     RV.editProps = function () { set({ ed: { acc: A.k, sec: 'props', vals: Object.assign({}, P) }, saved: '' }); };
-    RV.saveProps = function () { var nv = edVals, ch = ['limits', 'cards'].filter(function (k) { return !!nv[k] !== !!P[k]; });
+    RV.saveProps = function () { var nv = edVals, ch = ['docs', 'limits', 'cards'].filter(function (k) { return !!nv[k] !== !!P[k]; });
       if (!ch.length) { set({ ed: null }); return; }
       var a = Object.assign({}, self.state.audit); a[A.k] = ch.map(function (k) { return { d: DW_TODAY, by: 'أحمد', what: 'خصائص الحساب: ' + PNAME[k][0], det: (P[k] ? 'يدعم' : 'لا يدعم') + ' ← ' + (nv[k] ? 'يدعم' : 'لا يدعم') }; }).concat(a[A.k] || []);
       var pr = Object.assign({}, st.props); pr[A.k] = Object.assign({}, nv); set({ props: pr, ed: null, audit: a, saved: 'حُفظت خصائص الحساب' }); };
-    RV.supLim = !!P.limits; RV.noLim = !P.limits; RV.supDocs = true; RV.noDocs = false; RV.supCards = !!P.cards; RV.noCards = !P.cards; RV.cardsCls = P.cards ? '' : ' ns';
+    RV.supLim = !!P.limits; RV.noLim = !P.limits; RV.supDocs = !!P.docs; RV.noDocs = !P.docs; RV.supCards = !!P.cards; RV.noCards = !P.cards; RV.cardsCls = P.cards ? '' : ' ns';
     RV.editNote = function () { set({ ed: { acc: A.k, sec: 'note', vals: { t: A.note || '' } }, saved: '' }); };
     RV.edVal = ed && ed.sec === 'note' ? ed.vals.t : '';
     RV.onNote = function (e) { set({ ed: Object.assign({}, self.state.ed, { vals: { t: e.target.value } }) }); };
