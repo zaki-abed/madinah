@@ -139,6 +139,12 @@ textarea{font:inherit;font-size:15px;border:1px solid #D3DAE5;border-radius:10px
 .tch.off{color:#9FB0C6;text-decoration:line-through}
 .tch .tx{width:24px;height:24px;border:0;border-radius:999px;background:transparent;color:#4A5A70;cursor:pointer;font:inherit;font-size:13px;line-height:1}
 .tch .tx:hover{background:#E6EAF0;color:#142B4A}
+.tch .tx.del{color:#A3291D}
+.tch .tx.del:hover{background:#FBE7E5;color:#A3291D}
+.tb-b.del{color:#A3291D}
+.tb-b.del:hover{background:#FBE7E5}
+.ed{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ed input{height:32px;border:1px solid #16B8A6;border-radius:9px;padding:0 10px;font:inherit;font-size:13px;color:#142B4A;min-width:140px}
 .cb-add{display:flex;gap:8px}
 .cb-add input{flex:1;height:36px;border:1px solid #D3DAE5;border-radius:10px;padding:0 12px;font:inherit;font-size:13px;color:#142B4A;min-width:0}
 /*DS:start — Madina Design System v1 (layer موحّد، لا تعدّل داخل الصفحة)*/
@@ -323,12 +329,16 @@ textarea{font:inherit;font-size:15px;border:1px solid #D3DAE5;border-radius:10px
 
 <sc-if value="{{isCats}}" hint-placeholder-val="{{ false }}">
 <div class="ov" role="dialog" aria-modal="true" aria-label="إدارة البنود والأنواع"><div class="modal" style="max-width:680px">
-  <div class="mh"><div><h2 style="margin:0">إدارة البنود والأنواع</h2><p class="cap" style="margin:2px 0 0;font-size:13px">البند أو النوع الذي عليه مصاريف لا يُحذف، بل يُوقَف ويبقى في السجل.</p></div><button class="x" type="button" aria-label="إغلاق" onClick="{{closeCats}}">×</button></div>
+  <div class="mh"><div><h2 style="margin:0">إدارة البنود والأنواع</h2><p class="cap" style="margin:2px 0 0;font-size:13px">تعديل الاسم يظهر في كل المصاريف السابقة. ما عليه مصاريف لا يُحذف بل يُوقَف (يختفي من «إضافة مصروف» ويبقى في السجل)، وما لا مصاريف عليه يُحذف.</p></div><button class="x" type="button" aria-label="إغلاق" onClick="{{closeCats}}">×</button></div>
   <sc-for list="{{catBlocks}}" as="b" hint-placeholder-count="3">
     <div class="cb">
-      <div class="cb-h"><b style="font-size:15px">{{b.name}}</b><span class="{{b.pill}}">{{b.state}}</span><span class="cap">{{b.uses}}</span><button class="tb-b" type="button" style="margin-inline-start:auto" onClick="{{b.toggle}}">{{b.toggleLbl}}</button></div>
+      <div class="cb-h">
+        <sc-if value="{{b.editing}}" hint-placeholder-val="{{ false }}"><div class="ed"><input value="{{edVal}}" onChange="{{onEd}}" aria-label="اسم البند"><button class="btn sm pri" type="button" onClick="{{saveEd}}">حفظ</button><button class="btn sm" type="button" onClick="{{cancelEd}}">تراجع</button></div></sc-if>
+        <sc-if value="{{b.notEditing}}" hint-placeholder-val="{{ true }}"><b style="font-size:15px">{{b.name}}</b><span class="{{b.pill}}">{{b.state}}</span><span class="cap">{{b.uses}}</span>
+        <div style="margin-inline-start:auto;display:flex;gap:2px"><button class="tb-b" type="button" onClick="{{b.edit}}">تعديل الاسم</button><button class="{{b.toggleCls}}" type="button" onClick="{{b.toggle}}">{{b.toggleLbl}}</button></div></sc-if>
+      </div>
       <div class="cb-t">
-        <sc-for list="{{b.types}}" as="t" hint-placeholder-count="3"><span class="{{t.cls}}">{{t.name}}<span class="cap amt">{{t.n}}</span><button type="button" class="tx" onClick="{{t.act}}" aria-label="{{t.actLbl}}" title="{{t.actLbl}}">{{t.actIcon}}</button></span></sc-for>
+        <sc-for list="{{b.types}}" as="t" hint-placeholder-count="3"><sc-if value="{{t.editing}}" hint-placeholder-val="{{ false }}"><span class="ed"><input value="{{edVal}}" onChange="{{onEd}}" aria-label="اسم النوع"><button class="btn sm pri" type="button" onClick="{{saveEd}}">حفظ</button><button class="btn sm" type="button" onClick="{{cancelEd}}">تراجع</button></span></sc-if><sc-if value="{{t.notEditing}}" hint-placeholder-val="{{ true }}"><span class="{{t.cls}}">{{t.name}}<span class="cap amt">{{t.n}}</span><button type="button" class="tx" onClick="{{t.edit}}" aria-label="تعديل اسم النوع" title="تعديل الاسم">✎</button><button type="button" class="{{t.actCls}}" onClick="{{t.act}}" aria-label="{{t.actLbl}}" title="{{t.actLbl}}">{{t.actIcon}}</button></span></sc-if></sc-for>
       </div>
       <div class="cb-add"><input value="{{b.draft}}" onChange="{{b.onDraft}}" placeholder="نوع جديد"><button class="btn sm" type="button" onClick="{{b.add}}">+ إضافة نوع</button></div>
     </div>
@@ -360,7 +370,7 @@ class Component extends DCLogic {
     this.seq = 9;
     this.state = {
       q: '', month: '2026-12', acc: '', cat: 'all', showCancelled: false,
-      modal: '', f: {}, fErr: '', cId: null, cReason: '', cErr: '', newCat: '', catErr: '', drafts: {}, adj: {},
+      modal: '', ed: null, f: {}, fErr: '', cId: null, cReason: '', cErr: '', newCat: '', catErr: '', drafts: {}, adj: {},
       cats: [
         { id: 'home', name: 'البيت', active: true, color: '#142B4A', pill: 'tp tr', types: [{ name: 'مصروف البيت', active: true }, { name: 'كهرباء', active: true }, { name: 'إنترنت', active: true }, { name: 'مياه', active: true }] },
         { id: 'ops', name: 'المصاريف التشغيلية', active: true, color: '#16B8A6', pill: 'tp ops', types: [{ name: 'اشتراكات', active: true }] },
@@ -456,6 +466,21 @@ class Component extends DCLogic {
     };
 
     // نافذة البنود
+    var ed = st.ed;
+    var saveEd = function () {
+      var e = self.state.ed, v = String(e.v || '').trim();
+      if (!v) { set({ catErr: 'الاسم لا يكون فارغاً.' }); return; }
+      if (e.k === 'cat') {
+        if (self.state.cats.some(function (c) { return c.id !== e.cid && c.name === v; })) { set({ catErr: 'البند «' + v + '» موجود.' }); return; }
+        set({ ed: null, catErr: '', cats: self.state.cats.map(function (c) { return c.id === e.cid ? Object.assign({}, c, { name: v }) : c; }) });
+      } else {
+        var cc = catOf(e.cid);
+        if (v !== e.t && cc.types.some(function (t) { return t.name === v; })) { set({ catErr: 'النوع «' + v + '» موجود في هذا البند.' }); return; }
+        set({ ed: null, catErr: '',
+          cats: self.state.cats.map(function (c) { return c.id === e.cid ? Object.assign({}, c, { types: c.types.map(function (t) { return t.name === e.t ? Object.assign({}, t, { name: v }) : t; }) }) : c; }),
+          rows: self.state.rows.map(function (r) { return r.cat === e.cid && r.type === e.t ? Object.assign({}, r, { type: v }) : r; }) });
+      }
+    };
     var usesOf = function (cid, tname) { return st.rows.filter(function (r) { return r.cat === cid && (tname == null || r.type === tname); }).length; };
     var setCat = function (cid, fn) { set({ catErr: '', cats: self.state.cats.map(function (c) { return c.id === cid ? fn(Object.assign({}, c)) : c; }) }); };
     var catBlocks = st.cats.map(function (c) {
@@ -463,11 +488,15 @@ class Component extends DCLogic {
       return {
         name: c.name, state: c.active ? 'فعّال' : 'موقوف', pill: c.active ? 'pill ok' : 'pill neutral',
         uses: n ? n + ' مصروف مسجّل' : 'لا مصاريف عليه',
-        toggleLbl: n ? (c.active ? 'إيقاف البند' : 'تفعيل البند') : 'حذف البند',
+        toggleLbl: n ? (c.active ? 'إيقاف البند' : 'تفعيل البند') : 'حذف البند', toggleCls: n ? 'tb-b' : 'tb-b del',
+        editing: !!(ed && ed.k === 'cat' && ed.cid === c.id), notEditing: !(ed && ed.k === 'cat' && ed.cid === c.id),
+        edit: function () { set({ catErr: '', ed: { k: 'cat', cid: c.id, v: c.name } }); },
         toggle: function () { if (n) setCat(c.id, function (x) { x.active = !x.active; return x; }); else { if (c.bonus) { set({ catErr: 'بند «المكافآت» أساسي ولا يُحذف.' }); return; } set({ catErr: '', cats: self.state.cats.filter(function (x) { return x.id !== c.id; }) }); } },
         types: c.types.map(function (t) {
           var tn = usesOf(c.id, t.name);
-          return { name: t.name, n: tn ? '· ' + tn : '', cls: 'tch' + (t.active ? '' : ' off'),
+          var te = !!(ed && ed.k === 'type' && ed.cid === c.id && ed.t === t.name);
+          return { name: t.name, n: tn ? '· ' + tn : '', cls: 'tch' + (t.active ? '' : ' off'), actCls: tn ? 'tx' : 'tx del', editing: te, notEditing: !te,
+            edit: function () { set({ catErr: '', ed: { k: 'type', cid: c.id, t: t.name, v: t.name } }); },
             actLbl: tn ? (t.active ? 'إيقاف النوع' : 'تفعيل النوع') : 'حذف النوع', actIcon: tn ? (t.active ? '⏸' : '↺') : '×',
             act: function () { setCat(c.id, function (x) { x.types = tn ? x.types.map(function (y) { return y.name === t.name ? Object.assign({}, y, { active: !y.active }) : y; }) : x.types.filter(function (y) { return y.name !== t.name; }); return x; }); } };
         }),
@@ -522,7 +551,8 @@ class Component extends DCLogic {
       fPreview: !!(fAcc && okAmt && amt <= balOf(fAcc.id)), fPrevAmt: fAcc && okAmt ? m2(amt) + ' ' + fAcc.cur : '', fPrevAcc: fAcc ? fAcc.name + ' · ' + fAcc.cur : '', fPrevAfter: fAcc && okAmt ? m2(balOf(fAcc.id) - amt) + ' ' + fAcc.cur : '',
       fErr: st.fErr,
 
-      isCats: st.modal === 'cats', closeCats: function () { set({ modal: '' }); }, catBlocks: catBlocks,
+      isCats: st.modal === 'cats', closeCats: function () { set({ modal: '', ed: null }); },
+      edVal: ed ? ed.v : '', onEd: function (e) { set({ ed: Object.assign({}, self.state.ed, { v: e.target.value }), catErr: '' }); }, saveEd: saveEd, cancelEd: function () { set({ ed: null, catErr: '' }); }, catBlocks: catBlocks,
       newCat: st.newCat, onNewCat: function (e) { set({ newCat: e.target.value }); }, addCat: addCat, catErr: st.catErr,
 
       isCancel: st.modal === 'cancel' && !!cRow, cId: st.cId, cDesc: cRow ? catOf(cRow.cat).name + ' · ' + cRow.type + ' · ' + dmy(cRow.date) + ' · ' + m2(cRow.amount) + ' ' + accOf(cRow.acc).cur : '',
