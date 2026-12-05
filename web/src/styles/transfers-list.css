@@ -110,6 +110,16 @@ textarea{font:inherit;font-size:15px;border:1px solid #D3DAE5;border-radius:10px
 .sumr{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:13px}
 .sumr .cap{min-width:72px}
 .si{color:#136A43}.so{color:#A3291D}
+/* نافذة تفاصيل الحركة (قرار 05/12/2026 رقم 22) */
+.vw{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.vw-c{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;background:#F5F7FA;border:1px solid #E6EAF0;min-width:0}
+.vw-a{font-size:20px;line-height:28px;font-weight:600;text-align:start}
+.vw-x{align-self:center;font-size:22px;color:#9FB0C6}
+.vw-l{margin:0;display:flex;flex-direction:column;border-top:1px solid #EDF1F5}
+.vw-l>div{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #EDF1F5;font-size:14px}
+.vw-l dt{color:#4A5A70;font-weight:500;flex:none}
+.vw-l dd{margin:0;text-align:start;min-width:0;overflow-wrap:anywhere}
+@media (max-width:640px){.vw{grid-template-columns:1fr}.vw-x{transform:rotate(-90deg);justify-self:center}}
 /* إضافات على اللوحة: حقلا التاريخ المخصص منتقيا تاريخ، وزر التصدير معطّل حتى يُبنى */
 .tsel input[type=date]{font:inherit;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;font-weight:500;height:36px;border:1px solid #E1E6EE;border-radius:10px;padding:0 10px;background:#fff;color:#142B4A;box-sizing:border-box}
 .tb-b[disabled]{color:#9FB0C6;cursor:not-allowed}

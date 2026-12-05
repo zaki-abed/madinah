@@ -333,7 +333,7 @@ export function Transfer() {
   if (O) sumRows.push({ k: `رصيد ${O.name}`, v: `${m2(abs(offAfter))} ${oc} ← ${m2(abs(offBefore))} ${oc}`, s: balCol(offAfter), hasSide: true, side: side(offAfter), sidePill: sidePill(offAfter) });
   if (hasDebt) sumRows.push({ k: `دين على ${custName}`, v: `+${m2(finalAmt)} ${finalCur}`, s: YELLOW });
   if (repay) sumRows.push({ k: `سداد دين ${custName}`, v: `−${m2(fa)} ${fromCur}`, s: GREEN });
-  if (!repay && hasProfit) sumRows.push({ k: `الربح ← ${hasUsdt ? 'صندوق ربح USDT' : 'الأرباح العادية'}`, v: `+${m2(pv)} ${hasUsdt ? 'USDT' : 'USD'}`, s: TEAL });
+  if (!repay && hasProfit) sumRows.push({ k: 'الربح (للمعلومة)', v: `+${m2(pv)} ${hasUsdt ? 'USDT' : 'USD'}`, s: TEAL });
   const moves: any[] = [];
   if (showRecv) moves.push({ t: 'دخول', where: inAccount?.title ?? '—', amt: `+${m2(fa)} ${fromCur}`, sym: '+', dot: { background: '#E2F4EC', color: '#136A43' } });
   if (showDeliver) moves.push({ t: 'خروج', where: outAccount?.title ?? '—', amt: `−${m2(ta)} ${toCur}`, sym: '−', dot: { background: '#FBE7E5', color: '#A3291D' } });
@@ -341,7 +341,7 @@ export function Transfer() {
   if (hasDebt) moves.push({ t: 'دين', where: `ملف ${custName}`, amt: `+${m2(finalAmt)} ${finalCur}`, sym: 'د', dot: { background: '#FDF0D5', color: '#7A5200' } });
   if (repay) moves.push({ t: 'سداد', where: `ملف ${custName}`, amt: `−${m2(fa)} ${fromCur}`, sym: 'د', dot: { background: '#E2F4EC', color: '#136A43' } });
   if (!repay && hasProfit) {
-    moves.push({ t: 'ربح', where: hasUsdt ? 'صندوق ربح USDT' : 'الأرباح العادية', amt: `+${m2(pv)} ${hasUsdt ? 'USDT' : 'USD'} · خارج رأس المال`, sym: '★', dot: { background: '#DDF5F2', color: '#0A5F56' } });
+    moves.push({ t: 'ربح', where: 'للمعلومة فقط · لا يغيّر أي رصيد', amt: `+${m2(pv)} ${hasUsdt ? 'USDT' : 'USD'} · خارج رأس المال`, sym: '★', dot: { background: '#DDF5F2', color: '#0A5F56' } });
   }
 
   const groups = CURRENCIES.map((currency) => ({
@@ -470,7 +470,7 @@ export function Transfer() {
       : `${offIn && offUse === 'part' ? 'الباقي من الصافي يُضاف لرصيد المكتب' : ''}${offIn && offUse === 'part' && outAccount ? ' · ' : ''}${outAccount ? `الرصيد المتاح ${m2(available)} ${toCur}` : ''}`, toCur: toCur || '—', toAmtFmt: m2(ta),
     // الربح
     showProfit: !repay, profit, onProfit: (e: { target: { value: string } }) => { setProfit(e.target.value); touch(); }, profitError,
-    profitUnit: hasUsdt ? 'USDT' : 'USD', profitDest: hasUsdt ? 'صندوق ربح USDT' : 'الأرباح العادية',
+    profitUnit: hasUsdt ? 'USDT' : 'USD', profitDest: hasUsdt ? 'ربح USDT (للمعلومة)' : 'ربح USD (للمعلومة)',
     profitWhy: hasUsdt ? 'في الحوالة USDT، فالربح بالـ USDT' : 'لا يوجد USDT في الحوالة، فالربح بالدولار',
     hasDiff, diffFmt: m2(sumAmounts([fa, `-${ta}`])),
     sumRows, moves,

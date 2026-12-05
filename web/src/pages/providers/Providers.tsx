@@ -186,7 +186,7 @@ export function Providers() {
       if (m) setM({ ...m, name: e.target.value });
       setErr('');
     },
-    mType: m?.type ?? 'bank', typeLocked: locked, typeOpts: SECTIONS.map((s) => ({ id: s.id, name: s.name })),
+    mType: m?.type ?? 'bank', typeLocked: locked, typeLockedWhy: editing?.type === 'PAYPAL' ? 'نوع PayPal ثابت: خزنة PayPal وعمولة المكاتب مربوطتان به.' : 'لا يتغير النوع لأن على الجهة حسابات.', typeOpts: SECTIONS.map((s) => ({ id: s.id, name: s.name })),
     onType: (e: { target: { value: string } }) => {
       if (!m || locked) return;
       setM({ ...m, type: e.target.value as SectionId, curs: [] });

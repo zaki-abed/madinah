@@ -19,7 +19,7 @@ export function DebtsView({ vm }: { vm: any }) {
  <div className="st" style={{ ['--c' as any]: '#142B4A' }}><span className="cap"><i className="dot"></i>الزبائن المدينون</span><b className="amt">{debtors}</b><span className={lateCls}>{lateText}</span></div>
  {totals.map((t: any, t_i: number) => (<Fragment key={t_i}><div className="st" style={{ ['--c' as any]: '#D9826F' }}><span className="cap"><i className="dot"></i>لنا عند الزبائن · <span className="en">{t.cur}</span></span><b className="amt">{t.amt}</b><span className="cap">{t.name} · {t.people}</span></div></Fragment>))}
 </section>
-<p className="cap" style={{ margin: '-12px 0 0', fontSize: '13px' }}>تسديد دفعات الديون يتم من صفحة <Link to="/transfers/new" style={{ fontWeight: '600', textDecoration: 'none' }}>الحوالات</Link>، باختيار «سداد دين» في نموذج الحوالة، وإضافة زبون جديد تتم من صفحة <Link to="/clients" style={{ fontWeight: '600', textDecoration: 'none' }}>الزبائن</Link>.</p>
+<p className="cap" style={{ margin: '-12px 0 0', fontSize: '13px' }}>تسديد دفعات الديون يتم من صفحة <Link to="/transfers" style={{ fontWeight: '600', textDecoration: 'none' }}>الحوالات</Link>، باختيار «سداد دين» في نموذج الحوالة، وإضافة زبون جديد تتم من صفحة <Link to="/clients" style={{ fontWeight: '600', textDecoration: 'none' }}>الزبائن</Link>.</p>
 
 <section className="card" style={{ overflow: 'hidden' }} aria-label="قائمة الزبائن">
  <div className="tb">

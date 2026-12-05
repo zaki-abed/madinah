@@ -5,7 +5,7 @@ import { formatAmount, sumAmounts } from '../../money';
 import '../../styles/debts.css';
 import '../../styles/customers-extra.css';
 import { errorMessage } from '../accounts/data';
-import { ageStr, CURRENCY_NAMES, daysBetween, DEBT_CURRENCIES, fmtD, sortedDebts, type Customer } from '../customers/shared';
+import { ageStr, CURRENCY_NAMES, daysBetween, DEBT_CURRENCIES, fmtD, lastWhatOf, sortedDebts, type Customer } from '../customers/shared';
 import { DebtsView } from './DebtsView';
 
 // شاشة «الديون» (لوحة Customers.dc.html). المنطق منقول من منطق اللوحة بنفس الأسماء.
@@ -71,11 +71,7 @@ export function Debts() {
       const oldest = oldestOf(c);
       const a = daysOf(c);
       const last = c.lastDebt;
-      const lastWhat = !last ? (c.openings.length ? 'دين افتتاحي' : c.lastNumber ? `حوالة ${c.lastNumber}` : 'زبون جديد')
-        : last.kind === 'unify' ? 'توحيد بالدولار'
-        : last.kind === 'pay' ? `سدّد ${m2(last.amount)} ${last.currency}`
-          : last.sourceAmount ? `أخذ ${m2(last.sourceAmount)} ج.م (${m2(last.amount)} ${last.currency})`
-            : `أخذ ${m2(last.amount)} ${last.currency}`;
+      const lastWhat = lastWhatOf(c);
       const lastDate = last?.date ?? c.openings.reduce<string | null>((max, o) => (max === null || o.date > max ? o.date : max), null) ?? c.lastDate ?? c.createdAt;
       return {
         id: c.id, to: `/clients/${c.id}`, name: c.name, addr: c.address ?? '—', phone: c.phone, work: c.work ?? '—', stopped: !c.active,

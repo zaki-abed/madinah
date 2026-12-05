@@ -77,7 +77,7 @@ export function UnifyDialog({ customer, onClose, onSaved }: { customer: Customer
  </div>
  <div className="row"><span>المجموع المحسوب</span><b className="amt">{allRated ? m2(calcTotal) : '—'} USD</b></div>
  <label className="f"><label>المجموع المتفق عليه مع الزبون (USD)</label><input type="text" inputMode="decimal" className="amt" style={{ textAlign: 'left', fontSize: '18px', fontWeight: '600' }} value={agreed} onChange={(e) => { setAgreedText(e.target.value); setErr(''); }} placeholder="0.00" /><span className="hint">يمكن تقريبه حسب الاتفاق</span></label>
- <div className="row note" style={{ fontSize: '15px' }}><span style={{ fontWeight: '600' }}>فرق التوحيد</span><b className="amt" style={{ fontSize: '17px', ...(!showDiff || Math.abs(diff) < 0.005 ? {} : { color: diff > 0 ? '#136A43' : '#A3291D' }) }}>{showDiff ? `${Math.abs(diff) < 0.005 ? '' : diff > 0 ? '+' : '−'}${m2(Math.abs(diff).toFixed(2))}` : '—'} USD</b></div>
+ <div className="row note" style={{ fontSize: '15px' }}><span style={{ fontWeight: '600' }}>فرق التوحيد</span><b className="amt" style={{ fontSize: '17px', ...(!showDiff || Math.abs(diff) < 0.005 ? {} : { color: diff > 0 ? '#136A43' : '#A3291D' }) }}>{showDiff ? `${diff > -0.005 ? '+' : '−'}${m2(Math.abs(diff).toFixed(2))}` : '—'} USD</b></div>
  {showDiff && Math.abs(diff) >= 0.005 && (<span className="hint" style={{ marginTop: '-8px' }}>{diff > 0 ? 'المتفق عليه أكبر من المحسوب: الفرق لصالح المكتب.' : 'المتفق عليه أقل من المحسوب: الفرق على المكتب.'}</span>)}
  {err && (<div className="err" role="alert">{err}</div>)}
  <div style={{ background: '#F2FBFA', border: '1px solid #BFE3D2', color: '#142B4A', borderRadius: '14px', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>

@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { useBalances } from '../balances';
 import { Mark } from './Mark';
@@ -8,6 +8,7 @@ import { navItems } from './nav';
 export function Sidebar() {
   const { user, logout } = useAuth();
   const balances = useBalances();
+  const { pathname } = useLocation();
   if (!user) return null;
 
   return (
@@ -42,7 +43,7 @@ export function Sidebar() {
             key={item.to}
             to={item.to}
             end={item.to === '/'}
-            className={({ isActive }) => (isActive ? 'nav on' : 'nav')}
+            className={({ isActive }) => (isActive || (item.to === '/accounts' && pathname === '/providers') ? 'nav on' : 'nav')}
           >
             {item.icon}
             {item.label}

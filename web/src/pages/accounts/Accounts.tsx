@@ -102,7 +102,7 @@ export function Accounts() {
               placeholder="ابحث عن حساب أو منصة"
             />
           </label>
-          <Link className="btn" to="/providers">إدارة الجهات</Link>
+          <Link className="btn" to="/providers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h16M6 20V9l6-4 6 4v11M10 20v-5h4v5"/></svg>إدارة الجهات</Link>
           <Link className="btn acc" to="/accounts/new">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M12 5v14M5 12h14" />

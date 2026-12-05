@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 /** العرض منقول من لوحة Providers.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function ProvidersView({ vm }: { vm: any }) {
-  const { pageErr, cBtn, cBtnCls, cOpen, cText, cTitle, chips, close, confirm, curOpts, empty, err, flash, groups, hasLocked, mName, mNoCurs, mOpen, mTitle, mType, onName, onQ, onType, openAdd, q, save, saveTxt, typeLocked, typeOpts } = vm;
+  const { pageErr, cBtn, cBtnCls, cOpen, cText, cTitle, chips, close, confirm, curOpts, empty, err, flash, groups, hasLocked, mName, mNoCurs, mOpen, mTitle, mType, onName, onQ, onType, openAdd, q, save, saveTxt, typeLocked, typeLockedWhy, typeOpts } = vm;
   return (
     <div className="pg-providers" style={{ display: 'contents' }}>
 <main className="main">
@@ -45,7 +45,7 @@ export function ProvidersView({ vm }: { vm: any }) {
  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}><h2 id="pm-t" style={{ margin: '0' }}>{mTitle}</h2><button className="x" type="button" aria-label="إغلاق" onClick={close}>×</button></div>
  <label className="f"><span>اسم الجهة</span><input type="text" value={mName} onChange={onName} placeholder="مثال: بنك القدس" /></label>
  <label className="f"><span>النوع</span><select value={mType} onChange={onType} disabled={typeLocked}>{typeOpts.map((o: any, o_i: number) => (<Fragment key={o_i}><option value={o.id}>{o.name}</option></Fragment>))}</select></label>
- {typeLocked && (<><p className="hint" style={{ margin: '-8px 0 0' }}>لا يتغير النوع لأن على الجهة حسابات.</p></>)}
+ {typeLocked && (<><p className="hint" style={{ margin: '-8px 0 0' }}>{typeLockedWhy}</p></>)}
  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}><span style={{ fontSize: '13px', fontWeight: '600' }}>العملات المسموحة</span>
   {mNoCurs && (<><p className="hint" style={{ margin: '0' }}>تطبيقات البطاقات بلا عملات ولا أرصدة.</p></>)}
   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>{curOpts.map((c: any, c_i: number) => (<Fragment key={c_i}><button type="button" className={c.cls} aria-pressed={c.on} disabled={c.locked} title={c.title} onClick={c.toggle}><span className="amt">{c.code}</span>{c.mark}</button></Fragment>))}</div>

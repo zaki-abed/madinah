@@ -82,15 +82,29 @@ export function TransfersListView({ vm }: { vm: any }) {
 </div></div>
 </>)}
 {view && (<>
-<div className="ov" role="dialog" aria-modal="true" aria-label={`تفاصيل ${view.id}`}><div className="modal">
- <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}><div><h2 style={{ margin: '0', fontSize: '22px', lineHeight: '32px', fontWeight: '700' }}><span className="en">{view.id}</span></h2><p className="cap" style={{ margin: '2px 0 0', fontSize: '13px' }}>{view.type} · <span className="amt">{view.when}</span></p></div><button className="x" type="button" aria-label="إغلاق" onClick={view.close}>×</button></div>
- {view.cancelled && (<><div className="err" role="status">ملغاة · {view.cancelInfo}<div style={{ fontWeight: '500', marginTop: '2px' }}>{view.reason}</div></div></>)}
- <div>
-  {view.lines.map((line: any, line_i: number) => (<Fragment key={line_i}>
-   <div className="srow"><span className="sub">{line.k}</span><span style={{ textAlign: 'end', minWidth: '0' }}>{line.amt ? <b className="amt">{line.amt}</b> : <b>{line.v}</b>}{line.sub && (<><div className="cap">{line.sub}</div></>)}</span></div>
-  </Fragment>))}
+<div className="ov" role="dialog" aria-modal="true" aria-label="تفاصيل الحركة"><div className="modal" style={{ maxWidth: '640px' }}>
+ <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+  <div><div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><h2 style={{ margin: '0', fontSize: '22px', lineHeight: '32px', fontWeight: '700' }} className="en">{view.id}</h2><span className={view.tcls}>{view.type}</span><span className={view.stCls}>{view.st}</span></div>
+  <p className="cap" style={{ margin: '2px 0 0', fontSize: '13px' }}>{view.when} · المنفّذ: {view.by}</p></div>
+  <button className="x" type="button" aria-label="إغلاق" onClick={view.close}>×</button>
  </div>
- <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={view.close}>إغلاق</button></div>
+ <div className="vw">
+  <div className="vw-c"><span className="cap">استلمنا من</span><div className="pty">{view.fLink && (<Link className="plink" to={view.fHref}>{view.fName}</Link>)}{view.fNoLink && (<b>{view.fName}</b>)}<span className="cap">· {view.fKind}</span></div><b className="amt vw-a" style={view.inStyle}>{view.inAmt}</b><span className="cap">{view.inAcc}</span></div>
+  <span className="vw-x" aria-hidden="true">←</span>
+  <div className="vw-c"><span className="cap">سلّمنا إلى</span><div className="pty">{view.tLink && (<Link className="plink" to={view.tHref}>{view.tName}</Link>)}{view.tNoLink && (<b>{view.tName}</b>)}<span className="cap">· {view.tKind}</span></div><b className="amt vw-a" style={view.outStyle}>{view.outAmt}</b><span className="cap">{view.outAcc}</span></div>
+ </div>
+ <dl className="vw-l">
+  <div><dt>ربح صافي / خصم</dt><dd><span className="amt" style={view.pStyle}>{view.pAmt}</span> <span className="cap">{view.pNote}</span></dd></div>
+  {view.hasDebt && (<div><dt>الدين</dt><dd><span className="tp dbt">{view.debt}</span></dd></div>)}
+  {view.office.map((line: string, line_i: number) => (<div key={line_i}><dt>رصيد المكتب</dt><dd>{line}</dd></div>))}
+  {view.notes && (<div><dt>ملاحظات</dt><dd>{view.notes}</dd></div>)}
+  {view.cancelled && (<div><dt>سبب الإلغاء</dt><dd style={{ color: '#A3291D' }}>{view.reasonTxt}</dd></div>)}
+ </dl>
+ <div className="note">الحوالة لا تُعدَّل بعد حفظها. للتصحيح: إلغاء بسبب، ثم إدخال حوالة جديدة.</div>
+ <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+  {view.active && (<button className="btn" type="button" style={{ color: '#A3291D', borderColor: '#F0C9C4' }} onClick={view.cancelFromView}>إلغاء الحركة</button>)}
+  <button className="btn pri" type="button" onClick={view.close}>إغلاق</button>
+ </div>
 </div></div>
 </>)}
 </main>

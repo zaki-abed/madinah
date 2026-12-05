@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../../api';
+import { formatAmount } from '../../money';
 import { errorMessage } from '../accounts/data';
 
 // المشترك بين «الزبائن» و«ملف الزبون»: البيانات، نص عمر الدين، ونافذة الإضافة والتعديل.
@@ -40,6 +41,16 @@ export interface Customer {
 }
 
 export const fmtD = (date: string) => date.split('-').reverse().join('/');
+
+/** السطر الثاني في «آخر حركة»: ما حدث («أخذ 800.00 USD»، «سدّد 100.00 USD»…)، كما في لوحتي الزبائن والديون. */
+export function lastWhatOf(c: Customer): string {
+  const m2 = (value: string) => formatAmount(value);
+  const last = c.lastDebt;
+  if (!last) return c.openings.length ? 'دين افتتاحي' : c.lastNumber ? `حوالة ${c.lastNumber}` : 'زبون جديد';
+  if (last.kind === 'unify') return 'توحيد بالدولار';
+  if (last.kind === 'pay') return `سدّد ${m2(last.amount)} ${last.currency}`;
+  return last.sourceAmount ? `أخذ ${m2(last.sourceAmount)} ج.م (${m2(last.amount)} ${last.currency})` : `أخذ ${m2(last.amount)} ${last.currency}`;
+}
 export const sortedDebts = (customer: Customer) =>
   DEBT_CURRENCIES.flatMap((currency) => customer.debts.filter((d) => d.currency === currency));
 

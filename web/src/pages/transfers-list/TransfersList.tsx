@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../api';
+import { dayLabel } from '../../components/DateCell';
 import { formatAmount, sumAmounts } from '../../money';
 import '../../styles/transfers-list.css';
 import { errorMessage } from '../accounts/data';
@@ -77,7 +78,6 @@ const STRIKE = { textDecoration: 'line-through', color: '#4A5A70' };
 const m2 = (value: string) => formatAmount(value);
 const showDate = (iso: string) => iso.split('-').reverse().join('/');
 const isPositive = (value: string | null) => !!value && !value.startsWith('-') && /[1-9]/.test(value);
-const profitDest = (currency: string | null) => (currency === 'USDT' ? 'صندوق ربح USDT' : 'الأرباح العادية');
 
 /** مجاميع جهة (الدخل أو الخرج) لكل عملة، بدون الملغاة والنقل الداخلي. */
 function sums(list: Operation[], side: 'in' | 'out'): string[] {
@@ -157,7 +157,10 @@ export function TransfersList() {
   const shownN = Math.min(shown, list.length);
   const hiddenC = all.filter((r) => r.cancelReason !== null).length;
 
-  const rows = list.slice(0, shownN).map((r) => {
+  const debtTextOf = (r: Operation) => !r.debt ? ''
+    : r.debt.kind === 'pay' ? `سداد دين ${m2(r.debt.amount)} ${r.debt.currency}`
+      : `عليها دين ${m2(r.debt.amount)} ${r.debt.currency}${r.debt.rate ? ` · ${m2(r.debt.sourceAmount!)} ${r.debt.sourceCurrency} بسعر ${r.debt.rate}` : ''}`;
+  const toRow = (r: Operation) => {
     const x = r.cancelReason !== null;
     const isInt = r.kind === 'int';
     let pAmt = '';
@@ -165,7 +168,7 @@ export function TransfersList() {
     let pStyle: Record<string, string | number> = {};
     if (isPositive(r.profit)) {
       pAmt = `+${m2(r.profit!)} ${r.profitCurrency}`;
-      pNote = `ربح صافي · ${profitDest(r.profitCurrency)}`;
+      pNote = 'ربح صافي · للمعلومة';
       pStyle = { color: '#136A43', fontWeight: 600 };
     } else if (isInt && isPositive(r.discount)) {
       pAmt = `${m2(r.discount!)} ${r.out?.currency ?? ''}`;
@@ -177,9 +180,9 @@ export function TransfersList() {
     if (x) pStyle = STRIKE;
     // «لم نستلم شيئاً»: لا حركة دخول، والطرف هو الزبون صاحب الدين
     const fromId = r.in?.customerId ?? r.debt?.customerId ?? null;
-    const debtText = !r.debt ? ''
-      : r.debt.kind === 'pay' ? `سداد دين ${m2(r.debt.amount)} ${r.debt.currency}`
-        : `دين ${m2(r.debt.amount)} ${r.debt.currency}${r.debt.rate ? ` · ${m2(r.debt.sourceAmount!)} ${r.debt.sourceCurrency} بسعر ${r.debt.rate}` : ''}`;
+    const debtText = debtTextOf(r);
+    // «سداد دين»: لا تسليم، والطرف في «سلّمنا إلى» هو الزبون نفسه مع «دفعة على دين» كما في اللوحة
+    const pay = !r.out && r.debt?.kind === 'pay' ? r.debt : null;
     // المكتب: «خصم من رصيده» بلا حركة دخول، و«كله يُضاف لرصيده» بلا حركة خروج. الطرف الناقص هو رصيد المكتب.
     const off = r.office;
     const fromOff = !!off && (!!r.in?.officeId || (!r.in && !r.debt));
@@ -193,9 +196,9 @@ export function TransfersList() {
       fName: isInt ? 'حساب المكتب' : fromOff ? off!.name : (r.in?.name ?? r.debt?.name ?? '—'),
       fKind: isInt ? r.in?.currency : fromOff ? 'مكتب' : fromId ? 'زبون مسجّل' : 'زبون عابر',
       fLink: !isInt && fromLinked, fNoLink: isInt || !fromLinked, fHref: fromOff ? offHref : `/clients/${fromId ?? ''}`,
-      tName: isInt ? 'حساب المكتب' : toOff ? off!.name : (r.out?.name ?? '—'),
-      tKind: isInt ? r.out?.currency : toOff ? 'مكتب' : !r.out ? '' : r.out.customerId ? 'زبون مسجّل' : 'زبون عابر',
-      tLink: !isInt && toLinked, tNoLink: isInt || !toLinked, tHref: toOff ? offHref : `/clients/${r.out?.customerId ?? ''}`,
+      tName: isInt ? 'حساب المكتب' : toOff && !pay ? off!.name : (r.out?.name ?? pay?.name ?? '—'),
+      tKind: isInt ? r.out?.currency : pay ? 'زبون مسجّل' : toOff ? 'مكتب' : !r.out ? '' : r.out.customerId ? 'زبون مسجّل' : 'زبون عابر',
+      tLink: !isInt && (toLinked || !!pay), tNoLink: isInt || !(toLinked || !!pay), tHref: pay ? `/clients/${pay.customerId}` : toOff ? offHref : `/clients/${r.out?.customerId ?? ''}`,
       hasDebt: (!!r.debt || isPositive(off?.in?.commission ?? null)) && !x,
       debt: off?.in && isPositive(off.in.commission) ? `عمولة ${off.in.pct}% · ${m2(off.in.commission)} ${off.in.grossCurrency} · الصافي للمكتب ${m2(off.in.amount)} ${off.currency}` : debtText,
       inAmt: r.in ? `${m2(r.in.amount)} ${r.in.currency}` : off?.out && fromOff ? `${m2(off.out.amount)} ${off.currency}` : '—',
@@ -213,7 +216,8 @@ export function TransfersList() {
         setErr('');
       },
     };
-  });
+  };
+  const rows = list.slice(0, shownN).map(toRow);
 
   const reset = () => setShown(20);
   const chip = <T extends string>(current: T, value: T, label: string, pick: (value: T) => void) => {
@@ -249,49 +253,30 @@ export function TransfersList() {
     }
   }
 
-  const sideLine = (label: string, side: Side | null, sign: string, isInt: boolean) =>
-    side
-      ? { k: label, amt: `${sign}${m2(side.amount)} ${side.currency}`, sub: [isInt ? null : side.name, isInt ? null : side.phone, side.account].filter(Boolean).join(' · ') }
-      : null;
-  const view = vT
+  // نافذة تفاصيل الحركة لزر «عرض» (قرار 05/12/2026 رقم 22، لوحة TransfersList.dc.html): قراءة فقط.
+  const vRow = vT ? toRow(vT) : null;
+  const vOff = vT?.office ?? null;
+  const view = vT && vRow
     ? {
-        id: vT.number,
-        type: vT.kind === 'int' ? 'نقل داخلي' : 'حوالة',
-        when: `${showDate(vT.date)} ${vT.time}`,
-        cancelled: vT.cancelReason !== null,
-        cancelInfo: [vT.cancelledBy, vT.cancelledAt].filter(Boolean).join(' · '),
-        reason: `السبب: ${vT.cancelReason}`,
-        lines: [
-          sideLine(vT.kind === 'int' ? 'وصل إلى' : 'استلمنا من', vT.in, '+', vT.kind === 'int'),
-          sideLine(vT.kind === 'int' ? 'خرج من' : 'سلّمنا إلى', vT.out, '−', vT.kind === 'int'),
-          vT.debt
-            ? {
-                k: vT.debt.kind === 'pay' ? 'سداد دين' : 'دين على الزبون',
-                amt: `${vT.debt.kind === 'pay' ? '−' : '+'}${m2(vT.debt.amount)} ${vT.debt.currency}`,
-                sub: [vT.debt.name, vT.debt.kind === 'debt' && vT.debt.total ? `المبلغ الكلي ${m2(vT.debt.total)} ${vT.debt.sourceCurrency ?? vT.debt.currency}` : null,
-                  vT.debt.rate ? `الباقي ${m2(vT.debt.sourceAmount!)} ${vT.debt.sourceCurrency} بسعر ${vT.debt.rate}` : null].filter(Boolean).join(' · '),
-              }
-            : null,
-          vT.office?.in
-            ? {
-                k: 'أُضيف لرصيد المكتب', amt: `+${m2(vT.office.in.amount)} ${vT.office.currency}`,
-                sub: [vT.office.name, `المحوَّل ${m2(vT.office.in.gross)} ${vT.office.in.grossCurrency}`,
-                  `عمولة ${vT.office.in.pct}% = ${m2(vT.office.in.commission)} ${vT.office.in.grossCurrency}`,
-                  vT.office.in.rate ? `بسعر ${vT.office.in.rate}` : null].filter(Boolean).join(' · '),
-              }
-            : null,
-          vT.office?.out
-            ? {
-                k: 'خُصم من رصيد المكتب', amt: `−${m2(vT.office.out.amount)} ${vT.office.currency}`,
-                sub: [vT.office.name, vT.office.out.rate ? `${m2(vT.office.out.source)} ${vT.office.out.sourceCurrency} بسعر ${vT.office.out.rate}` : null].filter(Boolean).join(' · '),
-              }
-            : null,
-          isPositive(vT.profit) ? { k: 'ربح صافي', amt: `+${m2(vT.profit!)} ${vT.profitCurrency}`, sub: `${profitDest(vT.profitCurrency)} · خارج رأس المال` } : null,
-          vT.kind === 'int' ? { k: 'الخصم', amt: isPositive(vT.discount) ? `${m2(vT.discount!)} ${vT.out?.currency ?? ''}` : '—', sub: isPositive(vT.discount) ? 'تكلفة · ليس ربحاً' : 'بدون خصم' } : null,
-          { k: 'المنفّذ', v: vT.by ?? '—' },
-          vT.notes ? { k: 'ملاحظات', v: vT.notes } : null,
+        ...vRow,
+        st: vRow.cancelled ? 'ملغاة' : 'سارية', stCls: vRow.cancelled ? 'tp cn' : 'pill ok',
+        when: `${dayLabel(vT.date)} ${showDate(vT.date)} · ${vT.time}`, by: vT.by ?? '—',
+        reasonTxt: vT.cancelReason ?? '',
+        pAmt: vRow.pAmt || '—', pNote: vRow.pAmt ? vRow.pNote : '',
+        hasDebt: !!vT.debt, debt: debtTextOf(vT),
+        // أثر الحوالة على رصيد المكتب (القاعدة 33)
+        office: [
+          vOff?.in ? `أُضيف لرصيده ${m2(vOff.in.amount)} ${vOff.currency}${isPositive(vOff.in.commission) ? ` · عمولة ${vOff.in.pct}% = ${m2(vOff.in.commission)} ${vOff.in.grossCurrency}` : ''}${vOff.in.rate ? ` · بسعر ${vOff.in.rate}` : ''}` : '',
+          vOff?.out ? `خُصم من رصيده ${m2(vOff.out.amount)} ${vOff.currency}${vOff.out.rate ? ` · بسعر ${vOff.out.rate}` : ''}` : '',
         ].filter(Boolean),
+        notes: vT.notes ?? '',
         close: () => setViewId(null),
+        cancelFromView: () => {
+          setViewId(null);
+          setCId(vT.id);
+          setCReason('');
+          setErr('');
+        },
       }
     : null;
 
@@ -301,7 +286,7 @@ export function TransfersList() {
     tCountNote: cancelledToday ? `${cancelledToday} ملغاة` : 'بدون ملغاة',
     tSplit: `${todayLive.filter((r) => r.kind === 'tr').length} حوالات · ${todayLive.filter((r) => r.kind === 'int').length} نقل داخلي`,
     tProfit: `+${m2(sumAmounts(usdtProfits.map((r) => r.profit!)))} USDT`,
-    tProfitN: nUsdt === 0 ? 'لا توجد حوالات USDT' : nUsdt === 1 ? 'حوالة USDT واحدة' : nUsdt === 2 ? 'حوالتان USDT' : `${nUsdt} حوالات USDT`,
+    tProfitN: nUsdt === 0 ? '0 حوالات USDT' : nUsdt === 1 ? 'حوالة USDT واحدة' : nUsdt === 2 ? 'حوالتان USDT' : `${nUsdt} حوالات USDT`,
     // الربح بالدولار (حوالات بلا USDT) لا يُجمع مع ربح USDT: يُذكر بجانبه
     tProfitMore: usdProfits.length ? `+${m2(sumAmounts(usdProfits.map((r) => r.profit!)))} USD` : '',
     q, onQ: (e: { target: { value: string } }) => { setQ(e.target.value); reset(); },
