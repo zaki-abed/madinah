@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
 import { SESSION_COOKIE } from '../src/auth.js';
-import { TEMPLATES, fieldError, linkedIds, sectionLevel, validateIdentity } from '../src/shared/accountTemplates.js';
+import { SECTIONS, TEMPLATES, fieldError, linkedIds, sectionLevel, validateIdentity } from '../src/shared/accountTemplates.js';
 import { balanceOf, createUser, openTestDb, providerId, unique, type TestDb } from './helpers.js';
 
 let db: TestDb;
@@ -50,12 +50,10 @@ const issuesOf = async (payload: unknown): Promise<string[]> =>
 
 describe('قوالب الحقول المشتركة', () => {
   it('مستويات الأقسام حسب الجهة', () => {
-    // الليميت يُحدَّد من شاشة «حدود الحسابات» فقط (قرار 03/12/2026): القسم «لا ينطبق» في كل القوالب
-    expect(sectionLevel(TEMPLATES.bank, 'limits')).toBe('na');
-    expect(sectionLevel(TEMPLATES.crypto, 'limits')).toBe('na');
+    // قرار 13 (05/12/2026): لا قسم «الحدود» ولا «البطاقات» في النموذج، ولا حتى بصيغة «لا ينطبق»
+    expect(SECTIONS.map((x) => x.id)).toEqual(['ident', 'curs', 'docs', 'ops']);
+    expect(SECTIONS.map((x) => x.title).join(' ')).not.toMatch(/الحدود|البطاقات/);
     expect(sectionLevel(TEMPLATES.cardapp, 'curs')).toBe('na');
-    // البطاقات تُضاف من صفحة «البطاقات والربط» بعد حفظ الحساب (C5)
-    expect(sectionLevel(TEMPLATES.cardapp, 'cards')).toBe('na');
     expect(sectionLevel(TEMPLATES.vf, 'docs')).toBe('opt');
     expect(sectionLevel(TEMPLATES.plw, 'ident')).toBe('core');
   });
