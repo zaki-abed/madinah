@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { api } from '../../api';
 import { STATUS_LABEL, STATUS_PILL, type AccountStatus } from '../../accountTypes';
 import { useBalances } from '../../balances';
-import { formatAmount, isNegative } from '../../money';
+import { formatAmount, isNegative, sumAmounts } from '../../money';
 import '../../styles/account-pages.css';
 import { errorMessage } from '../accounts/data';
 import { KN, PN, levelOf, limitCurrencyOf, m0, type LimitsData } from '../limits/shared';
@@ -40,7 +40,11 @@ interface AccountView {
 interface Statement {
   currency: string;
   opening: { date: string; balance: string };
-  rows: { id: string; date: string; title: string; kind: string; amount: string; balance: string }[];
+  rows: {
+    id: string; date: string; title: string; kind: string; amount: string; balance: string;
+    /** الحوالة والنقل الداخلي: أجزاء الوصف كما في اللوحات. */
+    transfer: { type: 'IN' | 'OUT' | 'INTERNAL'; number: string; party: string | null; gross: string | null; discount: string | null; fromOffice: boolean; hasDebt: boolean; profit: string | null; profitCurrency: string | null } | null;
+  }[];
   totals: { debit: string; credit: string; count: number };
   closing: { date: string; balance: string };
 }
@@ -67,7 +71,8 @@ export function AccountPages({ config }: { config: PageConfig }) {
   const [totals, setTotals] = useState<{ currency: string; total: string }[]>([]);
   const [acc, setAcc] = useState('');
   const [cur, setCur] = useState('');
-  const [xtab, setXtab] = useState<Tab>('sum');
+  // صفحات الحسابات تفتح على «الكشف» (قرار 05/12/2026 رقم 14)
+  const [xtab, setXtab] = useState<Tab>('st');
   const [copied, setCopied] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -191,6 +196,18 @@ export function AccountPages({ config }: { config: PageConfig }) {
     };
   });
   const note = (A?.notes ?? []).join('\n');
+
+  // وصف سطر الكشف كما في اللوحات (قرار 05/12/2026 رقم 20): السطر الأول نوع الحركة والطرف، والثاني رقم العملية،
+  // والثالث (كهرماني) عند الدين أو الخصم أو الربح. غير الحوالات يبقى بوصف القيد.
+  const describe = (row: Statement['rows'][number]) => {
+    const t = row.transfer;
+    if (!t) return { l1: row.title, l2: row.kind === row.title ? '' : row.kind, l3: '', hasL3: false };
+    const out = isNegative(row.amount);
+    const l1 = t.type === 'INTERNAL' ? `نقل داخلي ${out ? 'إلى' : 'من'} ${t.party ?? ''}` : `${t.type === 'IN' ? 'استلام' : 'تسليم'} حوالة · ${t.party ?? ''}`;
+    const l2 = [`رقم العملية ${t.number}`, t.fromOffice ? 'من رصيد المكتب' : '', t.gross ? `قبل الخصم ${money(t.gross)}` : ''].filter(Boolean).join(' · ');
+    const l3 = t.discount ? `خصم ${money(t.discount)} · ليس ربحاً` : t.hasDebt ? 'عليها دين' : t.profit ? `ربح ${money(t.profit)} ${t.profitCurrency ?? ''}`.trim() : '';
+    return { l1, l2, l3, hasL3: !!l3 };
+  };
   const summary = config.totals;
 
   // كارد «حدود الحساب» كما في اللوحة: المتبقي من كل فترة، وزر «تعديل» يفتح الحساب في شاشة الحدود.
@@ -224,7 +241,7 @@ export function AccountPages({ config }: { config: PageConfig }) {
     });
     const calc = L.mode === 'roll' ? 'متحرك' : `تقويمي${rows.some((x) => x.period === 'w') ? ` · الأسبوع يبدأ ${WSN[L.weekStart]}` : ''}`;
     return {
-      sub: rows.length ? [KN[rows[0]!.direction], cur, calc].join(' · ') : '', hasSub: rows.length > 0,
+      sub: [rows.length ? KN[rows[0]!.direction] : '', cur, calc].filter(Boolean).join(' · '),
       cols, some: rows.length > 0, none: rows.length === 0, href: `/limits#${L.id}`,
       noneText: unk ? 'الليميت غير معروف بعد' : 'لا يوجد ليميت لهذا الحساب',
       state: unk ? 'غير معرّف' : !rows.length ? 'بدون ليميت' : worst === 2 ? 'وصل للحد' : worst === 1 ? 'قريب من الحد' : anyUnk ? 'معرّف جزئياً' : 'ضمن الحد',
@@ -248,6 +265,7 @@ export function AccountPages({ config }: { config: PageConfig }) {
     }),
     copyAllCls: `btn mb${copied === copyKey ? ' cdone' : ''}`, copyAllTxt: copied === copyKey ? '✓ نُسخت' : 'نسخ الكل',
     copyAll: () => doCopy(copyKey, fields.filter((f) => f.copy && f.value).map((f) => `${f.label}: ${f.value}`).join('\n')),
+    showCurBar: (A?.currencies.length ?? 0) > 1,
     curTabs: (A?.currencies ?? []).map((c) => {
       const on = c.id === currency?.id;
       return { code: c.currency, label: `رصيد ${c.currency}`, bal: `${money(c.balance)} ${c.currency}`, cls: on ? 'on' : '', sel: on ? 'true' : 'false', go: () => setCur(c.currency) };
@@ -267,13 +285,15 @@ export function AccountPages({ config }: { config: PageConfig }) {
     bsSearching: !!query,
     bsOpenDate: showDate(statement?.opening.date ?? ''), bsOpenBal: statement ? money(statement.opening.balance) : '', bsOpenSide: statement ? side(statement.opening.balance) : '',
     bsRows: shown.map((row) => ({
-      d: showDate(row.date), l1: row.title, l2: row.kind === row.title ? '' : row.kind, l3: '', hasL3: false,
+      d: showDate(row.date), ...describe(row),
       dr: isNegative(row.amount) ? money(row.amount) : '', cr: isNegative(row.amount) ? '' : money(row.amount),
       bal: money(row.balance), side: side(row.balance),
     })),
     bsEmpty: shown.length === 0,
-    bsDr: statement ? money(statement.totals.debit) : '', bsCr: statement ? money(statement.totals.credit) : '',
-    bsCount: statement ? (statement.totals.count === 1 ? 'حركة واحدة' : statement.totals.count === 2 ? 'حركتان' : `${statement.totals.count} حركات`) : '',
+    // عند البحث: المجاميع والعدد للسطور الظاهرة فقط، كما في اللوحة
+    bsDr: statement ? money(query ? sumAmounts(rows.filter((r) => isNegative(r.amount)).map((r) => r.amount)) : statement.totals.debit) : '',
+    bsCr: statement ? money(query ? sumAmounts(rows.filter((r) => !isNegative(r.amount)).map((r) => r.amount)) : statement.totals.credit) : '',
+    bsCount: statement ? (rows.length === 0 ? 'لا حركات' : rows.length === 1 ? 'حركة واحدة' : rows.length === 2 ? 'حركتان' : rows.length <= 10 ? `${rows.length} حركات` : `${rows.length} حركة`) : '',
     bsClose: statement ? money(statement.closing.balance) : '', bsCloseSide: statement ? side(statement.closing.balance) : '',
     bsCloseDate: showDate(statement?.closing.date ?? ''),
     xd: { none: docs.length === 0, list: docs, count: docs.length === 0 ? 'لا توجد وثائق' : docs.length === 1 ? 'وثيقة واحدة' : docs.length === 2 ? 'وثيقتان' : `${docs.length} وثائق`, pill: docs.length ? 'pill info' : 'pill neutral' },
