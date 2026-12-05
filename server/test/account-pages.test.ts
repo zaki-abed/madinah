@@ -78,7 +78,7 @@ describe('صفحات الأنواع', () => {
       ['المسؤول عنه في المكتب', 'أحمد', false],
     ]);
     expect(account.currencies.map((c) => [c.currency, c.balance])).toEqual([['ILS', '12000.0000']]);
-    expect(account.documents).toEqual([{ type: 'هوية', holder: 'أحمد', expiry: '2030-01-05', note: 'قُدّمت عند فتح الحساب' }]);
+    expect(account.documents).toMatchObject([{ type: 'هوية', holder: 'أحمد', expiry: '2030-01-05', note: 'قُدّمت عند فتح الحساب' }]);
     expect(account.notes).toEqual(['حساب المكتب الرئيسي']);
 
     const expected = await db.app.query<{ total: string }>(
@@ -210,5 +210,192 @@ describe('كشف الحساب', () => {
     expect((await get('/api/account-currencies/01938f4e-0000-7000-8000-000000000000/statement')).statusCode).toBe(404);
     const account = await createAccount(db, userId);
     expect((await get(`/api/account-currencies/${account.id}/statement?from=10/2026`)).statusCode).toBe(400);
+  });
+});
+
+// القرارات 27–30 (05/12/2026): خصائص الحساب في صفحته، وسجل التعديلات من سجل التدقيق.
+describe('تبويب «الحساب»', () => {
+  const as = <T>(work: (client: import('pg').PoolClient) => Promise<T>) => withTransaction(db.app, userId, work);
+  const changes = async (id: string) =>
+    ((await get(`/api/accounts/${id}/changes`)).json().changes as { date: string; time: string; what: string; detail: string; by: string }[]);
+
+  it('الصفحة تعيد خصائص الحساب وعدد بطاقاته', async () => {
+    const bank = await createAccount(db, userId, { currency: 'USD' });
+    const wallet = await createAccount(db, userId, { provider: 'Vodafone Cash', currency: 'EGP' });
+    const find = async (page: string, id: string) =>
+      ((await get(`/api/account-pages/${page}`)).json().accounts as { id: string; supports: unknown; cards: number }[]).find((a) => a.id === id)!;
+    expect(await find('banks', bank.accountId)).toMatchObject({ supports: { documents: true, limits: true, cards: false }, cards: 0 });
+    expect(await find('egyptian-wallets', wallet.accountId)).toMatchObject({ supports: { documents: false, limits: true, cards: false } });
+  });
+
+  it('سجل التعديلات: فارغ بعد الإضافة، ثم سطر لكل تعديل بالقيمة السابقة والجديدة ومن عدّل، الأحدث أولاً', async () => {
+    const name = unique('حساب السجل');
+    const created = await app.inject({
+      method: 'POST', url: '/api/accounts', cookies,
+      payload: {
+        providerId: await providerId(db, 'بنك فلسطين'), name, responsibleId: userId,
+        details: { branch: 'الرمال', acctType: 'جاري', holder: 'مكتب المدينة', accNo: '0400771', iban_ILS: 'PS35PALS000000000400400771702' },
+        currencies: [{ currency: 'ILS', initialBalance: '10' }],
+        documents: [{ type: 'هوية', holder: 'أحمد' }],
+        note: 'ملاحظة الإضافة',
+      },
+    });
+    expect(created.statusCode).toBe(201);
+    const id = created.json().id as string;
+    // ما أُضيف مع الحساب (عملة، وثيقة، ملاحظة) ليس تعديلاً
+    expect(await changes(id)).toEqual([]);
+
+    await as((c) => c.query("UPDATE accounts SET details = jsonb_set(details, '{branch}', '\"غزة\"') WHERE id = $1", [id]));
+    await as((c) => c.query('UPDATE accounts SET name = $2 WHERE id = $1', [id, `${name} 2`]));
+    await as((c) => c.query("UPDATE accounts SET status = 'FROZEN' WHERE id = $1", [id]));
+    await as((c) => c.query('UPDATE accounts SET supports_cards = true, supports_limits = false WHERE id = $1', [id]));
+    await as((c) => c.query("INSERT INTO account_currencies (account_id, currency, initial_balance) VALUES ($1, 'USD', 25)", [id]));
+    await as((c) => c.query("INSERT INTO account_documents (account_id, doc_type, holder_name) VALUES ($1, 'جواز سفر', 'زكي')", [id]));
+    await as((c) => c.query("UPDATE account_documents SET expiry_date = '2030-01-05' WHERE account_id = $1 AND doc_type = 'جواز سفر'", [id]));
+    await as((c) => c.query("UPDATE account_notes SET body = 'نص آخر' WHERE account_id = $1", [id]));
+    await as((c) => c.query('DELETE FROM account_notes WHERE account_id = $1', [id]));
+
+    const log = await changes(id);
+    expect(log.map((x) => [x.what, x.detail])).toEqual([
+      ['تعديل «الملاحظات»', 'حُذفت الملاحظة'],
+      ['تعديل «الملاحظات»', 'نص جديد'],
+      ['تعديل وثيقة', 'جواز سفر زكي · تاريخ الانتهاء: — ← 05/01/2030'],
+      ['إضافة وثيقة', 'جواز سفر زكي'],
+      ['إضافة عملة', 'USD · رصيد افتتاحي 25.00'],
+      ['خصائص الحساب: البطاقات والربط', 'لا يدعم ← يدعم'],
+      ['خصائص الحساب: الليميت', 'يدعم ← لا يدعم'],
+      ['تعديل «الحالة»', 'نشط ← مجمّد'],
+      ['تعديل «اسم الحساب»', `${name} ← ${name} 2`],
+      ['تعديل «الفرع»', 'الرمال ← غزة'],
+    ]);
+    expect(log.every((x) => x.by === 'أحمد' && /^\d{2}\/\d{2}\/\d{4}$/.test(x.date) && /^\d{2}:\d{2}$/.test(x.time))).toBe(true);
+    expect((await get('/api/accounts/00000000-0000-4000-8000-000000000000/changes')).statusCode).toBe(404);
+    expect((await app.inject({ method: 'GET', url: `/api/accounts/${id}/changes` })).statusCode).toBe(401);
+  });
+});
+
+// القرار 29 (05/12/2026): التعديل من صفحة الحساب، وكل حفظ يظهر في سجل التعديلات.
+describe('التعديل من صفحة الحساب', () => {
+  const call = (method: 'POST' | 'PATCH' | 'PUT', url: string, payload: unknown) => app.inject({ method, url, cookies, payload: payload as object });
+  const changes = async (id: string) =>
+    ((await get(`/api/accounts/${id}/changes`)).json().changes as { what: string; detail: string; by: string }[]).map((x) => [x.what, x.detail]);
+  type Page = { id: string; name: string; status: string; responsibleId: string; details: Record<string, string>; addable: string[]; hasMovements: boolean;
+    supports: Record<string, boolean>; notes: string[]; documents: { id: string; type: string; holder: string; expiry: string | null; note: string | null }[];
+    currencies: { currency: string; balance: string }[] };
+  const pageOf = async (id: string, page = 'banks') => ((await get(`/api/account-pages/${page}`)).json().accounts as Page[]).find((a) => a.id === id)!;
+  const DETAILS = { branch: 'الرمال', acctType: 'جاري', holder: 'مكتب المدينة', accNo: '0400551', iban_ILS: 'PS35PALS000000000400400551702' };
+  const bank = async () => {
+    const created = await app.inject({
+      method: 'POST', url: '/api/accounts', cookies,
+      payload: { providerId: await providerId(db, 'بنك فلسطين'), name: unique('حساب التعديل'), responsibleId: userId, details: DETAILS, currencies: [{ currency: 'ILS', initialBalance: '10' }] },
+    });
+    expect(created.statusCode).toBe(201);
+    return created.json().id as string;
+  };
+
+  it('البيانات: الاسم والحالة والحقول تُحفظ بتحقق «إضافة حساب»، وكل حقل تغيّر سطر في السجل', async () => {
+    const id = await bank();
+    const before = await pageOf(id);
+    expect(before).toMatchObject({ details: DETAILS, responsibleId: userId, addable: ['JOD', 'USD'], hasMovements: false });
+    const body = { name: before.name, status: 'ACTIVE', responsibleId: userId, details: DETAILS };
+
+    // بلا تغيير: لا شيء يُكتب
+    expect((await call('PATCH', `/api/accounts/${id}/data`, body)).json()).toEqual({ changed: 0 });
+    expect(await changes(id)).toEqual([]);
+
+    const bad = await call('PATCH', `/api/accounts/${id}/data`, { ...body, details: { ...DETAILS, iban_ILS: 'PS35', holder: '' } });
+    expect(bad.statusCode).toBe(400);
+    expect(bad.json().error.message).toBe('حقل «اسم صاحب الحساب» مطلوب · IBAN الشيكل: IBAN فلسطيني: يبدأ بـ PS وطوله 29 خانة');
+    expect((await call('PATCH', `/api/accounts/${id}/data`, { ...body, name: '' })).json().error.message).toBe('اكتب اسم الحساب.');
+    expect((await call('PATCH', `/api/accounts/${id}/data`, { ...body, responsibleId: null })).json().error.message).toBe('حقل «المسؤول عنه في المكتب» مطلوب.');
+    const other = await bank();
+    expect((await call('PATCH', `/api/accounts/${id}/data`, { ...body, name: (await pageOf(other)).name })).json().error.message).toBe('يوجد حساب بنفس الاسم في بنك فلسطين.');
+
+    const renamed = `${before.name} 2`;
+    const saved = await call('PATCH', `/api/accounts/${id}/data`, { ...body, name: renamed, status: 'RESTRICTED', details: { ...DETAILS, branch: 'غزة', swift: 'PALSPS22' } });
+    expect(saved.json()).toEqual({ changed: 4 });
+    expect(await pageOf(id)).toMatchObject({ name: renamed, status: 'RESTRICTED', details: { ...DETAILS, branch: 'غزة', swift: 'PALSPS22' } });
+    expect((await changes(id)).sort()).toEqual([
+      ['تعديل «SWIFT / BIC»', '— ← PALSPS22'],
+      ['تعديل «الحالة»', 'نشط ← مقيّد'],
+      ['تعديل «الفرع»', 'الرمال ← غزة'],
+      ['تعديل «اسم الحساب»', `${before.name} ← ${renamed}`],
+    ].sort());
+    // الرصيد لا يتأثر بأي تعديل
+    expect((await pageOf(id)).currencies).toMatchObject([{ currency: 'ILS', balance: '10.0000' }]);
+    expect((await app.inject({ method: 'PATCH', url: `/api/accounts/${id}/data`, payload: body })).statusCode).toBe(401);
+  });
+
+  it('الخصائص: تُحفظ وتُسجَّل، والليميت لا يُفعَّل لحساب بلا عملات', async () => {
+    const id = await bank();
+    expect((await call('PATCH', `/api/accounts/${id}/features`, { documents: true, limits: true, cards: false })).json()).toEqual({ changed: 0 });
+    expect((await call('PATCH', `/api/accounts/${id}/features`, { documents: false, limits: false, cards: true })).statusCode).toBe(200);
+    expect((await pageOf(id)).supports).toEqual({ documents: false, limits: false, cards: true });
+    expect((await changes(id)).sort()).toEqual([
+      ['خصائص الحساب: البطاقات والربط', 'لا يدعم ← يدعم'],
+      ['خصائص الحساب: الليميت', 'يدعم ← لا يدعم'],
+      ['خصائص الحساب: الوثائق', 'يدعم ← لا يدعم'],
+    ].sort());
+    const card = await createAccount(db, userId, { provider: 'KAST', currencies: [] });
+    const refused = await call('PATCH', `/api/accounts/${card.accountId}/features`, { documents: true, limits: true, cards: true });
+    expect(refused.statusCode).toBe(422);
+    expect(refused.json().error.message).toBe('لا يُفعَّل الليميت لحساب بلا عملات.');
+  });
+
+  it('الوثائق: النوع وصاحبها إلزاميان، تُضاف وتُعدَّل، وللحساب الذي يدعمها فقط', async () => {
+    const id = await bank();
+    for (const payload of [{ type: '', holder: 'أحمد' }, { type: 'هوية', holder: '  ' }]) {
+      const response = await call('POST', `/api/accounts/${id}/documents`, payload);
+      expect(response.statusCode).toBe(400);
+      expect(response.json().error.message).toBe('نوع الوثيقة وصاحبها مطلوبان.');
+    }
+    const added = await call('POST', `/api/accounts/${id}/documents`, { type: ' عقد ', holder: 'أحمد', expiry: null, note: '' });
+    expect(added.statusCode).toBe(201);
+    const docId = added.json().id as string;
+    expect((await pageOf(id)).documents).toEqual([{ id: docId, type: 'عقد', holder: 'أحمد', expiry: null, note: null }]);
+
+    expect((await call('PATCH', `/api/accounts/${id}/documents/${docId}`, { type: 'عقد', holder: 'أحمد' })).json()).toEqual({ changed: 0 });
+    expect((await call('PATCH', `/api/accounts/${id}/documents/${docId}`, { type: 'عقد', holder: 'أحمد', expiry: '2031-02-03', note: 'نسخة أصلية' })).json()).toEqual({ changed: 1 });
+    expect((await pageOf(id)).documents).toEqual([{ id: docId, type: 'عقد', holder: 'أحمد', expiry: '2031-02-03', note: 'نسخة أصلية' }]);
+    expect((await call('PATCH', `/api/accounts/${id}/documents/${docId}`, { type: '', holder: 'أحمد' })).json().error.message).toBe('نوع الوثيقة وصاحبها مطلوبان.');
+    // وثيقة حساب آخر لا تُعدَّل من هذا الحساب
+    const other = await bank();
+    expect((await call('PATCH', `/api/accounts/${other}/documents/${docId}`, { type: 'عقد', holder: 'زكي' })).json().error.message).toBe('الوثيقة غير موجودة.');
+    expect(await changes(id)).toEqual([
+      ['تعديل وثيقة', 'عقد أحمد · تاريخ الانتهاء: — ← 03/02/2031 · الملاحظة: — ← نسخة أصلية'],
+      ['إضافة وثيقة', 'عقد أحمد'],
+    ]);
+    // لا حذف لوثيقة من الواجهة، والحساب الذي لا يدعم الوثائق تُرفض وثيقته في القاعدة
+    const wallet = await createAccount(db, userId, { provider: 'Vodafone Cash', currency: 'EGP' });
+    const refused = await call('POST', `/api/accounts/${wallet.accountId}/documents`, { type: 'هوية', holder: 'أحمد' });
+    expect(refused.statusCode).toBe(422);
+    expect(refused.json().error.message).toBe('هذا الحساب لا يدعم الوثائق.');
+  });
+
+  it('الملاحظة: نص واحد يُستبدل، والنص الفارغ يحذفها', async () => {
+    const id = await bank();
+    expect((await call('PUT', `/api/accounts/${id}/note`, { body: '  ملاحظة أولى ' })).json()).toEqual({ changed: 1 });
+    expect((await call('PUT', `/api/accounts/${id}/note`, { body: 'ملاحظة أولى' })).json()).toEqual({ changed: 0 });
+    expect((await call('PUT', `/api/accounts/${id}/note`, { body: 'ملاحظة ثانية\nبسطرين' })).json()).toEqual({ changed: 1 });
+    expect((await pageOf(id)).notes).toEqual(['ملاحظة ثانية\nبسطرين']);
+    expect((await call('PUT', `/api/accounts/${id}/note`, { body: '' })).json()).toEqual({ changed: 1 });
+    expect((await pageOf(id)).notes).toEqual([]);
+    expect(await changes(id)).toEqual([
+      ['تعديل «الملاحظات»', 'حُذفت الملاحظة'],
+      ['تعديل «الملاحظات»', 'نص جديد'],
+      ['تعديل «الملاحظات»', 'نص جديد'],
+    ]);
+  });
+
+  it('إضافة عملة: من عملات الجهة فقط، برصيد افتتاحي، ولا تتكرر', async () => {
+    const id = await bank();
+    expect((await call('POST', `/api/accounts/${id}/currencies`, { currency: 'EGP' })).json().error.message).toBe('العملة EGP غير متاحة لحسابات بنك فلسطين.');
+    expect((await call('POST', `/api/accounts/${id}/currencies`, { currency: 'ILS' })).json().error.message).toBe('العملة ILS موجودة في الحساب.');
+    expect((await call('POST', `/api/accounts/${id}/currencies`, { currency: 'USD', initialBalance: 'abc' })).json().error.message).toBe('الرصيد الافتتاحي USD غير صالح.');
+    expect((await call('POST', `/api/accounts/${id}/currencies`, { currency: 'USD', initialBalance: '1,250.5' })).statusCode).toBe(201);
+    const page = await pageOf(id);
+    expect(page.currencies.map((c) => [c.currency, c.balance]).sort()).toEqual([['ILS', '10.0000'], ['USD', '1250.5000']]);
+    expect(page.addable).toEqual(['JOD']);
+    expect(await changes(id)).toEqual([['إضافة عملة', 'USD · رصيد افتتاحي 1,250.50']]);
   });
 });

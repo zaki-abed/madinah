@@ -1,6 +1,8 @@
 import cookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance } from 'fastify';
+import { registerAccountChanges } from './account-changes.js';
+import { registerAccountEdit } from './account-edit.js';
 import { registerAccountPages } from './account-pages.js';
 import { registerAccounts } from './accounts.js';
 import { registerAuth } from './auth.js';
@@ -83,6 +85,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   registerAuth(app, options.pool, options.cookieSecure);
   registerAccounts(app, options.pool);
   registerAccountPages(app, options.pool);
+  registerAccountChanges(app, options.pool);
+  registerAccountEdit(app, options.pool);
   registerTeam(app, options.pool, options.cookieSecure);
   registerTransfers(app, options.pool);
   registerCustomers(app, options.pool);

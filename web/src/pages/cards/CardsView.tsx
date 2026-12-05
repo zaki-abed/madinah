@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
+import { AuditSection, CurrenciesSection, DataEditButton, DataEditForm, DeleteSection, DocsSection, NotesSection, PropsCard, SavedNote } from '../account-pages/accountTab';
 
 /** العرض منقول من لوحة CardsLinks.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function CardsView({ vm }: { vm: any }) {
-  const { accts, cancelEdit, copyAll, copyAllTxt, depFields, depHas, depNone, editName, editOpts, fields, isEdit, items, map, noCards, rcvCopy, rcvCopyTxt, rcvFields, rcvHas, rcvM, rcvNone, saveEdit, stPill, stTxt, xTabs, xd, xn, xt_cards, xt_data, xt_dn } = vm;
+  const { accts, cancelEdit, copyAll, copyAllTxt, depFields, depHas, depNone, editName, editOpts, fields, isEdit, items, map, noCards, rcvCopy, rcvCopyTxt, rcvFields, rcvHas, rcvM, rcvNone, saveEdit, stPill, stTxt, xTabs, t, xt_cards, xt_acc } = vm;
   return (
     <div className="pg-cards" style={{ display: 'contents' }}>
 <main className="main">
@@ -25,11 +26,13 @@ export function CardsView({ vm }: { vm: any }) {
 
   <div className="xa-tabs" role="tablist" aria-label="أقسام الحساب">{xTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onClick={t.go}>{t.label}</button></Fragment>))}</div>
 
-{xt_data && (<>
+{xt_acc && (<>
+<SavedNote t={t} />
 <section className="sg">
  <div className="card sp" aria-label="بيانات الحساب">
-  <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><h3>بيانات الحساب</h3><span className={stPill}>{stTxt}</span></div><button type="button" className="cl2" onClick={copyAll}>{copyAllTxt}</button></div>
-  {fields.map((f: any, f_i: number) => (<Fragment key={f_i}><div className="sr">
+  <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><h3>بيانات الحساب</h3><span className={stPill}>{stTxt}</span></div>{t.dView && (<div style={{ display: 'flex', gap: '2px' }}><button type="button" className="cl2" onClick={copyAll}>{copyAllTxt}</button><DataEditButton t={t} /></div>)}</div>
+  {t.dEdit && (<DataEditForm t={t} />)}
+  {t.dView && fields.map((f: any, f_i: number) => (<Fragment key={f_i}><div className="sr">
    <span className="cap" style={{ flex: 'none', width: '150px', fontSize: '13px' }}>{f.label}</span>
    <b className={f.vcls}>{f.val}</b>
    {f.share && (<><button type="button" className="cl2" onClick={f.copy} aria-label={f.aria}>{f.btn}</button></>)}
@@ -68,19 +71,15 @@ export function CardsView({ vm }: { vm: any }) {
   </section>
 </>)}
 
-{xt_dn && (<>
+{xt_acc && (<>
+  <div className="sg"><PropsCard t={t} /></div>
   <div className="xa-row">
-  <section className="card xa-sec" aria-label="الوثائق">
-    <div className="xa-h"><h2>الوثائق</h2><span className={xd.pill}>{xd.count}</span></div>
-    {xd.none && (<><div className="xa-empty">لا توجد وثائق لهذا الحساب</div></>)}
-    {xd.list.map((d: any, d_i: number) => (<Fragment key={d_i}><div className="xa-doc"><span className="xa-ok" aria-hidden="true">✓</span><div className="xa-dt"><b style={{ fontSize: '14px', lineHeight: '22px' }}>{d.title}</b><span className="cap">{d.meta}</span></div>{d.hasSt && (<><span className={d.pill}>{d.st}</span></>)}</div></Fragment>))}
-  </section>
-  <section className="card xa-sec" aria-label="الملاحظات">
-    <div className="xa-h"><h2>الملاحظات</h2></div>
-    {xn.none && (<><div className="xa-empty">لا توجد ملاحظات لهذا الحساب</div></>)}
-    {xn.has && (<><p className="xa-note">{xn.text}</p></>)}
-  </section>
+    <DocsSection t={t} />
+    <NotesSection t={t} />
   </div>
+  <CurrenciesSection t={t} />
+  <AuditSection t={t} />
+  <DeleteSection t={t} />
 </>)}
 
   </>)}
