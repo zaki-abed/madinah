@@ -115,7 +115,8 @@ textarea{font:inherit;font-size:15px;border:1px solid #D3DAE5;border-radius:10px
 .cxr{margin-top:4px;font-size:11px;line-height:16px;color:#A3291D;white-space:normal;max-width:150px}
 .pty{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
 .tp{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
-.tp.tr{background:#EEF1F5;color:#3A4A60}.tp.in{background:#6E86A81F;color:#1F3F66}.tp.cn{gap:4px;background:#D2493A14;color:#A3291D}.tp.dbt{background:#E0A12B1F;color:#7A5200}
+.tp.tr{background:#DDF5F2;color:#0A5F56}.tp.in{background:#E3EAF4;color:#1F3F66}
+.tp.tr::before,.tp.in::before{content:"";width:6px;height:6px;border-radius:999px;background:currentColor;margin-inline-end:6px}.tp.cn{gap:4px;background:#D2493A14;color:#A3291D}.tp.dbt{background:#E0A12B1F;color:#7A5200}
 .acts{display:flex;gap:2px;align-items:center;justify-content:flex-end}
 .ib{width:30px;height:30px;min-height:0;padding:0;border-radius:8px;border:1px solid #E1E6EE;color:#9FB0C6;display:inline-flex;align-items:center;justify-content:center}
 .ib:hover{color:#A3291D;background:#FBE7E5}
@@ -123,6 +124,19 @@ textarea{font:inherit;font-size:15px;border:1px solid #D3DAE5;border-radius:10px
 .sumr{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:13px}
 .sumr .cap{min-width:72px}
 .si{color:#136A43}.so{color:#A3291D}
+.hero{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;border-radius:20px;background:linear-gradient(135deg,#142B4A 0%,#1F4470 100%);color:#fff}
+.hs{flex:1 1 220px;position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;padding:18px 24px 20px}
+.hs+.hs{border-inline-start:1px solid rgba(255,255,255,.14)}
+.hl{font-size:13px;font-weight:500;color:#B8C4D4}
+.hs b.amt{font-size:30px;line-height:40px;font-weight:600;color:#fff;text-align:start}
+.hs b.hp{color:#5FE0CF}
+.hn{font-size:12px;color:#9FB0C6}
+.hero-x{position:absolute;inset-inline-end:-50px;top:-70px;width:210px;height:210px;border-radius:999px;border:28px solid rgba(22,184,166,.13);pointer-events:none}
+.dtm{display:flex;flex-direction:column;gap:1px;white-space:nowrap}
+.dtm .d{font-size:13px;font-weight:500;color:#142B4A}
+.dtm .w{font-size:12px;color:#6A7A90}
+.dtm .w .amt{font-size:12px}
+.tbl.bd tr.cx .dtm .d{color:#6A7A90}
 /*DS:start — Madina Design System v1 (layer موحّد، لا تعدّل داخل الصفحة)*/
 :root{--ds-navy:#142B4A;--ds-navy-2:#1C3A60;--ds-ink:#0B1626;--ds-teal:#16B8A6;--ds-teal-ink:#0A5F56;--ds-link:#0E7C70;--ds-amber:#F2B84B;--ds-bg:#F5F7FA;--ds-surface:#fff;--ds-subtle:#F8FAFC;--ds-line:#E1E6EE;--ds-line-2:#EDF1F5;--ds-field:#D3DAE5;--ds-text:#142B4A;--ds-text-2:#4A5A70;--ds-text-3:#8795A8;--ds-ok:#136A43;--ds-ok-bg:#E2F4EC;--ds-bad:#A3291D;--ds-bad-bg:#FBE7E5;--ds-warn:#7A5200;--ds-warn-bg:#FDF0D5;--ds-info:#1F3F66;--ds-info-bg:#E6EEF7;--ds-r-sm:8px;--ds-r-md:10px;--ds-r-lg:12px;--ds-r-xl:16px;--ds-f-ar:'IBM Plex Sans Arabic',Tajawal,system-ui,sans-serif;--ds-f-en:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;--ds-f-num:'IBM Plex Mono',ui-monospace,monospace}
 /* الخطوط */
@@ -234,9 +248,10 @@ textarea{font:inherit;font-size:15px;border:1px solid #D3DAE5;border-radius:10px
     </div>
   </header>
 
-  <section class="card sts" aria-label="ملخص اليوم">
-    <div class="st" style="--c:#142B4A"><span class="cap"><i class="dot"></i>حركات اليوم</span><b class="amt">{{tCount}}</b><span class="cap">{{tSplit}} · {{tCountNote}}</span></div>
-    <div class="st" style="--c:#16B8A6"><span class="cap"><i class="dot"></i>الربح الصافي اليوم · <span class="en">USDT</span></span><b class="amt" style="color:#136A43">{{tProfit}}</b><span class="cap">{{tProfitN}}</span></div>
+  <section class="hero" aria-label="ملخص اليوم">
+    <div class="hs"><span class="hl">حركات اليوم</span><b class="amt">{{tCount}}</b><span class="hn">{{tSplit}} · {{tCountNote}}</span></div>
+    <div class="hs"><span class="hl">الربح الصافي اليوم · <span class="en">USDT</span></span><b class="amt hp">{{tProfit}}</b><span class="hn">{{tProfitN}}</span></div>
+    <span class="hero-x" aria-hidden="true"></span>
   </section>
 
   <section class="card" style="overflow:hidden" aria-label="سجل الحركات">
@@ -260,7 +275,7 @@ textarea{font:inherit;font-size:15px;border:1px solid #D3DAE5;border-radius:10px
           <sc-for list="{{rows}}" as="t" hint-placeholder-count="8">
             <tr class="{{t.rowCls}}">
               <td><span class="en" style="font-weight:600">{{t.id}}</span><sc-if value="{{t.cancelled}}" hint-placeholder-val="{{ false }}"><div style="margin-top:4px"><span class="tp cn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>ملغاة</span></div><div class="cxr">{{t.reason}}</div></sc-if></td>
-              <td><span class="amt">{{t.date}}</span><div class="cap amt">{{t.time}}</div></td>
+              <td><div class="dtm"><span class="d amt">{{t.date}}</span><span class="w">{{t.day}} · <span class="amt">{{t.time}}</span></span></div></td>
               <td><span class="{{t.tcls}}">{{t.type}}</span></td>
               <td><div class="pty"><sc-if value="{{t.fLink}}" hint-placeholder-val="{{ true }}"><a class="plink" href="{{t.fHref}}">{{t.fName}}</a></sc-if><sc-if value="{{t.fNoLink}}" hint-placeholder-val="{{ false }}"><b>{{t.fName}}</b></sc-if><span class="cap">· {{t.fKind}}</span></div><span class="amt" style="{{t.inStyle}}">{{t.inAmt}}</span><div class="cap">{{t.inAcc}}</div></td>
               <td><div class="pty"><sc-if value="{{t.tLink}}" hint-placeholder-val="{{ true }}"><a class="plink" href="{{t.tHref}}">{{t.tName}}</a></sc-if><sc-if value="{{t.tNoLink}}" hint-placeholder-val="{{ false }}"><b>{{t.tName}}</b></sc-if><span class="cap">· {{t.tKind}}</span></div><span class="amt" style="{{t.outStyle}}">{{t.outAmt}}</span><div class="cap">{{t.outAcc}}</div><sc-if value="{{t.hasDebt}}" hint-placeholder-val="{{ false }}"><div style="margin-top:2px"><span class="tp dbt">{{t.debt}}</span></div></sc-if></td>
@@ -350,7 +365,7 @@ class Component extends DCLogic {
       var fName = isInt ? 'حساب المكتب' : (r.pt === 'none' ? '—' : r.party), tName = isInt ? 'حساب المكتب' : r.tparty;
       var fKind = isInt ? r.ic : KN[r.pt], tKind = isInt ? r.oc : KN[r.tpt];
       return { id: r.id, type: isInt ? 'نقل داخلي' : 'حوالة', tcls: isInt ? 'tp in' : 'tp tr',
-        date: r.date.split('-').reverse().join('/'), time: r.time,
+        date: r.date.split('-').reverse().join('/'), time: r.time, day: r.date === TODAY ? 'اليوم' : r.date === YEST ? 'أمس' : ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][new Date(r.date + 'T12:00:00').getDay()],
         party: isInt ? 'بين حسابات المكتب' : r.party, kind: isInt ? r.ic : (r.pt === 'office' ? 'مكتب' : r.pt === 'walk' ? 'زبون عابر' : 'زبون مسجّل'),
         hasLink: !!href, noLink: !href, href: href || '#',
         fName: fName, fKind: fKind, fLink: !isInt && !!hrefOf(r.pt), fNoLink: isInt || !hrefOf(r.pt), fHref: hrefOf(r.pt) || '#',
