@@ -231,7 +231,7 @@ export function Offices() {
       return submit(
         async () => {
           await api('POST', '/api/offices', { name, phone: m.phone, currency: m.cur, pct: m.pct, ...openingBody() });
-          return `أُضيف ${name}.`;
+          return `أُضيف ${name} · أرسل له رابط صفحته من «صفحة المكتب الخارجية»`;
         },
         (fresh) => fresh.find((o) => o.name === name.replace(/\s+/g, ' '))?.id,
       );

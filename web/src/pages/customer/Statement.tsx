@@ -45,7 +45,7 @@ const countWord = (n: number) => `${n}${n > 10 || n < 3 ? ' حركة' : ' حرك
 const KIND = { debt: 'دين على الزبون', pay: 'دفعة من الزبون', 'unify-out': 'توحيد بالدولار — تحويل الرصيد', 'unify-in': 'توحيد بالدولار — دين بالدولار' };
 
 /** `version` يتغير بعد عملية من خارج الكشف (مثل التوحيد) ليُعاد تحميله. */
-export function Statement({ customer, today, version, onChanged }: { customer: Customer; today: string; version: number; onChanged: () => Promise<void> }) {
+export function Statement({ customer, today, version, onChanged, onCounts }: { customer: Customer; today: string; version: number; onChanged: () => Promise<void>; onCounts?: (counts: Record<string, number>) => void }) {
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [loadErr, setLoadErr] = useState('');
   const [tab, setTab] = useState('all');
@@ -58,7 +58,12 @@ export function Statement({ customer, today, version, onChanged }: { customer: C
 
   const load = useCallback(async () => {
     try {
-      setEntries((await api<{ entries: Entry[] }>('GET', `/api/customers/${customer.id}/statement`)).entries);
+      const loaded = (await api<{ entries: Entry[] }>('GET', `/api/customers/${customer.id}/statement`)).entries;
+      setEntries(loaded);
+      // عدد الحركات السارية لكل عملة، لكروت الأرصدة في ملف الزبون
+      const counts: Record<string, number> = {};
+      for (const e of loaded) if (!e.cancelled) counts[e.currency] = (counts[e.currency] ?? 0) + 1;
+      onCounts?.(counts);
       setLoadErr('');
     } catch (caught) {
       setLoadErr(errorMessage(caught));
@@ -120,7 +125,8 @@ export function Statement({ customer, today, version, onChanged }: { customer: C
   const live = shown.filter((l) => !l.entry?.cancelled);
   const totDr = sumAmounts(live.filter((l) => l.plus).map((l) => l.amount));
   const totCr = sumAmounts(live.filter((l) => !l.plus).map((l) => l.amount));
-  const hidden = list.filter((e) => e.cancelled && (allCur || e.currency === tab)).length;
+  // كما في اللوحة: عدد الملغاة المخفية في كل العملات
+  const hidden = list.filter((e) => e.cancelled).length;
   const countText = countWord(rows.length) + (!showCancelled && hidden ? ` · ${hidden} ملغاة مخفية` : '');
   const tabOpening = allCur ? undefined : opening(tab);
   const firstDate = tabOpening?.date ?? inTab[0]?.date;

@@ -9,6 +9,8 @@
 .tb-b:disabled{color:#8795A8;cursor:default;background:transparent}
 /* النص المخفي (.vh) يبقى داخل عنصره، فلا يوسّع الصفحة على الموبايل */
 .bss{position:relative}
+/* خانة للقراءة فقط (عملة حساب المكتب ثابتة USD) */
+.ro{background:#F5F7FA!important;cursor:default}
 /* النافذة في وسط الشاشة كما في اللوحة، والطويلة تبدأ من الأعلى وتتمرّر */
 .ov{align-items:flex-start;overflow:auto}
 .modal{max-height:none;margin-block:auto}

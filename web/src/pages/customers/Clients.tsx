@@ -6,7 +6,7 @@ import '../../styles/clients.css';
 import '../../styles/customers-extra.css';
 import { errorMessage } from '../accounts/data';
 import { ClientsView } from './ClientsView';
-import { CustomerDialog, fmtD, sortedDebts, type Customer } from './shared';
+import { CustomerDialog, fmtD, lastWhatOf, sortedDebts, type Customer } from './shared';
 
 // شاشة «الزبائن» (لوحة Clients.dc.html). المنطق منقول من منطق اللوحة بنفس الأسماء.
 
@@ -58,7 +58,7 @@ export function Clients() {
         id: c.id, to: `/clients/${c.id}`, name: c.name, addr: c.address ?? '—', phone: c.phone, work: c.work ?? '—', stopped: !c.active,
         debt: currencies.length ? 'عليه دين' : 'لا يوجد دين', hasCurs: currencies.length > 0, curs: currencies.join(' · '),
         debtCls: `age${currencies.length ? ' a-d' : ' a-z'}`,
-        last: fmtD(c.lastDate ?? c.createdAt), lastWhat: c.lastNumber ? `حوالة ${c.lastNumber}` : 'زبون جديد',
+        last: fmtD(c.lastDate ?? c.createdAt), lastWhat: lastWhatOf(c),
       };
     });
   const V = (k: View, label: string, n: number) => ({

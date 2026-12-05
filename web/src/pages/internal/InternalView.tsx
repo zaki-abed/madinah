@@ -52,17 +52,17 @@ export function InternalView({ vm }: { vm: any }) {
       <section style={{ border: '1px solid #E1E6EE', borderRadius: '16px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px', background: '#F8FAFC' }}>
         <h2 style={{ margin: '0', fontSize: '18px', fontWeight: '700' }}>المبلغ</h2>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'flex-end' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 150px', minWidth: '0' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 200px', minWidth: '0' }}>
             <label className="lbl" htmlFor="amount">المبلغ قبل الخصم</label>
             <div className="money"><input id="amount" className={amountCls} inputMode="decimal" value={amount} onChange={onAmount} placeholder="0.00" /><span>{cur}</span></div>
           </div>
           <span aria-hidden="true" style={{ flex: '0 0 auto', height: '44px', display: 'flex', alignItems: 'center', font: "600 20px 'IBM Plex Mono',monospace", color: '#A3291D' }}>−</span>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 120px', minWidth: '0' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 160px', minWidth: '0' }}>
             <label className="lbl" htmlFor="disc">الخصم</label>
             <div className="money"><input id="disc" className={discCls} inputMode="decimal" value={discount} onChange={onDisc} placeholder="0" /><span>{cur}</span></div>
           </div>
           <span aria-hidden="true" style={{ flex: '0 0 auto', height: '44px', display: 'flex', alignItems: 'center', font: "600 20px 'IBM Plex Mono',monospace", color: '#4A5A70' }}>=</span>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 150px', minWidth: '0' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 200px', minWidth: '0' }}>
             <span className="lbl">الواصل للوجهة</span>
             <div style={{ height: '44px', boxSizing: 'border-box', border: '1px solid #CBE9DA', background: '#E2F4EC', borderRadius: '10px', padding: '0 14px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}><b className="amt" style={{ fontSize: '18px', color: '#136A43' }}>{netText}</b></div>
           </div>

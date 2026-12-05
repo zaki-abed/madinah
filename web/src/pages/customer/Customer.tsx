@@ -7,7 +7,7 @@ import '../../styles/customers-extra.css';
 import { errorMessage } from '../accounts/data';
 import { Statement } from './Statement';
 import { UnifyDialog } from './UnifyDialog';
-import { ageStr, CURRENCY_NAMES, CustomerDialog, daysBetween, fmtD, sortedDebts, type Customer as CustomerData } from '../customers/shared';
+import { ageStr, CURRENCY_NAMES, CustomerDialog, daysBetween, DEBT_CURRENCIES, fmtD, sortedDebts, type Customer as CustomerData } from '../customers/shared';
 
 // «ملف الزبون» (لوحة Customer.dc.html): العنوان، أرصدة الدين، بطاقة «بيانات الزبون» مع «تعديل»، وكشف الحساب.
 // «إيقاف» و«حذف» بالقاعدة العامة (قرار 01/12/2026). «توحيد بالدولار» يجمع ديون العملات الأخرى في دين واحد بالدولار.
@@ -19,6 +19,7 @@ export function Customer() {
   const navigate = useNavigate();
   const [customer, setCustomer] = useState<CustomerData | null>(null);
   const [today, setToday] = useState('');
+  const [counts, setCounts] = useState<Record<string, number>>({});
   const [editing, setEditing] = useState(false);
   const [c, setC] = useState<Confirming | null>(null);
   const [flash, setFlash] = useState('');
@@ -57,6 +58,14 @@ export function Customer() {
 
   const name = customer.name;
   const debts = sortedDebts(customer);
+  // كارد لكل عملة عليها حركة (قرار 05/12/2026 رقم 19): المسدَّدة بالأخضر «مسدَّد بالكامل»، مع عدد حركاتها السارية.
+  const countWord = (n: number) => (n === 1 ? 'حركة واحدة' : n === 2 ? 'حركتان' : n <= 10 ? `${n} حركات` : `${n} حركة`);
+  const cards = DEBT_CURRENCIES.map((currency) => {
+    const debt = debts.find((d) => d.currency === currency);
+    const opening = customer.openings.find((o) => o.currency === currency);
+    const n = counts[currency] ?? 0;
+    return { currency, amount: debt?.amount ?? '0', open: !!debt, oldest: debt?.oldest ?? null, count: n ? countWord(n) : '', opening: opening?.date ?? null, any: !!debt || !!opening || n > 0 };
+  }).filter((b) => b.any);
   const oldest = debts.reduce<string | null>((min, d) => (min === null || d.oldest < min ? d.oldest : min), null);
   const oldestDays = oldest === null ? null : daysBetween(oldest, today);
   const ageText = oldest === null ? 'لا ديون مفتوحة' : `عمر أقدم دين: ${ageStr(oldest, today)}`;
@@ -114,17 +123,14 @@ export function Customer() {
 {flash && (<div className="flash" role="status">{flash}</div>)}
 {pageErr && (<div className="err" role="alert">{pageErr}</div>)}
 
-{debts.length > 0 && (
+{cards.length > 0 && (
 <section className="card sts" aria-label="رصيد الدين بكل عملة">
- {debts.map((b) => {
-   const opening = customer.openings.find((o) => o.currency === b.currency);
-   return (
-    <div className="st" style={{ ['--c' as string]: '#D9826F' }} key={b.currency}><span className="cap"><i className="dot"></i>عليه · <span className="en">{b.currency}</span> <span style={{ opacity: '.8' }}>({CURRENCY_NAMES[b.currency]})</span></span><b className="amt">{formatAmount(b.amount)}</b><span className="cap">أقدم دين: {ageStr(b.oldest, today)}{opening && (<> · دين افتتاحي بتاريخ <span className="amt">{fmtD(opening.date)}</span></>)}</span></div>
-   );
- })}
+ {cards.map((b) => (
+    <div className="st" style={{ ['--c' as string]: b.open ? '#D9826F' : '#16B8A6' }} key={b.currency}><span className="cap"><i className="dot"></i>عليه · <span className="en">{b.currency}</span> <span style={{ opacity: '.8' }}>({CURRENCY_NAMES[b.currency]})</span></span><b className="amt" style={b.open ? undefined : { color: '#136A43' }}>{formatAmount(b.amount)}</b><span className="cap">{b.oldest ? `أقدم دين: ${ageStr(b.oldest, today)}` : 'مسدَّد بالكامل'}{b.count && (<> · {b.count}</>)}{b.opening && (<> · دين افتتاحي بتاريخ <span className="amt">{fmtD(b.opening)}</span></>)}</span></div>
+ ))}
 </section>
 )}
-<p className="cap" style={{ margin: debts.length ? '-12px 0 0' : '0' }}>كل عملة دين مستقل ولا تُجمع العملات. الدين بالجنيه المصري يُسجَّل بالدولار. لجمع الديون في رقم واحد استخدم «توحيد بالدولار». تسديد دفعات الديون يتم من صفحة <Link to="/transfers/new" style={{ fontWeight: '600' }}>الحوالات</Link>، باختيار «سداد دين» في نموذج الحوالة.</p>
+<p className="cap" style={{ margin: cards.length ? '-12px 0 0' : '0' }}>كل عملة دين مستقل ولا تُجمع العملات. الدين بالجنيه المصري يُسجَّل بالدولار. لجمع الديون في رقم واحد استخدم «توحيد بالدولار». تسديد دفعات الديون يتم من صفحة <Link to="/transfers" style={{ fontWeight: '600', textDecoration: 'none' }}>الحوالات</Link>، باختيار «سداد دين» في نموذج الحوالة.</p>
 
 <section className="card" style={{ overflow: 'hidden' }} aria-label="بيانات الزبون">
  <div className="tb"><h2 style={{ margin: '0', fontSize: '16px', lineHeight: '26px', fontWeight: '700' }}>بيانات الزبون</h2><div style={{ display: 'flex', gap: '6px' }}><button className="tb-b" type="button" onClick={() => { setEditing(true); setFlash(''); }}>تعديل</button></div></div>
@@ -138,7 +144,7 @@ export function Customer() {
  </dl>
 </section>
 
-<Statement customer={customer} today={today} version={version} onChanged={reload} />
+<Statement customer={customer} today={today} version={version} onChanged={reload} onCounts={setCounts} />
 
 {unifying && (
   <UnifyDialog
