@@ -11,22 +11,22 @@ import { ask } from './prompt.js';
 
 async function askPassword(): Promise<string> {
   for (;;) {
-    const first = await ask('كلمة المرور (8 أحرف على الأقل): ', { hidden: true });
+    const first = await ask('Password (at least 8 characters): ', { hidden: true });
     if (first.length < 8) {
-      console.log('كلمة المرور قصيرة.');
+      console.log('Password is too short.');
       continue;
     }
-    const second = await ask('تأكيد كلمة المرور: ', { hidden: true });
+    const second = await ask('Confirm password: ', { hidden: true });
     if (first === second) return first;
-    console.log('الكلمتان غير متطابقتين.');
+    console.log('Passwords do not match.');
   }
 }
 
 const client = new pg.Client({ connectionString: devDbUrls().owner });
 await client.connect();
 try {
-  const username = (await ask('اسم الدخول (أحرف إنجليزية صغيرة وأرقام، مثل ahmad): ')).trim();
-  if (!username) throw new Error('اسم المستخدم مطلوب.');
+  const username = (await ask('Username (lowercase English letters and digits, e.g. ahmad): ')).trim();
+  if (!username) throw new Error('Username is required.');
 
   const existing = await client.query<{ id: string; full_name: string }>(
     'SELECT id, full_name FROM users WHERE username = $1',
@@ -35,22 +35,22 @@ try {
   const user = existing.rows[0];
 
   if (user) {
-    const answer = (await ask(`المستخدم «${user.full_name}» موجود. تعيين كلمة مرور جديدة؟ (نعم/لا): `)).trim();
-    if (answer !== 'نعم') {
-      console.log('لم يتغير شيء.');
+    const answer = (await ask(`User "${user.full_name}" already exists. Set a new password? (yes/no): `)).trim();
+    if (answer.toLowerCase() !== 'yes') {
+      console.log('Nothing changed.');
     } else {
       await client.query('SELECT auth_set_password($1, $2)', [user.id, await askPassword()]);
-      console.log('✓ تم تعيين كلمة المرور الجديدة، وأُنهيت الجلسات المفتوحة لهذا المستخدم.');
+      console.log('✓ New password set, and this user\'s open sessions were ended.');
     }
   } else {
-    const fullName = (await ask('الاسم الظاهر في النظام (مثل أحمد): ')).trim();
-    if (!fullName) throw new Error('الاسم مطلوب.');
+    const fullName = (await ask('Display name (as shown in the app, in Arabic): ')).trim();
+    if (!fullName) throw new Error('Name is required.');
     await client.query('SELECT auth_create_user($1, $2, $3)', [
       username,
       await askPassword(),
       fullName,
     ]);
-    console.log(`✓ أُضيف «${fullName}» إلى فريق العمل باسم الدخول ${username}.`);
+    console.log(`✓ Added "${fullName}" to the team with username ${username}.`);
   }
 } catch (error) {
   console.error(businessRuleMessage(error) ?? (error as Error).message);

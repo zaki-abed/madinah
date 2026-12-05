@@ -80,7 +80,7 @@ sudo -u postgres /Library/PostgreSQL/18/bin/pg_ctl reload -D /Library/PostgreSQL
 | الأمر | الوظيفة |
 |---|---|
 | `npm run db:seed-demo` | يعبّئ `madinah_dev` ببيانات تجريبية: فريق العمل (أحمد، هبة، زكي)، الجهات، حسابات لوحة «الحسابات والخزائن»، وثائق وملاحظات، وحركات آخر شهرين ومنها ملغاة |
-| `npm run db:reset-dev` | يمسح `madinah_dev` ويعيد بناءها من الـ migrations. يطلب كتابة «امسح» للتأكيد |
+| `npm run db:reset-dev` | يمسح `madinah_dev` ويعيد بناءها من الـ migrations. يطلب كتابة `reset` للتأكيد |
 
 - الأمران يعملان **فقط** على قاعدة اسمها `madinah_dev` على هذا الجهاز، ويرفضان أي قاعدة أخرى قبل أي كتابة.
 - ليسا جزءاً من الـ migrations، ولا يستدعيهما أي أمر آخر.
