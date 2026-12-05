@@ -15,7 +15,7 @@ let clockOffset = 0;
 /** الوقت الآن بساعة الخادم (ملّي ثانية): ساعة الجهاز مصحَّحة بفرقها عن آخر رد من الخادم. */
 export const serverNow = () => Date.now() + clockOffset;
 
-export async function api<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, body?: unknown): Promise<T> {
+export async function api<T>(method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', url: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
     response = await fetch(url, {

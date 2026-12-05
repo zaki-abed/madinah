@@ -31,6 +31,8 @@ export interface Account {
   hasMovements: boolean;
   movementsCount: number;
   currencies: AccountCurrency[];
+  /** خصائص الحساب (القرار 27). */
+  supports: { documents: boolean; limits: boolean; cards: boolean };
 }
 
 /** رصيد حقيقي بعملته الأصلية. */
