@@ -107,7 +107,7 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
     ident: (_values, currencies) => [
       {
         fields: [
-          F('branch', 'الفرع', { req: true, ph: 'مثال: المغازي', copy: true }),
+          F('branch', 'الفرع', { req: true, ph: 'مثال: غزة', copy: true }),
           chips('acctType', 'نوع الحساب', ['جاري', 'توفير'], { req: true }),
           F('holder', 'اسم صاحب الحساب', { req: true, copy: true, wide: true, ph: 'كما هو مسجل في البنك' }),
           F('accNo', 'رقم الحساب', { req: true, en: true, copy: true, rx: 'digits', ph: '0412345' }),
