@@ -344,7 +344,7 @@ a.lk2:hover{background:#D6E3F2}
 
   <div class="xa-tabs" role="tablist" aria-label="أقسام الحساب"><sc-for list="{{xTabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" class="{{t.cls}}" aria-selected="{{t.sel}}" onClick="{{t.go}}">{{t.label}}</button></sc-for></div>
 
-<sc-if value="{{xt_data}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{xt_acc}}" hint-placeholder-val="{{ false }}">
 <section class="sg">
  <div class="card sp" aria-label="بيانات الحساب">
   <div class="sp-h"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3>بيانات الحساب</h3><span class="{{stPill}}">{{stTxt}}</span></div><button type="button" class="cl2" onClick="{{copyAll}}">{{copyAllTxt}}</button></div>
@@ -375,7 +375,7 @@ a.lk2:hover{background:#D6E3F2}
 </section>
 </sc-if>
 
-<sc-if value="{{xt_cards}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{xt_cards}}" hint-placeholder-val="{{ true }}">
   <section class="card" style="padding:20px 22px;display:flex;flex-direction:column;gap:12px" aria-label="البطاقات">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-size:18px;line-height:28px;font-weight:700">البطاقات</h2><span class="cap">آخر 4 أرقام فقط · لا يُحفظ رقم البطاقة الكامل ولا CVV</span></div>
     <sc-if value="{{noCards}}" hint-placeholder-val="{{ false }}"><div class="xa-empty">لا توجد بطاقات لهذا الحساب</div></sc-if>
@@ -387,7 +387,7 @@ a.lk2:hover{background:#D6E3F2}
   </section>
 </sc-if>
 
-<sc-if value="{{xt_dn}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{xt_acc}}" hint-placeholder-val="{{ false }}">
   <div class="xa-row">
   <section class="card xa-sec" aria-label="الوثائق">
     <div class="xa-h"><h2>الوثائق</h2><span class="{{xd.pill}}">{{xd.count}}</span></div>
@@ -491,7 +491,7 @@ class Component extends DCLogic {
       if (a.rcv) { var id = 'r_' + a.k, l = lk(id); map.push({ id: id, acc: an, item: a.rcv.m.join(' · ') + ' •• ' + a.rcv.acc.slice(-4), kind: 'حساب استلام دولار · ' + a.rcv.bank, links: l, none: !l.length, pill: XST[a.st] || 'pill neutral', state: 'الحساب ' + a.st, edit: function () { openEdit(id); } }); }
     });
     var E = st.edit ? map.filter(function (m) { return m.id === st.edit; })[0] : null;
-    return Object.assign({}, xExtra(A), xTabsOf([['data', 'البيانات'], ['cards', 'البطاقات'], ['dn', 'الوثائق والملاحظات']]), {
+    return Object.assign({}, xExtra(A), xTabsOf([['cards', 'البطاقات'], ['acc', 'الحساب']]), {
       accts: ACCS.map(function (a) { var on = a.k === A.k, n = a.cards.length; return { name: a.prov + ' · ' + a.name, ini: a.prov === 'KAST' ? 'K' : 'n', iniStyle: 'width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none;font-family:IBM Plex Sans,sans-serif;' + (a.prov === 'KAST' ? 'background:#DDF5F2;color:#0A5F56' : 'background:#E6EEF7;color:#1F3F66'), meta: [n ? (n === 1 ? 'بطاقة واحدة' : n === 2 ? 'بطاقتان' : n + ' بطاقات') : 'بدون بطاقات', a.rcv ? 'استلام دولار' : ''].filter(Boolean).join(' · ') + (a.st !== 'نشط' ? ' · ' + a.st : ''), cls: 'acct' + (on ? ' on' : ''), sel: on ? 'true' : 'false', go: function () { set({ acc: a.k }); } }; }),
       fields: DEFS.map(function (d) { return fld(A.k, d[0], d[1], d[2], d[3]); }), copyAllCls: CA.cls, copyAllTxt: CA.txt, copyAll: CA.go,
       rcvHas: !!R, rcvNone: !R, rcvM: R ? R.m : [], rcvFields: RDEFS.map(function (d) { return fld(A.k + 'r', d[0], d[1], d[2], d[3]); }), rcvCopyCls: RC.cls, rcvCopyTxt: RC.txt, rcvCopy: RC.go,
