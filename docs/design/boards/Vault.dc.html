@@ -45,6 +45,10 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
 .bar{display:flex;height:8px;border-radius:999px;overflow:hidden;background:#EDF1F5}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .part{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:14px;background:#F5F7FA;min-width:150px}
+.dtm{display:flex;flex-direction:column;gap:1px;white-space:nowrap}
+.dtm .d{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:#142B4A}
+.dtm .w{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12px;font-weight:500;color:#6A7A90}
+tr.cx .dtm .d,tr.cxr .dtm .d{color:#6A7A90}
 /*DS:start — Madina Design System v1 (layer موحّد، لا تعدّل داخل الصفحة)*/
 :root{--ds-navy:#142B4A;--ds-navy-2:#1C3A60;--ds-ink:#0B1626;--ds-teal:#16B8A6;--ds-teal-ink:#0A5F56;--ds-link:#0E7C70;--ds-amber:#F2B84B;--ds-bg:#F5F7FA;--ds-surface:#fff;--ds-subtle:#F8FAFC;--ds-line:#E1E6EE;--ds-line-2:#EDF1F5;--ds-field:#D3DAE5;--ds-text:#142B4A;--ds-text-2:#4A5A70;--ds-text-3:#8795A8;--ds-ok:#136A43;--ds-ok-bg:#E2F4EC;--ds-bad:#A3291D;--ds-bad-bg:#FBE7E5;--ds-warn:#7A5200;--ds-warn-bg:#FDF0D5;--ds-info:#1F3F66;--ds-info-bg:#E6EEF7;--ds-r-sm:8px;--ds-r-md:10px;--ds-r-lg:12px;--ds-r-xl:16px;--ds-f-ar:'IBM Plex Sans Arabic',Tajawal,system-ui,sans-serif;--ds-f-en:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;--ds-f-num:'IBM Plex Mono',ui-monospace,monospace}
 /* الخطوط */
@@ -171,7 +175,7 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
   <span class="nav off">التقارير والجرد<span class="tag">قريباً</span></span>
   <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid #1F4470">
     <button class="nav" type="button" style="background:transparent;border:0;font:inherit;font-size:14px;width:100%;cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>إخفاء الأرصدة</button>
-    <div style="display:flex;align-items:center;gap:12px;padding:4px 8px"><div style="width:40px;height:40px;border-radius:999px;background:#16B8A6;color:#0B1626;display:flex;align-items:center;justify-content:center;font-weight:700">أ</div><div style="flex:1"><div style="color:#fff;font-size:14px;font-weight:600">أحمد</div><div style="font-size:12px;color:#B8C4D4">المدير</div></div><a href="Login.dc.html" aria-label="تسجيل الخروج" style="color:#B8C4D4;display:inline-flex;width:44px;height:44px;align-items:center;justify-content:center;border-radius:10px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></a></div>
+    <div style="display:flex;align-items:center;gap:12px;padding:4px 8px"><div style="width:40px;height:40px;border-radius:999px;background:#16B8A6;color:#0B1626;display:flex;align-items:center;justify-content:center;font-weight:700">أ</div><div style="flex:1"><div style="color:#fff;font-size:14px;font-weight:600">أحمد</div></div><a href="Login.dc.html" aria-label="تسجيل الخروج" style="color:#B8C4D4;display:inline-flex;width:44px;height:44px;align-items:center;justify-content:center;border-radius:10px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></a></div>
   </div>
 </nav>
 
@@ -183,6 +187,7 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
       <p class="sub" style="margin:4px 0 0">رصيد الخزنة هو مجموع الحسابات التابعة لها، ولا يُحسب كرصيد مستقل</p>
     </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn" href="AddAccount.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>إضافة حساب</a>
       <a class="btn acc" href="Internal.dc.html">نقل بين الحسابات</a>
     </div>
   </header>
@@ -206,7 +211,7 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
     <div style="padding:20px 24px;display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:22px;line-height:32px;font-weight:700">الحسابات التابعة</h2><span class="pill neutral">3 حسابات</span></div>
     <div style="overflow-x:auto">
       <table class="tbl">
-        <thead><tr><th>الحساب</th><th>النوع</th><th>الرصيد</th><th>الحصة</th><th><span class="vh">إجراءات</span></th></tr></thead>
+        <thead><tr><th>الحساب</th><th>النوع</th><th>الرصيد</th><th>الحصة</th><th>آخر حركة</th><th><span class="vh">إجراءات</span></th></tr></thead>
         <tbody>
           <sc-for list="{{accounts}}" as="a" hint-placeholder-count="3">
             <tr>
@@ -214,6 +219,7 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
               <td><span class="pill info">بنك</span></td>
               <td><b class="amt" style="font-size:15px">{{a.bal}}</b></td>
               <td style="min-width:150px"><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><span style="{{a.shareStyle}}"></span></div><span class="amt cap">{{a.share}}</span></div></td>
+              <td><div class="amt" style="{{a.lastColor}}">{{a.last}}</div><div class="cap">{{a.lastWhen}}</div></td>
               <td><a href="Vault.dc.html" style="font-size:14px;font-weight:600;text-decoration:none">كشف الحساب</a></td>
             </tr>
           </sc-for>
@@ -222,10 +228,34 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
     </div>
   </section>
 
+  <section class="card" style="overflow:hidden">
+    <div style="padding:20px 24px"><h2 style="margin:0;font-size:22px;line-height:32px;font-weight:700">آخر الحركات في الخزنة</h2></div>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>التاريخ</th><th>الحساب</th><th>البيان</th><th>المبلغ</th><th>المنفّذ</th></tr></thead>
+        <tbody>
+          <sc-for list="{{moves}}" as="m" hint-placeholder-count="4">
+            <tr><td><div class="dtm"><span class="d">{{m.date}}</span><span class="w">{{m.dw}}</span></div></td><td>{{m.acc}}</td><td>{{m.desc}}</td><td><b class="amt" style="{{m.color}}">{{m.amt}}</b></td><td class="sub">{{m.by}}</td></tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+  </section>
 </main>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+var DW_TODAY = '2026-11-14';
+var DW = function (s, today) {
+  var p = String(s || '').trim().slice(0, 10);
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(p)) p = p.split('/').reverse().join('-');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(p)) return '';
+  var t = new Date((today || DW_TODAY) + 'T12:00:00'), y = new Date(t.getTime() - 864e5);
+  var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  if (p === iso(t)) return 'اليوم';
+  if (p === iso(y)) return 'أمس';
+  return ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][new Date(p + 'T12:00:00').getDay()];
+};
 class Component extends DCLogic {
   renderVals() {
     var G = 'color:#136A43', R = 'color:#A3291D';
@@ -240,7 +270,7 @@ class Component extends DCLogic {
         { date: '10/11/2026', acc: 'بنك فلسطين – أحمد', desc: 'استلام حوالة TR-1036', amt: '+3,600.00 ILS', color: G, by: 'أحمد' },
         { date: '09/11/2026', acc: 'بنك فلسطين – كرم', desc: 'تسليم حوالة TR-1033', amt: '−1,850.00 ILS', color: R, by: 'أحمد' },
         { date: '07/11/2026', acc: 'بنك فلسطين – هبة', desc: 'نقل داخلي من بنك فلسطين – كرم', amt: '+500.00 ILS', color: G, by: 'أحمد' }
-      ]
+      ].map(function (m) { return Object.assign({}, m, { dw: DW(m.date) }); })
     };
   }
 }
