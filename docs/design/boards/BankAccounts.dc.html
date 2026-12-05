@@ -476,7 +476,16 @@ tr.cx .dtm .d,tr.cxr .dtm .d{color:#6A7A90}
 <div class="xa-row">
   <sc-if value="{{supDocs}}" hint-placeholder-val="{{ true }}">
   <section class="card xa-sec" aria-label="الوثائق">
-    <div class="xa-h"><h2>الوثائق</h2><span class="{{xd.pill}}">{{xd.count}}</span></div>
+    <div class="xa-h"><div style="display:flex;align-items:center;gap:8px"><h2>الوثائق</h2><span class="{{xd.pill}}">{{xd.count}}</span></div><sc-if value="{{dnView}}" hint-placeholder-val="{{ true }}"><button type="button" class="cl2 ed" onClick="{{addDoc}}">+ إضافة وثيقة</button></sc-if></div>
+    <sc-if value="{{dnEdit}}" hint-placeholder-val="{{ false }}"><div class="xa-doc de">
+      <b style="font-size:14px;padding-top:8px">وثيقة جديدة</b>
+      <div class="er"><label class="cap">نوع الوثيقة</label><input value="{{dn.type}}" onChange="{{dn.on_type}}" placeholder="مثال: هوية، جواز سفر، عقد"></div>
+      <div class="er"><label class="cap">صاحب الوثيقة</label><input value="{{dn.who}}" onChange="{{dn.on_who}}" placeholder="مثال: أحمد"></div>
+      <div class="er"><label class="cap">تاريخ الانتهاء</label><input type="date" class="amt" value="{{dn.exp}}" onChange="{{dn.on_exp}}"></div>
+      <div class="er"><label class="cap">ملاحظة</label><input value="{{dn.note}}" onChange="{{dn.on_note}}" placeholder="اختياري"></div>
+      <sc-if value="{{dnErr}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert" style="margin-top:8px">{{dnErr}}</div></sc-if>
+      <div class="ef"><span class="cap">يُنبَّه قبل الانتهاء بـ 60 يوماً. إرفاق الملف مؤجَّل.</span><div style="display:flex;gap:8px"><button class="btn sm" type="button" onClick="{{cancelEd}}">تراجع</button><button class="btn sm pri" type="button" onClick="{{saveNewDoc}}">إضافة</button></div></div>
+    </div></sc-if>
     <sc-if value="{{xd.none}}" hint-placeholder-val="{{ false }}"><div class="xa-empty">لا توجد وثائق لهذا الحساب</div></sc-if>
     <sc-for list="{{xd.list}}" as="d" hint-placeholder-count="2">
      <sc-if value="{{d.view}}" hint-placeholder-val="{{ true }}"><div class="xa-doc"><span class="xa-ok" aria-hidden="true">✓</span><div class="xa-dt"><b style="font-size:14px;line-height:22px">{{d.title}}</b><span class="cap">{{d.meta}}</span></div><sc-if value="{{d.hasSt}}" hint-placeholder-val="{{ true }}"><span class="{{d.pill}}">{{d.st}}</span></sc-if><button type="button" class="cl2 ed" onClick="{{d.edit}}">تعديل</button></div></sc-if>
@@ -717,6 +726,15 @@ class Component extends DCLogic {
         on_type: onF('type'), on_who: onF('who'), on_exp: onF('exp'), on_note: onF('note'),
         edit: function () { set({ ed: { acc: A.k, sec: 'doc', i: i, vals: Object.assign({}, rawDocs[i]) }, saved: '' }); },
         save: function () { var nd = rawDocs.slice(); nd[i] = Object.assign({}, rawDocs[i], self.state.ed.vals); var dv = Object.assign({}, st.docsOv); dv[A.k] = nd; set({ docsOv: dv, ed: null, audit: addAudit('تعديل وثيقة', (rawDocs[i].type || '') + ' ' + (rawDocs[i].who || '')), saved: 'حُفظ تعديل الوثيقة' }); } }); });
+    var dnE = ed && ed.sec === 'docnew', dv = dnE ? ed.vals : {};
+    var onN = function (key) { return function (e) { var x = Object.assign({}, self.state.ed.vals); x[key] = e.target.value; set({ ed: Object.assign({}, self.state.ed, { vals: x, err: '' }) }); }; };
+    RV.dnView = !dnE; RV.dnEdit = dnE; RV.dnErr = dnE ? (ed.err || '') : '';
+    RV.dn = { type: dv.type || '', who: dv.who || '', exp: dv.exp || '', note: dv.note || '', on_type: onN('type'), on_who: onN('who'), on_exp: onN('exp'), on_note: onN('note') };
+    RV.addDoc = function () { set({ ed: { acc: A.k, sec: 'docnew', vals: { type: '', who: '', exp: '', note: '' } }, saved: '' }); };
+    RV.saveNewDoc = function () { var v = self.state.ed.vals, t = String(v.type || '').trim(), w = String(v.who || '').trim();
+      if (!t || !w) { set({ ed: Object.assign({}, self.state.ed, { err: 'نوع الوثيقة وصاحبها مطلوبان.' }) }); return; }
+      var nd = rawDocs.concat([{ type: t, who: w, exp: v.exp || '', note: String(v.note || '').trim() }]); var dvo = Object.assign({}, st.docsOv); dvo[A.k] = nd;
+      set({ docsOv: dvo, ed: null, audit: addAudit('إضافة وثيقة', t + ' ' + w), saved: 'أُضيفت الوثيقة' }); };
     var AU = (st.audit[A.k] || []);
     RV.audit = AU.map(function (x) { return { d: x.d.split('-').reverse().join('/'), w: DW(x.d), what: x.what, det: x.det, by: x.by }; });
     RV.noAudit = !AU.length; RV.auditCount = AU.length === 0 ? 'لا تعديلات' : AU.length === 1 ? 'تعديل واحد' : AU.length === 2 ? 'تعديلان' : AU.length + ' تعديلات';
