@@ -86,7 +86,7 @@ describe('إضافة مصروف', () => {
     });
     expect(row.account.startsWith('بنك فلسطين – ')).toBe(true);
     const statement = (await call('GET', `/api/account-currencies/${a.id}/statement`)).json();
-    expect(statement.rows).toEqual([expect.objectContaining({ title: `مصروف ${number}`, kind: 'مصروف', amount: '-340.5000', balance: '659.5000' })]);
+    expect(statement.rows).toEqual([expect.objectContaining({ title: `مصروف ${number} · البيت · كهرباء`, kind: 'مصروف', amount: '-340.5000', balance: '659.5000' })]);
     // الأرقام متتابعة ولا تتكرر
     const next = await added(a.id, '1');
     expect(Number(next.number.slice(3))).toBe(Number(number.slice(3)) + 1);
@@ -277,6 +277,12 @@ describe('إدارة البنود والأنواع', () => {
     const p = await page();
     expect(p.expenses.find((e) => e.id === id)).toMatchObject({ type: renamed, categoryId: c });
     expect(p.categories.find((x) => x.id === c)).toMatchObject({ name: newCat, uses: 1 });
+    // كشف الحساب يعرض الوصف بالأسماء الحالية، والقيد نفسه لا يخزّن اسم البند ولا النوع
+    const statement = (await call('GET', `/api/account-currencies/${a.id}/statement`)).json();
+    const number = p.expenses.find((e) => e.id === id)!.number;
+    expect(statement.rows.map((r: { title: string }) => r.title)).toEqual([`مصروف ${number} · ${newCat} · ${renamed}`]);
+    const stored = await db.owner.query<{ description: string }>("SELECT description FROM ledger_entries WHERE source_type = 'EXPENSE' AND source_id = $1", [id]);
+    expect(stored.rows).toEqual([{ description: `مصروف ${number}` }]);
     expect(message(await call('PATCH', `/api/expense-types/${t}`, { name: ' ' }))).toBe('الاسم لا يكون فارغاً.');
     expect(message(await call('PATCH', `/api/expense-categories/${c}`, { name: 'البيت' }))).toBe('البند «البيت» موجود.');
   });

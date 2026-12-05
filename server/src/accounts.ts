@@ -709,7 +709,9 @@ export function registerAccounts(app: FastifyInstance, pool: Pool): void {
     const movesQuery = () =>
       pool.query(
         `SELECT l.id, to_char(l.entry_at AT TIME ZONE 'Asia/Jerusalem', 'DD/MM/YYYY') AS date,
-                p.name || ' – ' || a.name AS account, l.description, l.amount::text AS amount, l.currency,
+                p.name || ' – ' || a.name AS account,
+                CASE WHEN e.id IS NOT NULL THEN 'مصروف ' || e.number || ' · ' || ec.name || ' · ' || et.name ELSE l.description END AS description,
+                l.amount::text AS amount, l.currency,
                 u.full_name AS by
          FROM ledger_entries l
          JOIN v_account_currency_balances b ON b.account_currency_id = l.account_currency_id
@@ -717,7 +719,10 @@ export function registerAccounts(app: FastifyInstance, pool: Pool): void {
          JOIN providers p ON p.id = a.provider_id
          -- المنفّذ: من أدخل الحركة التي ولّدت القيد
          LEFT JOIN transfers t ON l.source_type = 'TRANSFER' AND t.id = l.source_id
-         LEFT JOIN users u ON u.id = t.created_by
+         LEFT JOIN expenses e ON l.source_type = 'EXPENSE' AND e.id = l.source_id
+         LEFT JOIN expense_categories ec ON ec.id = e.category_id
+         LEFT JOIN expense_types et ON et.id = e.type_id
+         LEFT JOIN users u ON u.id = COALESCE(t.created_by, e.created_by)
          WHERE b.vault_key = $1
          ORDER BY l.entry_at DESC, l.id DESC LIMIT 20`,
         [key],
