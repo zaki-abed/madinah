@@ -137,9 +137,14 @@ export function registerAccountPages(app: FastifyInstance, pool: Pool): void {
         opening: string; debit: string; credit: string;
       }>(
         `WITH entries AS (
-           SELECT l.id, (l.entry_at AT TIME ZONE 'Asia/Jerusalem')::date AS d, l.amount, l.description, l.source_type,
+           SELECT l.id, (l.entry_at AT TIME ZONE 'Asia/Jerusalem')::date AS d, l.amount, l.source_type,
+                  -- المصروف: وصفه من المصروف نفسه وقت العرض، بأسماء البند والنوع الحالية
+                  CASE WHEN e.id IS NOT NULL THEN 'مصروف ' || e.number || ' · ' || ec.name || ' · ' || et.name ELSE l.description END AS description,
                   ac.initial_balance + sum(l.amount) OVER (ORDER BY l.entry_at, l.id) AS balance
            FROM ledger_entries l JOIN account_currencies ac ON ac.id = l.account_currency_id
+           LEFT JOIN expenses e ON l.source_type = 'EXPENSE' AND e.id = l.source_id
+           LEFT JOIN expense_categories ec ON ec.id = e.category_id
+           LEFT JOIN expense_types et ON et.id = e.type_id
            WHERE ac.id = $1
          ),
          opening AS (

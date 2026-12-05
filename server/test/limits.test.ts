@@ -162,6 +162,37 @@ describe('المستعمل من الحد', () => {
     expect((await listed(destination.accountId))!.limits.map((l) => l.used)).toEqual(['985.00', '0.00']);
   });
 
+  it('المصروف يُحسب خروجاً من الحد مثل الحوالة الصادرة، والملغى لا يُحسب', async () => {
+    const a = await account([['USD', '5000']]);
+    expect((await save(a.accountId, { state: 'has', rows: [
+      { period: 'd', direction: 'both', max: '2000' }, { period: 'm', direction: 'out', max: '50000' },
+    ] })).statusCode).toBe(200);
+    const pageData = (await api('GET', '/api/expenses')).json() as { today: string; categories: { id: string; name: string; types: { id: string; name: string }[] }[] };
+    const home = pageData.categories.find((c) => c.name === 'البيت')!;
+    const expense = (amount: string, date = pageData.today) =>
+      api('POST', '/api/expenses', { categoryId: home.id, typeId: home.types[0]!.id, date, accountCurrencyId: a.currencies.USD, amount });
+    const first = await expense('300');
+    expect(first.statusCode, first.body).toBe(201);
+    let used = await usage(a.accountId, {});
+    expect(used.DBOTH).toMatchObject({ used: '300.00', approximate: false });
+    expect(used.MOUT).toMatchObject({ used: '300.00' });
+    // مع حوالة صادرة: العداد واحد
+    const other = await account([['USD', '0']]);
+    expect((await transfer(other.currencies.USD!, '10', a.currencies.USD!, '200')).statusCode).toBe(201);
+    used = await usage(a.accountId, {});
+    expect(used.DBOTH!.used).toBe('500.00');
+    expect(used.MOUT!.used).toBe('500.00');
+    // مصروف بتاريخ أمس: خارج اليومي وداخل الشهري إن كان في الشهر نفسه
+    const yesterday = jerusalem(1).slice(0, 10);
+    expect((await expense('50', yesterday)).statusCode).toBe(201);
+    used = await usage(a.accountId, {});
+    expect(used.DBOTH!.used).toBe('500.00');
+    expect(used.MOUT!.used).toBe(yesterday.slice(0, 7) === pageData.today.slice(0, 7) ? '550.00' : '500.00');
+    // الملغى لا يُحسب
+    expect((await api('POST', `/api/expenses/${first.json().id}/cancel`, { reason: 'اختبار' })).statusCode).toBe(200);
+    expect((await usage(a.accountId, {})).DBOTH!.used).toBe('200.00');
+  });
+
   it('عملة الحد من عملات الحساب: الدولار إن وُجد، وإلا أول عملة، ولا تُقبل عملة من خارجه', async () => {
     const bank = await account([['ILS', '0'], ['USD', '0']]);
     const wallet = await account([['EGP', '0']], 'Vodafone Cash');
