@@ -74,5 +74,25 @@ tr.cx a,tr.cx td span[style*="font-weight:600"]{color:#6A7A90 !important}
 .vt{font-size:22px;line-height:30px;font-weight:600;text-align:end}
 .vault{gap:12px;padding:18px 20px}
 .vf{display:flex;flex-direction:column;gap:4px;border-top:1px solid #EDF1F5;padding-top:10px;margin-top:auto}
+/* كارد الخزائن (قرار 05/12/2026 رقم 12، من لوحة Main.dc.html المحدّثة): أيقونة العملة بلونها، المجموع،
+   دخل وخرج الشهر كشارات، شريط التوزيع، وأول 3 حسابات بأرصدتها. كارد أبيض بظل ناعم بلا حد. */
+.vault{border:0!important;box-shadow:0 1px 2px rgba(20,43,74,.05),0 6px 18px rgba(20,43,74,.06)}
+.vault:hover{box-shadow:0 0 0 2px #16B8A6,0 6px 18px rgba(20,43,74,.08)}
+.vhd{display:flex;align-items:center;gap:10px}
+.vic{flex:none;width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--k);background:color-mix(in srgb,var(--k) 14%,#fff);font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif}
+.vn{display:flex;flex-direction:column;line-height:1.3}
+.vn .vnm{font-size:16px!important;font-weight:700!important;color:#142B4A!important;line-height:22px}
+.vn .vcd{font-size:11px;font-weight:600;color:#6A7A90}
+.vt{font-size:24px!important;line-height:32px!important;font-weight:600;text-align:start!important}
+.vio{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px}
+.vio .up,.vio .dn,.vio .zr{padding:2px 9px;border-radius:999px;font-weight:600}
+.vio .up{background:#E2F4EC;color:#136A43}.vio .dn{background:#FBE7E5;color:#A3291D}.vio .zr{background:#EEF1F5;color:#8795A8}
+.vio b{font-weight:600}
+.vlist{display:flex;flex-direction:column;gap:3px}
+.vr{display:flex;align-items:center;gap:8px;font-size:12px;color:#4A5A70;min-width:0}
+.vr i{width:8px;height:8px;border-radius:3px;flex:none}
+.vr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vr b{margin-inline-start:auto;color:#142B4A;font-size:12px;font-weight:500}
+.vmore{font-size:11px}
 }
 }

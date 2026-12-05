@@ -10,11 +10,11 @@ import { KN, levelOf, limitCurrencyOf, m0, PN, type LimitAccount, type LimitsDat
 import { DashboardView } from './DashboardView';
 
 // «لوحة التحكم» (لوحة Main.dc.html). المنطق منقول من منطق اللوحة بنفس الأسماء. قراءة فقط.
-// قرارات 05/12/2026: كرت خزنة USDT يعرض مجموع ما في المنصات فقط · صافي رأس المال بلا «التغير مقارنة بأول الشهر»
+// قرارات 05/12/2026: كارد الخزائن بالشكل الجديد (القرار 12)، وخزنة USDT بالكارد نفسه بلا تكلفة ولا متوسط · صافي رأس المال بلا «التغير مقارنة بأول الشهر»
 // · PayPal سطر مستقل برقم واحد تقريبي بالدولار · «أرباح الشهر» من خانة الربح في الحوالات، للمعلومة.
 // قسم «حوالات اليوم» مخفي في اللوحة نفسها، فلا يُعرض.
 
-interface VaultAccount { provider: string; name: string; balance: string | null }
+interface VaultAccount { provider: string; name: string; balance: string | null; approx?: boolean }
 interface Vault {
   key: string; name: string; code: string; total: string | null; converted: boolean; approx: boolean; ratesAt: string | null;
   totals: { currency: string; total: string }[];
@@ -30,9 +30,12 @@ interface DashData {
 }
 
 const COLORS = ['#142B4A', '#16B8A6', '#7FA3C9', '#F2B84B', '#0E7C70', '#B9E9E3', '#9FB0C6'];
+/** رمز العملة ولونه في أيقونة كارد الخزنة (قرار 05/12/2026 رقم 12). PayPal: «P» أزرق. */
+const CUR: Record<string, [sym: string, tone: string]> = {
+  ILS: ['₪', '#16B8A6'], USD: ['$', '#1F9D6A'], USDT: ['₮', '#E0A12B'], EGP: ['ج.م', '#C0563F'], JOD: ['د.أ', '#B7791F'], EUR: ['€', '#3D6FB6'],
+};
 const fmt = (value: string | null) => formatAmount(value ?? '0');
 const isZero = (value: string | null) => Number(value ?? '0') === 0;
-const countText = (n: number) => (n === 0 ? 'لا حسابات' : n === 1 ? 'حساب واحد' : n === 2 ? 'حسابان' : n <= 10 ? `${n} حسابات` : `${n} حساباً`);
 
 /** أجزاء شريط توزيع رصيد الخزنة على حساباتها (النسب للعرض فقط، ومجموعها 100.0%). */
 function share(code: string, accounts: VaultAccount[]) {
@@ -46,17 +49,9 @@ function share(code: string, accounts: VaultAccount[]) {
   const parts = shown.map((a, i) => {
     const pct = `${(floor[i]! / 10).toFixed(1)}%`;
     const color = COLORS[i % COLORS.length]!;
-    return { name: a.name, bal: `${fmt(a.balance)} ${code}`, pct, aria: `${a.name}، ${fmt(a.balance)} ${code}، ${pct}`, style: { flex: `${a.bal} 1 0`, background: color, color } };
+    return { name: a.name, bal: `${fmt(a.balance)} ${code}`, amt: `${a.approx ? '≈ ' : ''}${fmt(a.balance)}`, pct, color, aria: `${a.name}، ${fmt(a.balance)} ${code}، ${pct}`, style: { flex: `${a.bal} 1 0`, background: color, color } };
   });
   return { parts, hasBal: true, noBal: false };
-}
-
-/** أسماء الجهات التي لها حسابات في الخزنة. */
-const providersText = (accounts: VaultAccount[]) => [...new Set(accounts.map((a) => a.provider))].join(' · ');
-/** «جهة واحدة / جهتان / 4 جهات». */
-function providersCount(accounts: VaultAccount[]) {
-  const n = new Set(accounts.map((a) => a.provider)).size;
-  return n === 1 ? 'جهة واحدة' : n === 2 ? 'جهتان' : n <= 10 ? `${n} جهات` : `${n} جهة`;
 }
 
 export function Dashboard() {
@@ -79,31 +74,30 @@ export function Dashboard() {
   // ───────────── الخزائن ─────────────
   const vaultVm = (v: Vault) => {
     const mark = v.approx ? '≈ ' : '';
-    const flow = (value: string | null, sign: string) => {
-      if (value === null) return { txt: '—', color: '#8795A8' };
-      if (isZero(value)) return { txt: '0.00', color: '#8795A8' };
-      return { txt: `${v.month.approx ? '≈ ' : ''}${sign}${fmt(value.replace(/^-/, ''))}`, color: sign === '+' ? '#136A43' : '#A3291D' };
+    // شارة دخل أو خرج الشهر: القيمة المطلقة، ورمادية إذا كانت صفراً أو بلا أسعار تحويل
+    const flow = (value: string | null, cls: string) => {
+      if (value === null) return { abs: '—', cls: 'zr' };
+      if (isZero(value)) return { abs: '0.00', cls: 'zr' };
+      return { abs: `${v.month.approx ? '≈ ' : ''}${fmt(value.replace(/^-/, ''))}`, cls };
     };
-    const inF = flow(v.month.in, '+');
-    const outF = flow(v.month.out, '−');
+    const inF = flow(v.month.in, 'up');
+    const outF = flow(v.month.out, 'dn');
     const total = v.converted
       ? `${mark}${fmt(v.total)} ${v.code}`
       : v.totals.map((t) => `${fmt(t.total)} ${t.currency}`).join(' · ') || `0.00 ${v.code}`;
-    const sub = v.accounts.length
-      ? (v.key === 'PAYPAL'
-          ? `${countText(v.accounts.length)}${v.approx && v.ratesAt ? ` · سعر تقريبي من الإنترنت · آخر تحديث ${v.ratesAt}` : ''}`
-          : `${countText(v.accounts.length)} · ${providersCount(v.accounts)}`)
-      : 'لا حسابات في هذه الخزنة';
+    const [sym, tone] = v.key === 'PAYPAL' ? ['P', '#2F5EA8'] : (CUR[v.code] ?? ['¤', '#6E86A8']);
+    const bars = share(v.code, v.accounts);
+    const rest = bars.parts.length - 3;
     return {
-      key: v.key, name: v.name, code: v.code, href: `/vaults/${v.key}`, total, sub,
-      ...share(v.code, v.accounts),
-      in: inF.txt, out: outF.txt, inC: { color: inF.color }, outC: { color: outF.color },
-      providers: providersText(v.accounts) || '—', countTxt: countText(v.accounts.length),
+      key: v.key, name: v.name, code: v.code, href: `/vaults/${v.key}`, total,
+      sym, icStyle: { ['--k' as any]: tone, ...(sym.length > 1 ? { fontSize: '13px' } : {}) },
+      ...bars,
+      inAbs: inF.abs, inCls: inF.cls, outAbs: outF.abs, outCls: outF.cls,
+      top: bars.parts.slice(0, 3).map((p) => ({ name: p.name, amt: p.amt, dot: { background: p.color } })),
+      hasMore: rest > 0, more: rest === 1 ? 'وحساب آخر' : rest === 2 ? 'وحسابان آخران' : rest <= 10 ? `و${rest} حسابات أخرى` : `و${rest} حساباً آخر`,
     };
   };
-  const all = (data?.vaults ?? []).map(vaultVm);
-  const usdt = all.find((v) => v.key === 'USDT') ?? { total: '0.00 USDT', parts: [], hasBal: false, noBal: true, providers: '—', countTxt: countText(0) };
-  const vaults = all.filter((v) => v.key !== 'USDT');
+  const vaults = (data?.vaults ?? []).map(vaultVm);
 
   // ───────────── حدود الحسابات: الأقرب للحد أولاً ─────────────
   const pctOf = (l: { used: string; max: string | null }) => (l.max === null || Number(l.max) <= 0 ? 0 : (Number(l.used) / Number(l.max)) * 100);
@@ -171,7 +165,7 @@ export function Dashboard() {
     pageErr,
     greeting: `${hour < 12 ? 'صباح الخير' : 'مساء الخير'}${user ? `، ${user.fullName}` : ''}`,
     dateText,
-    usdt, vaults,
+    vaults,
     platChips, limAccs: (limAll ? LF : LF.slice(0, 5)).map(limRow), limEmpty: !!limits && !LF.length,
     limMore: LF.length > 5, limMoreText: limAll ? 'عرض أقل' : `عرض كل الحسابات (${LF.length})`, toggleLims: () => setLimAll((v) => !v),
     capital, pp,
