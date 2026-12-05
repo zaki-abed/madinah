@@ -354,7 +354,7 @@ class Component extends DCLogic {
       curChips: [chip('cur', 'all', 'الكل')].concat(ORDER.map(function (k) { return chip('cur', k, k); })),
       ageChips: [chip('age', 'all', 'الكل'), chip('age', '30', 'أكثر من 30 يوماً'), chip('age', '60', 'أكثر من 60 يوماً')], noRows: !rows.length,
       showPaid: st.showPaid, togglePaid: function () { set({ showPaid: !st.showPaid }); },
-      rows: rows, countText: rows.length + ' من ' + st.list.length + ' زبائن' + (st.showPaid ? '' : ' · المسدَّدين مخفيين'),
+      rows: rows, countText: rows.length + ' من ' + st.list.length + ' زبائن' + (st.showPaid ? '' : ' · المسدَّدون مخفيون'),
       isAdd: st.modal, hasErr: !!st.err, err: st.err,
       openAdd: function () { set({ modal: true, err: '', fName: '', fPhone: '', fWork: '', fAddr: '' }); },
       close: function () { set({ modal: false, err: '' }); },

@@ -238,7 +238,7 @@ tr.cx .dtm .d,tr.cxr .dtm .d{color:#6A7A90}
     </div>
   </header>
 
-  <sc-if value="{{isUsdt}}" hint-placeholder-val="{{ true }}"><div class="anote"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:3px"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>حوالات USDT مقابل USDT لا تدخل في المتوسط، وربحها يُسجَّل من خانة «الربح» في الحوالة ويذهب إلى صندوق ربح USDT.</span></div></sc-if>
+  <sc-if value="{{isUsdt}}" hint-placeholder-val="{{ true }}"><div class="anote"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:3px"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>حوالات USDT مقابل USDT لا تدخل في المتوسط، وربحها يُسجَّل في خانة «الربح» داخل الحوالة للمعلومة.</span></div></sc-if>
   <section class="stats" aria-label="ملخص المتوسط">
     <div class="st"><span class="sub" style="font-size:14px;font-weight:600">الرصيد المتبقي</span><span class="v">{{balance}}</span><span class="cap" style="text-align:end">{{unit}} · مجموع الشراء ناقص البيع</span></div>
     <div class="st"><span style="font-size:14px;font-weight:600;color:#0E7C70">متوسط التكلفة</span><span class="v" style="color:#0E7C70">{{avg}}</span><span class="cap" style="text-align:end">مرجّح حسب الكمية · يتغيّر مع الشراء فقط</span></div>
