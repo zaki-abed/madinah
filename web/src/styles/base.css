@@ -2,3 +2,6 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#F5F7FA;font-family:'IBM Plex Sans Arabic',Tajawal,system-ui,sans-serif;color:#142B4A}
 a{color:#0E7C70}a:hover{color:#0A5F56}
+/* العنوان الكبير داخل الصفحة (اسم المكتب)، من طبقة نظام التصميم في اللوحات. هنا في طبقة board لأن قاعدة ‎.main h2 في ds
+   بـ !important، والقواعد المهمّة تغلب فيها الطبقة الأسبق. */
+.main h2.h-xl{font-size:22px!important;line-height:32px!important}

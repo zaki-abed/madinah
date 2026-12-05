@@ -25,6 +25,7 @@ export function TransfersListView({ vm }: { vm: any }) {
   <section className="hero" aria-label="ملخص اليوم">
     <div className="hs"><span className="hl">حركات اليوم</span><b className="amt">{tCount}</b><span className="hn">{tSplit} · {tCountNote}</span></div>
     <div className="hs"><span className="hl">الربح الصافي اليوم · <span className="en">USDT</span></span><b className="amt hp">{tProfit}</b><span className="hn">{tProfitN}{tProfitMore && (<> · <span className="amt">{tProfitMore}</span></>)}</span></div>
+    <span className="hero-x" aria-hidden="true"></span>
   </section>
 
   <section className="card" style={{ overflow: 'hidden' }} aria-label="سجل الحركات">

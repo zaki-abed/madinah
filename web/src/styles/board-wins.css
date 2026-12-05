@@ -1,0 +1,15 @@
+/* قواعد من لوحات التصميم تغلب فيها قاعدةُ الصفحة قاعدةَ نظام التصميم بدقّتها (specificity).
+   في النظام طبقة ds تغلب طبقة board دائماً، فتُعاد هذه القواعد هنا في طبقة بعدها.
+   ملف واحد لكل الشاشات: لا تُكرَّر في أنماط الصفحات. */
+/* الزر التركوازي يغمق عند المرور */
+.btn.acc:hover:not(:disabled){background:#13A595;border-color:#13A595;color:#0B1626}
+/* السطر الملغى يحتفظ بلونه عند المرور */
+.tbl tbody tr.cx:hover td,.bst tbody tr.cx:hover td{background:#FCF8F7}
+/* جداول القوائم المحدَّدة */
+.tbl.bd th,.tbl.bd td{padding:7px 12px}
+/* شارة الحالة الصغيرة داخل زر الحساب */
+.xa-acc .pill{height:20px;font-size:11px;padding:0 8px}
+@media (max-width:860px){
+  .xa-seg{flex-wrap:wrap;max-width:100%}
+  .tb,.tb-f,.tb-a{flex-wrap:wrap}
+}
