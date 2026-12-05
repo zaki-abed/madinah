@@ -106,8 +106,9 @@ tr.cx a,tr.cx td span[style*="font-weight:600"]{color:#6A7A90 !important}
 .vn .vnm{font-size:16px!important;font-weight:700!important;color:#142B4A!important;line-height:22px}
 .vn .vcd{font-size:11px;font-weight:600;color:#6A7A90}
 .vt{font-size:24px!important;line-height:32px!important;font-weight:600;text-align:start!important}
-.vio{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px}
-.vio .up,.vio .dn,.vio .zr{padding:2px 9px;border-radius:999px;font-weight:600}
+.vio{display:flex;align-items:center;flex-wrap:nowrap;gap:5px;font-size:12px;white-space:nowrap}
+.vio .vml{margin-inline-end:2px}
+.vio .up,.vio .dn,.vio .zr{padding:2px 8px;border-radius:999px;font-weight:600}
 .vio .up{background:#E2F4EC;color:#136A43}.vio .dn{background:#FBE7E5;color:#A3291D}.vio .zr{background:#EEF1F5;color:#8795A8}
 .vio b{font-weight:600}
 .vlist{display:flex;flex-direction:column;gap:3px}
@@ -236,9 +237,9 @@ tr.cx a,tr.cx td span[style*="font-weight:600"]{color:#6A7A90 !important}
   <section aria-label="الخزائن" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px">
     <sc-for list="{{vaults}}" as="v" hint-placeholder-count="6">
       <a class="card vault" href="{{v.href}}">
-        <div class="vhd"><span class="vic" style="{{v.icStyle}}">{{v.sym}}</span><div class="vn"><span class="vnm">{{v.name}}</span><span class="vcd en">{{v.code}}</span></div></div>
+        <div class="vhd"><span class="vic" style="{{v.icStyle}}">{{v.sym}}</span><div class="vn"><span class="vnm">{{v.name}}</span></div></div>
         <div class="amt vt">{{v.total}}</div>
-        <div class="vio"><span class="{{v.inCls}}">↑ <b class="amt">{{v.inAbs}}</b></span><span class="{{v.outCls}}">↓ <b class="amt">{{v.outAbs}}</b></span><span class="cap">هذا الشهر</span></div>
+        <div class="vio"><span class="cap vml">الشهر</span><span class="{{v.inCls}}">↑ <b class="amt">{{v.inAbs}}</b></span><span class="{{v.outCls}}">↓ <b class="amt">{{v.outAbs}}</b></span></div>
         <sc-if value="{{v.hasBal}}" hint-placeholder-val="{{ true }}"><div class="sbar" role="list" aria-label="توزيع الرصيد على الحسابات"><sc-for list="{{v.parts}}" as="p" hint-placeholder-count="3"><span class="seg" role="listitem" tabindex="0" style="{{p.style}}" aria-label="{{p.aria}}"><span class="tip"><b>{{p.name}}</b><span class="amt">{{p.bal}}</span><span>{{p.pct}} من الخزنة</span></span></span></sc-for></div>
           <div class="vlist"><sc-for list="{{v.top}}" as="p" hint-placeholder-count="3"><div class="vr"><i style="{{p.dot}}"></i><span>{{p.name}}</span><b class="amt">{{p.amt}}</b></div></sc-for><sc-if value="{{v.hasMore}}" hint-placeholder-val="{{ false }}"><span class="cap vmore">{{v.more}}</span></sc-if></div></sc-if>
         <sc-if value="{{v.noBal}}" hint-placeholder-val="{{ false }}"><div class="sbar empty" aria-hidden="true"></div><span class="cap">لا يوجد رصيد في حسابات هذه الخزنة</span></sc-if>
