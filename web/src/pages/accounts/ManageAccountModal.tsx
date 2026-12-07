@@ -178,7 +178,7 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
               />
             </label>
 
-            {current.type !== 'CARD_APP' ? (
+            {current.currencies.length > 0 || account.currencies.length > 0 ? (
               <div className="f">
                 <span>العملات في الحساب</span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>

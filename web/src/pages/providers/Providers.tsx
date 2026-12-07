@@ -192,7 +192,7 @@ export function Providers() {
       setM({ ...m, type: e.target.value as SectionId, curs: [] });
       setErr('');
     },
-    mNoCurs: !!m && allowedOf(m.type).length === 0, curOpts, hasLocked: curOpts.some((o) => o.locked),
+    mNoCurs: !!m && m.type === 'cards', curOpts, hasLocked: curOpts.some((o) => o.locked),
     err, close, save, confirm,
     cOpen: !!confirmText, cTitle: confirmText?.[0] ?? '', cText: confirmText?.[1] ?? '', cBtn: confirmText?.[2] ?? '', cBtnCls: confirmText?.[3] ?? 'btn',
   };

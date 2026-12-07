@@ -52,7 +52,8 @@ describe('قوالب الحقول المشتركة', () => {
   it('مستويات الأقسام حسب الجهة', () => {
     // القرار 27أ (05/12/2026): النموذج قسمان فقط، بلا وثائق ولا ملاحظات ولا حدود ولا بطاقات
     expect(SECTIONS.map((x) => x.title)).toEqual(['بيانات الحساب', 'العملات والأرصدة']);
-    expect(sectionLevel(TEMPLATES.cardapp, 'curs')).toBe('na');
+    // القرار 31: تطبيقات البطاقات لها قسم «العملات والأرصدة» مثل غيرها
+    expect(sectionLevel(TEMPLATES.cardapp, 'curs')).toBe('core');
     expect(sectionLevel(TEMPLATES.vf, 'curs')).toBe('core');
     expect(sectionLevel(TEMPLATES.plw, 'ident')).toBe('core');
   });
@@ -169,17 +170,19 @@ describe('إضافة حساب جديد', () => {
     expect(again.json().error.message).toBe('يوجد حساب بنفس الاسم في بنك فلسطين. لا يمكن تكرار الحساب.');
   });
 
-  it('تطبيق بطاقات: بلا عملات', async () => {
+  it('تطبيق بطاقات: بعملاته وأرصدته الافتتاحية (القرار 31)، ومن عملات جهته فقط', async () => {
+    const kast = await providerId(db, 'KAST');
+    const details = { email: 'zaki.cards@example.com', holder: 'Zaki', rcvM: ['ACH'], rBank: 'SSB Bank', rRouting: '043087080' };
     const response = await post('/api/accounts', {
-      providerId: await providerId(db, 'KAST'),
-      name: unique('حساب زكي'),
-      responsibleId: staff,
-      details: { email: 'zaki.cards@example.com', holder: 'Zaki', rcvM: ['ACH'], rBank: 'SSB Bank', rRouting: '043087080' },
+      providerId: kast, name: unique('حساب زكي'), responsibleId: staff, details,
+      currencies: [{ currency: 'USD', initialBalance: '150' }, { currency: 'USDT' }],
     });
     expect(response.statusCode).toBe(201);
-    expect(response.json().openings).toEqual([]);
-    expect(await issuesOf({ providerId: await providerId(db, 'KAST'), name: 'x', responsibleId: staff, details: { email: 'a@b.co', holder: 'Z' }, currencies: [{ currency: 'USD' }] })).toEqual([
-      'العملة USD غير متاحة لحسابات KAST',
+    expect(response.json().openings).toEqual([{ currency: 'USD', initialBalance: '150' }, { currency: 'USDT', initialBalance: '0' }]);
+    expect(await issuesOf({ providerId: kast, name: 'x', responsibleId: staff, details: { email: 'a@b.co', holder: 'Z' } })).toEqual(['اختر عملة واحدة على الأقل']);
+    // اليورو من عملات النوع لكنه ليس من عملات KAST
+    expect(await issuesOf({ providerId: kast, name: 'x', responsibleId: staff, details: { email: 'a@b.co', holder: 'Z' }, currencies: [{ currency: 'EUR' }] })).toEqual([
+      'العملة EUR غير متاحة لحسابات KAST',
     ]);
   });
 
@@ -215,8 +218,9 @@ describe('جهة جديدة من النموذج', () => {
     expect(await messages({ name: unique('Wise'), type: 'PAYMENT_PLATFORM', currencies: ['GBP'] })).toBe('عملة غير مسموحة لهذا النوع من الجهات.');
     expect(await messages({ name: unique('Bank'), type: 'BANK', currencies: ['USDT'] })).toBe('عملة غير مسموحة لهذا النوع من الجهات.');
 
-    const cards = await post('/api/providers', { name: unique('Bitget Card'), type: 'CARD_APP', currencies: ['USD'] });
-    expect(cards.json().provider.currencies).toEqual([]);
+    const cards = await post('/api/providers', { name: unique('Bitget Card'), type: 'CARD_APP', currencies: ['USDT', 'USD'] });
+    expect(cards.json().provider.currencies).toEqual(['USD', 'USDT']);
+    expect(await messages({ name: unique('Card'), type: 'CARD_APP', currencies: ['ILS'] })).toBe('عملة غير مسموحة لهذا النوع من الجهات.');
   });
 });
 

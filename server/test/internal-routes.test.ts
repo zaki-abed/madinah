@@ -123,12 +123,29 @@ describe('مسارات النقل الداخلي', () => {
     await refused('بنك فلسطين', 'PayPal', 'USD');
   });
 
-  it('5. تطبيقات البطاقات (KAST و nsave): لا مسار لها في الجدول', async () => {
+  it('5. PayPal: لا مسار بين حساباته ولا مع غير تطبيقات البطاقات', async () => {
     const rows = await db.app.query(
-      `SELECT 1 FROM internal_transfer_routes r JOIN providers p ON p.id IN (r.from_provider_id, r.to_provider_id)
-       WHERE p.type IN ('CARD_APP', 'PAYPAL')`,
+      `SELECT 1 FROM internal_transfer_routes r
+       JOIN providers f ON f.id = r.from_provider_id JOIN providers t ON t.id = r.to_provider_id
+       WHERE 'PAYPAL' IN (f.type, t.type) AND 'CARD_APP' NOT IN (f.type, t.type)`,
     );
     expect(rows.rowCount).toBe(0);
+  });
+
+  it('5ب. تطبيقات البطاقات (القرار 31): نقل داخلي مع كل جهة بالاتجاهين، وبينها وداخلها، وبنفس العملة', async () => {
+    CURRENCY.KAST = 'USDT';
+    CURRENCY.nsave = 'USDT';
+    await allowed('Binance', 'KAST');
+    await allowed('KAST', 'Binance');
+    await allowed('KAST', 'nsave');
+    await allowed('KAST', 'KAST');
+    // PayPal ← تطبيق البطاقات بالدولار، والعكس
+    const [paypal, kast] = [await account('PayPal', 'USD'), await account('KAST', 'USD')];
+    expect((await move(paypal, kast)).statusCode).toBe(201);
+    expect((await move(kast, paypal)).statusCode).toBe(201);
+    // عملة مختلفة مرفوضة كما في أي نقل داخلي
+    const [usd, usdt] = [await account('KAST', 'USD'), await account('KAST', 'USDT')];
+    expect((await move(usd, usdt)).statusCode).toBe(400);
   });
 
   it('6. أي مسار آخر ممنوع', async () => {
@@ -142,16 +159,24 @@ describe('مسارات النقل الداخلي', () => {
     await refused('Binance', name);
   });
 
-  it('الجهة الجديدة تأخذ مسار «داخل الجهة نفسها» تلقائياً، إلا تطبيقات البطاقات', async () => {
+  it('الجهة الجديدة تأخذ مسار «داخل الجهة نفسها» ومسارات تطبيقات البطاقات تلقائياً', async () => {
     const bankName = unique('بنك');
     await app.inject({ method: 'POST', url: '/api/providers', cookies, payload: { name: bankName, type: 'BANK', currencies: ['ILS'] } });
     CURRENCY[bankName] = 'ILS';
     await allowed(bankName, bankName);
 
     const cardName = unique('بطاقات');
-    const created = await app.inject({ method: 'POST', url: '/api/providers', cookies, payload: { name: cardName, type: 'CARD_APP', currencies: [] } });
-    const routes = await db.app.query('SELECT 1 FROM internal_transfer_routes WHERE from_provider_id = $1', [created.json().provider.id]);
-    expect(routes.rowCount).toBe(0);
+    await app.inject({ method: 'POST', url: '/api/providers', cookies, payload: { name: cardName, type: 'CARD_APP', currencies: ['USD', 'USDT'] } });
+    CURRENCY[cardName] = 'USDT';
+    await allowed(cardName, cardName);
+    await allowed(cardName, 'Bybit');
+    await allowed('Bybit', cardName);
+    // والجهة الجديدة من نوع آخر تأخذ مسارها مع تطبيقات البطاقات
+    const platform = unique('منصة');
+    await app.inject({ method: 'POST', url: '/api/providers', cookies, payload: { name: platform, type: 'USDT_PLATFORM', currencies: ['USDT'] } });
+    CURRENCY[platform] = 'USDT';
+    await allowed(platform, 'KAST');
+    await allowed('nsave', platform);
   });
 
   it('التطبيق يقرأ المسارات ولا يعدّلها', async () => {

@@ -56,7 +56,7 @@ const TYPE_CURRENCIES: Record<AccountType, string[]> = {
   USDT_PLATFORM: ['USDT'],
   EG_WALLET: ['EGP'],
   PS_WALLET: ['ILS', 'USD', 'JOD'],
-  CARD_APP: [],
+  CARD_APP: ['USD', 'EUR', 'USDT'],
 };
 
 /** يرتّب العملات المختارة بترتيب نوعها، ويرفض ما ليس من عملاته. */
@@ -277,7 +277,8 @@ export function registerAccounts(app: FastifyInstance, pool: Pool): void {
                 count(*)::int AS count,
                 json_agg(json_build_object('name', label, 'status', status, 'balance', balance::text)
                          ORDER BY rank) FILTER (WHERE rank <= 4) AS top
-         FROM ranked WHERE vault_key <> 'PAYPAL' GROUP BY vault_key`,
+         -- خزنة PayPal تُحمَّل وحدها، وحسابات تطبيقات البطاقات خارج كل الخزائن (القرار 31)
+         FROM ranked WHERE vault_key NOT IN ('PAYPAL', 'CARD_APP') GROUP BY vault_key`,
       ),
       pool.query('SELECT code, name_ar AS "nameAr" FROM currencies WHERE allows_accounts ORDER BY code'),
       loadPaypalVault(pool),
@@ -450,8 +451,7 @@ export function registerAccounts(app: FastifyInstance, pool: Pool): void {
     if (TYPE_CURRENCIES[input.type].length > 0 && input.currencies.length === 0) {
       throw new InputError('اختر عملة واحدة على الأقل.');
     }
-    // تطبيقات البطاقات بلا عملات ولا أرصدة
-    return input.type === 'CARD_APP' ? [] : orderCurrencies(input.type, input.currencies);
+    return orderCurrencies(input.type, input.currencies);
   }
 
   app.post('/api/providers', { preHandler: requireAuth }, async (request, reply) => {

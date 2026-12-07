@@ -51,7 +51,7 @@ const CATEGORY_SINGULAR: Record<CategoryId, string> = {
   bank: 'بنك', pay: 'منصة دفع وتحويل', cards: 'تطبيق بطاقات', crypto: 'منصة USDT', wallet: 'محفظة مصرية', palwallet: 'محفظة فلسطينية',
 };
 const DEFAULT_CURRENCIES: Record<TemplateKey, string[]> = {
-  bank: ['ILS', 'USD'], paypal: ['USD'], emi: ['USD', 'EUR'], cardapp: [], crypto: ['USDT'], vf: ['EGP'], ip: ['EGP'], plw: ['ILS', 'USD'],
+  bank: ['ILS', 'USD'], paypal: ['USD'], emi: ['USD', 'EUR'], cardapp: ['USD'], crypto: ['USDT'], vf: ['EGP'], ip: ['EGP'], plw: ['ILS', 'USD'],
 };
 const SHORT: Partial<Record<SectionId, string>> = { curs: 'عملات', ident: 'بيانات' };
 const LEVEL: Record<string, [string, string]> = {
@@ -222,7 +222,7 @@ export function useAddAccount(initialProviderId: string | null) {
       const bad = raw.trim() !== '' && !isNumber(raw);
       if (bad) issues.push({ sec: 'curs', label: `الرصيد الافتتاحي ${c} ليس رقماً` });
       return {
-        cur: c, name: CURRENCY_NAME[c] ?? c, val: raw, aria: `الرصيد الافتتاحي ${c}`, err: 'اكتب رقماً فقط', hasErr: bad, date: st.openD[c] || today(),
+        cur: c, name: (CURRENCY_NAME[c] ?? c) + (T.curSuffix ?? ''), val: raw, aria: `الرصيد الافتتاحي ${c}`, err: 'اكتب رقماً فقط', hasErr: bad, date: st.openD[c] || today(),
         on: (e: { target: { value: string } }) => set({ open: { ...st.open, [c]: e.target.value } }),
         onDate: (e: { target: { value: string } }) => set({ openD: { ...st.openD, [c]: e.target.value } }),
       };
@@ -536,6 +536,7 @@ export function useAddAccount(initialProviderId: string | null) {
       return { label: c, cls: chip(on), pressed: on ? 'true' : 'false', go: () => (setPm((current) => (current ? { ...current, curs: on ? current.curs.filter((x) => x !== c) : [...current.curs, c] } : current)), setPmErr('')) };
     }),
     pmNoCurs: pm?.cat === 'cards',
+    cursNote: T?.cursNote ?? 'الرصيد الافتتاحي يظهر كأول سطر في كشف الحساب، ويُحسب ضمن خزنة العملة نفسها في «الحسابات والخزائن».',
     pmSave,
   };
   return vm;

@@ -24,7 +24,7 @@ interface Vault {
 interface DashData {
   today: string;
   vaults: Vault[];
-  capital: { currency: string; name: string; acc: string; plus: string; minus: string; net: string }[];
+  capital: { currency: string; name: string; acc: string; cards: string; plus: string; minus: string; net: string }[];
   paypalCapital: { total: string | null; converted: boolean; approx: boolean; ratesAt: string | null; totals: { currency: string; total: string }[]; count: number };
   profits: { USDT: string; USD: string };
 }
@@ -141,6 +141,7 @@ export function Dashboard() {
   // ───────────── صافي رأس المال وأرباح الشهر ─────────────
   const capital = (data?.capital ?? []).map((c) => ({
     name: c.name, cur: c.currency, net: fmt(c.net), acc: fmt(c.acc),
+    hasCa: !isZero(c.cards), ca: `+${fmt(c.cards)}`, caC: { color: '#136A43' },
     plus: isZero(c.plus) ? '0.00' : `+${fmt(c.plus)}`, minus: isZero(c.minus) ? '0.00' : `−${fmt(c.minus)}`,
     plusC: { color: isZero(c.plus) ? '#8795A8' : '#136A43' }, minusC: { color: isZero(c.minus) ? '#8795A8' : '#A3291D' },
   }));

@@ -38,13 +38,14 @@ export function registerDashboard(app: FastifyInstance, pool: Pool): void {
   app.get('/api/dashboard', { preHandler: requireAuth }, async () => {
     const [today, accounts, flows, capital, profits, paypal] = await Promise.all([
       pool.query<{ today: string }>("SELECT (now() AT TIME ZONE 'Asia/Jerusalem')::date::text AS today"),
-      // حسابات كل خزنة بأرصدتها (بلا PayPal: خزنته تُحمَّل وحدها بمجموع تقريبي بالدولار)
+      // حسابات كل خزنة بأرصدتها (بلا PayPal: خزنته تُحمَّل وحدها بمجموع تقريبي بالدولار،
+      // وبلا تطبيقات البطاقات: أرصدتها خارج كل الخزائن، القرار 31)
       pool.query<{ key: string; provider: string; name: string; balance: string }>(
         `SELECT b.vault_key AS key, p.name AS provider, p.name || ' – ' || a.name AS name, b.balance::text AS balance
          FROM v_account_currency_balances b
          JOIN accounts a ON a.id = b.account_id
          JOIN providers p ON p.id = a.provider_id
-         WHERE b.vault_key <> 'PAYPAL'
+         WHERE b.vault_key NOT IN ('PAYPAL', 'CARD_APP')
          ORDER BY b.balance DESC, p.name, a.name`,
       ),
       // دخل وخرج الشهر لكل خزنة من قيود الحسابات. النقل الداخلي يبقى داخل الخزنة نفسها،
@@ -53,7 +54,7 @@ export function registerDashboard(app: FastifyInstance, pool: Pool): void {
       pool.query<{ key: string; in: string | null; out: string | null; approx: boolean; converted: boolean }>(
         `WITH rates AS (SELECT DISTINCT ON (currency) currency, usd_rate FROM exchange_rates ORDER BY currency, rate_date DESC),
          m AS (
-           SELECT CASE WHEN p.type = 'PAYPAL' THEN 'PAYPAL' ELSE ac.currency END AS key,
+           SELECT CASE WHEN p.type = 'PAYPAL' THEN 'PAYPAL' WHEN p.type = 'CARD_APP' THEN 'CARD_APP' ELSE ac.currency END AS key,
                   CASE WHEN p.type <> 'PAYPAL' OR ac.currency = 'USD' THEN l.amount ELSE l.amount * r.usd_rate END AS v,
                   (p.type = 'PAYPAL' AND ac.currency <> 'USD') AS foreign_cur,
                   COALESCE(t.type = 'INTERNAL', false) AS internal
@@ -72,11 +73,15 @@ export function registerDashboard(app: FastifyInstance, pool: Pool): void {
                 bool_and(v IS NOT NULL) AS converted
          FROM m GROUP BY key`,
       ),
-      // رأس المال لكل عملة: أرصدة الحسابات (بلا PayPal) + ديون الزبائن + ما على المكاتب − ما للمكاتب
-      pool.query<{ currency: string; acc: string; plus: string; minus: string; net: string }>(
+      // رأس المال لكل عملة: أرصدة الحسابات (بلا PayPal) + أرصدة تطبيقات البطاقات + ديون الزبائن + ما على المكاتب − ما للمكاتب.
+      // تطبيقات البطاقات خارج الخزائن لكنها من رأس المال بسطر مستقل (القرار 31)، فلا ينقص عند شحنها.
+      pool.query<{ currency: string; acc: string; cards: string; plus: string; minus: string; net: string }>(
         `WITH acc AS (
            SELECT currency, sum(balance) AS total FROM v_account_currency_balances
-           WHERE vault_key <> 'PAYPAL' GROUP BY currency
+           WHERE vault_key NOT IN ('PAYPAL', 'CARD_APP') GROUP BY currency
+         ), cards AS (
+           SELECT currency, sum(balance) AS total FROM v_account_currency_balances
+           WHERE vault_key = 'CARD_APP' GROUP BY currency
          ), cust AS (
            SELECT currency, sum(balance) AS total FROM v_customer_balances GROUP BY currency
          ), off AS (
@@ -86,11 +91,13 @@ export function registerDashboard(app: FastifyInstance, pool: Pool): void {
          )
          SELECT c.code AS currency,
                 round(COALESCE(acc.total, 0), 2)::text AS acc,
+                round(COALESCE(cards.total, 0), 2)::text AS cards,
                 round(COALESCE(cust.total, 0) + COALESCE(off.owed_to_us, 0), 2)::text AS plus,
                 round(COALESCE(off.we_owe, 0), 2)::text AS minus,
-                round(COALESCE(acc.total, 0) + COALESCE(cust.total, 0) + COALESCE(off.owed_to_us, 0) - COALESCE(off.we_owe, 0), 2)::text AS net
+                round(COALESCE(acc.total, 0) + COALESCE(cards.total, 0) + COALESCE(cust.total, 0) + COALESCE(off.owed_to_us, 0) - COALESCE(off.we_owe, 0), 2)::text AS net
          FROM currencies c
          LEFT JOIN acc ON acc.currency = c.code
+         LEFT JOIN cards ON cards.currency = c.code
          LEFT JOIN cust ON cust.currency = c.code
          LEFT JOIN off ON off.currency = c.code`,
       ),
@@ -133,7 +140,7 @@ export function registerDashboard(app: FastifyInstance, pool: Pool): void {
       vaults,
       capital: CAPITAL.map(([currency, name]) => {
         const row = capital.rows.find((c) => c.currency === currency);
-        return { currency, name, acc: row?.acc ?? '0.00', plus: row?.plus ?? '0.00', minus: row?.minus ?? '0.00', net: row?.net ?? '0.00' };
+        return { currency, name, acc: row?.acc ?? '0.00', cards: row?.cards ?? '0.00', plus: row?.plus ?? '0.00', minus: row?.minus ?? '0.00', net: row?.net ?? '0.00' };
       }),
       // PayPal: رقم واحد تقريبي بالدولار، أو أرصدة عملاته كما هي إن لم توجد أسعار
       paypalCapital: { total: paypal.total, converted: paypal.converted, approx: paypal.approx, ratesAt: paypal.ratesAt, totals: paypal.totals, count: paypal.accounts.length },

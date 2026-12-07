@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
  * وكل القيم والأفعال تأتي من useAddAccount (بنفس أسماء منطق اللوحة).
  */
 export function AddAccountView({ vm }: { vm: any }) {
-  const { hasDraft, resumeDraft, dropDraft, busy, pmNoCurs, P, S, addCard, addDoc, addLim, appearsIn, applyPresets, auditLine, backEdit, baseChips, calcChips, calcHint, canDraft, cardRows, catChips, copyAll, copyAllCls, copyAllTxt, curChips, curFixed, curFixedNote, curRows, customGroup, customName, disableSec, docRows, enableSec, err, flash, goNext, goPrev, hasErr, hasFlash, hasIssues, hasLimRows, hasPresets, hasPrev, hasProv, hasTplNa, hasTplOpt, hasTplPlus, hasWarns, headSub, isCustom, isPM, isS1, isS2, isS3, issues, issuesHead, lc, limModeChips, limRows, linkChips, navGroups, nextLabel, noCards, noDocs, noIssues, noLimMsg, noPrev, noProv, noProvs, notSaved, onCustomName, onQ, pageHref, pageLabel, pm, pmCats, pmClose, pmCurs, pmErr, pmHasErr, pmName, pmSave, presetLabel, prevLabel, provGroups, pv, q, restart, save, saveDraft, saved, savedLine, showWs, steps, thrChips, toS1, toS2, tplCore, tplNa, tplNaTitle, tplOpt, unkLimMsg, warns, wsChips } = vm;
+  const { hasDraft, resumeDraft, dropDraft, busy, pmNoCurs, cursNote, P, S, addCard, addDoc, addLim, appearsIn, applyPresets, auditLine, backEdit, baseChips, calcChips, calcHint, canDraft, cardRows, catChips, copyAll, copyAllCls, copyAllTxt, curChips, curFixed, curFixedNote, curRows, customGroup, customName, disableSec, docRows, enableSec, err, flash, goNext, goPrev, hasErr, hasFlash, hasIssues, hasLimRows, hasPresets, hasPrev, hasProv, hasTplNa, hasTplOpt, hasTplPlus, hasWarns, headSub, isCustom, isPM, isS1, isS2, isS3, issues, issuesHead, lc, limModeChips, limRows, linkChips, navGroups, nextLabel, noCards, noDocs, noIssues, noLimMsg, noPrev, noProv, noProvs, notSaved, onCustomName, onQ, pageHref, pageLabel, pm, pmCats, pmClose, pmCurs, pmErr, pmHasErr, pmName, pmSave, presetLabel, prevLabel, provGroups, pv, q, restart, save, saveDraft, saved, savedLine, showWs, steps, thrChips, toS1, toS2, tplCore, tplNa, tplNaTitle, tplOpt, unkLimMsg, warns, wsChips } = vm;
   return (
 <main className="main pg-addacc">
   <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '16px', justifyContent: 'space-between' }}>
@@ -141,7 +141,7 @@ export function AddAccountView({ vm }: { vm: any }) {
             <div className="fw"><div className="flab"><span>بتاريخ</span></div><input className="inp" type="date" value={r.date} onChange={r.onDate} aria-label="تاريخ الرصيد الافتتاحي" /></div>
           </div>
         </Fragment>))}
-        <div className="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>الرصيد الافتتاحي يظهر كأول سطر في كشف الحساب، ويُحسب ضمن خزنة العملة نفسها في «الحسابات والخزائن».</span></div>
+        <div className="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>{cursNote}</span></div>
       </>)}
 
       {/* الحدود */}
@@ -314,8 +314,8 @@ export function AddAccountView({ vm }: { vm: any }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}><div><h2>إضافة جهة</h2><span className="cap" style={{ fontSize: '13px' }}>البيانات المشتركة بين كل حسابات هذه الجهة. تُعبّأ مرة واحدة، وبعدها تُضاف الحسابات تحتها.</span></div><button type="button" className="btn mb" onClick={pmClose} aria-label="إغلاق">×</button></div>
       <div className="fw"><div className="flab"><span>اسم الجهة</span><b className="rq" aria-hidden="true">*</b></div><input className="inp" type="text" value={pm.name} onChange={pmName} placeholder="مثال: بنك القدس" aria-label="اسم الجهة" /></div>
       <div className="fw"><div className="flab"><span>المجموعة</span></div><div className="chips" role="group" aria-label="المجموعة">{pmCats.map((c: any, c_i: number) => (<Fragment key={c_i}><button type="button" className={c.cls} aria-pressed={c.pressed} onClick={c.go}>{c.label}</button></Fragment>))}</div></div>
-      {pmNoCurs && (<div className="note">تطبيقات البطاقات بدون أرصدة في النظام، فلا تُحدَّد لها عملات.</div>)}
-      {!pmNoCurs && (<div className="fw"><div className="flab"><span>العملات المتاحة</span><b className="rq" aria-hidden="true">*</b></div><div className="chips" role="group" aria-label="العملات المتاحة">{pmCurs.map((c: any, c_i: number) => (<Fragment key={c_i}><button type="button" className={c.cls} aria-pressed={c.pressed} onClick={c.go}>{c.label}</button></Fragment>))}</div><span className="hint">تظهر جاهزة عند إضافة أي حساب تحت هذه الجهة.</span></div>)}
+      {pmNoCurs && (<div className="note">أرصدة تطبيقات البطاقات للمتابعة فقط، ولا تدخل في أي خزنة.</div>)}
+      {(<div className="fw"><div className="flab"><span>العملات المتاحة</span><b className="rq" aria-hidden="true">*</b></div><div className="chips" role="group" aria-label="العملات المتاحة">{pmCurs.map((c: any, c_i: number) => (<Fragment key={c_i}><button type="button" className={c.cls} aria-pressed={c.pressed} onClick={c.go}>{c.label}</button></Fragment>))}</div><span className="hint">تظهر جاهزة عند إضافة أي حساب تحت هذه الجهة.</span></div>)}
       {pmHasErr && (<><div className="errb" role="alert">{pmErr}</div></>)}
       <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', flexWrap: 'wrap' }}><button type="button" className="btn" onClick={pmClose}>إلغاء</button><button type="button" className="btn pri" onClick={pmSave}>حفظ الجهة والمتابعة ←</button></div>
     </div>
