@@ -9,6 +9,7 @@ import '../../styles/account-pages.css';
 import { errorMessage } from '../accounts/data';
 import { KN, PN, levelOf, limitCurrencyOf, m0, type LimitsData } from '../limits/shared';
 import { AccountPagesView } from './AccountPagesView';
+import { useAccountTab, type TabAccount } from './accountTab';
 
 // صفحات الأنواع الأربع (البنوك، المحافظ المصرية، المحافظ الفلسطينية، منصات USDT ومعها Cash Plus).
 // البنية واحدة في لوحاتها، فهي صفحة واحدة عامة منقولة من لوحة BankAccounts.dc.html،
@@ -23,19 +24,11 @@ export interface PageConfig {
   emptyText: string;
   /** شريط المجاميع أعلى الصفحة: تسمية مجموع كل عملة. بدونه لا يظهر الشريط (كما في لوحتي البنوك وCash Plus). */
   totals?: { label: string; currencies: Record<string, string> };
-  /** كارد «حدود الحساب» في تبويب الملخص (لوحات البنوك والمحافظ). منصات USDT بلا ليميت. */
-  limits?: boolean;
 }
 
-interface AccountView {
-  id: string;
-  provider: string;
-  name: string;
-  status: AccountStatus;
+/** الحساب كما تعيده الصفحة: حقول العرض، ومعها ما يحتاجه تبويب «الحساب» للتعديل. */
+interface AccountView extends TabAccount {
   fields: { label: string; value: string; en: boolean; copy: boolean }[];
-  currencies: { id: string; currency: string; balance: string }[];
-  documents: { type: string; holder: string; expiry: string | null; note: string | null }[];
-  notes: string[];
 }
 interface Statement {
   currency: string;
@@ -48,7 +41,7 @@ interface Statement {
   totals: { debit: string; credit: string; count: number };
   closing: { date: string; balance: string };
 }
-type Tab = 'sum' | 'st' | 'dn';
+type Tab = 'st' | 'acc';
 
 const HIDDEN = '••••••';
 const WSN: Record<string, string> = { sat: 'السبت', sun: 'الأحد', mon: 'الاثنين' };
@@ -81,11 +74,11 @@ export function AccountPages({ config }: { config: PageConfig }) {
   const [statement, setStatement] = useState<Statement | null>(null);
   const [pageErr, setPageErr] = useState('');
   const [limits, setLimits] = useState<LimitsData | null>(null);
+  const [editOnOpen, setEditOnOpen] = useState(false);
 
   // حدود الحسابات والمستعمل منها الآن، لكارد «حدود الحساب». للعرض فقط.
   useEffect(() => {
     setLimits(null);
-    if (!config.limits) return;
     let cancelled = false;
     api<LimitsData>('GET', '/api/limits')
       .then((data) => {
@@ -95,7 +88,7 @@ export function AccountPages({ config }: { config: PageConfig }) {
     return () => {
       cancelled = true;
     };
-  }, [config.page, config.limits]);
+  }, [config.page]);
 
   const money = (value: string) => (balances.hidden ? HIDDEN : formatAmount(value).replace('−', ''));
 
@@ -110,8 +103,13 @@ export function AccountPages({ config }: { config: PageConfig }) {
         if (cancelled) return;
         setAccounts(data.accounts);
         setTotals(data.totals);
-        const wanted = location.hash.slice(1);
+        // «#المعرّف» يفتح الحساب، و«#المعرّف:edit» يفتحه على تبويب «الحساب» (زر «تعديل» في «الحسابات والخزائن»)
+        const [wanted, mode] = location.hash.slice(1).split(':');
         setAcc(data.accounts.find((a) => a.id === wanted)?.id ?? data.accounts[0]?.id ?? '');
+        if (mode === 'edit') {
+          setXtab('acc');
+          setEditOnOpen(true);
+        }
         setCur('');
       })
       .catch((caught) => {
@@ -175,8 +173,18 @@ export function AccountPages({ config }: { config: PageConfig }) {
   }
 
   // أقسام الحساب. تطبيق بلا عملات لا كشف له.
-  const tabs: [Tab, string][] = [['sum', 'الملخص'], ...(currency ? ([['st', 'الكشف']] as [Tab, string][]) : []), ['dn', 'الوثائق والملاحظات']];
-  const tab = tabs.some(([id]) => id === xtab) ? xtab : 'sum';
+  // القرار 28: تبويبان فقط، «الكشف» (الافتتاحي) و«الحساب».
+  const tabs: [Tab, string][] = [...(currency ? ([['st', 'الكشف']] as [Tab, string][]) : []), ['acc', 'الحساب']];
+  const tab = tabs.some(([id]) => id === xtab) ? xtab : 'acc';
+
+  // بعد كل حفظ: تُعاد قراءة الحسابات، ويبقى الحساب المختار مفتوحاً (أو الأول إن حُذف)
+  const reload = async () => {
+    const data = await api<{ accounts: AccountView[]; totals: { currency: string; total: string }[] }>('GET', `/api/account-pages/${config.page}`);
+    setAccounts(data.accounts);
+    setTotals(data.totals);
+    setAcc((current) => (data.accounts.some((a) => a.id === current) ? current : data.accounts[0]?.id ?? ''));
+  };
+  const t = useAccountTab(A, { active: tab === 'acc', reload, editOnOpen, onEditOpened: () => setEditOnOpen(false) });
 
   const fields = A?.fields ?? [];
   const copyKey = `${acc}*`;
@@ -186,17 +194,6 @@ export function AccountPages({ config }: { config: PageConfig }) {
   const [thisFrom, thisTo] = monthRange(0);
   const [lastFrom, lastTo] = monthRange(-1);
   const presets: [string, string, string][] = [['كل الفترة', '', ''], ['هذا الشهر', thisFrom, thisTo], ['الشهر الماضي', lastFrom, lastTo]];
-  const docs = (A?.documents ?? []).map((d) => {
-    const n = d.expiry ? daysUntil(d.expiry) : null;
-    const state = n === null ? null : n < 0 ? ['منتهية', 'pill bad'] : n <= 60 ? [`تنتهي خلال ${n} يوماً`, 'pill warn'] : ['سارية', 'pill ok'];
-    return {
-      title: `تم استخدام ${d.type} ${d.holder}`,
-      meta: [d.expiry ? `تنتهي ${showDate(d.expiry)}` : 'بدون تاريخ انتهاء', d.note ?? ''].filter(Boolean).join(' · '),
-      hasSt: !!state, st: state?.[0] ?? '', pill: state?.[1] ?? '',
-    };
-  });
-  const note = (A?.notes ?? []).join('\n');
-
   // وصف سطر الكشف كما في اللوحات (قرار 05/12/2026 رقم 20): السطر الأول نوع الحركة والطرف، والثاني رقم العملية،
   // والثالث (كهرماني) عند الدين أو الخصم أو الربح. غير الحوالات يبقى بوصف القيد.
   const describe = (row: Statement['rows'][number]) => {
@@ -211,7 +208,8 @@ export function AccountPages({ config }: { config: PageConfig }) {
   const summary = config.totals;
 
   // كارد «حدود الحساب» كما في اللوحة: المتبقي من كل فترة، وزر «تعديل» يفتح الحساب في شاشة الحدود.
-  const L = limits?.accounts.find((a) => a.id === acc);
+  const sup = A?.supports ?? { documents: true, limits: true, cards: false };
+  const L = sup.limits ? limits?.accounts.find((a) => a.id === acc) : undefined;
   const lc = (() => {
     if (!L) return null;
     const unk = L.state === 'unknown';
@@ -256,8 +254,9 @@ export function AccountPages({ config }: { config: PageConfig }) {
     isEmpty: accounts !== null && accounts.length === 0, emptyText: config.emptyText, hasAccounts: !!A,
     accGroups,
     hasLc: !!lc, lc: lc ?? {},
+    t, supLim: sup.limits, noLim: !sup.limits,
     xTabs: tabs.map(([id, label]) => ({ label, cls: id === tab ? 'on' : '', sel: id === tab ? 'true' : 'false', go: () => setXtab(id) })),
-    xt_sum: tab === 'sum', xt_st: tab === 'st' && !!statement, xt_dn: tab === 'dn',
+    xt_st: tab === 'st' && !!statement, xt_acc: tab === 'acc',
     stTxt: A ? STATUS_LABEL[A.status] : '', stPill: A ? STATUS_PILL[A.status] : '',
     fields: fields.map((f, index) => {
       const done = copied === `${acc}:${index}`;
@@ -296,8 +295,6 @@ export function AccountPages({ config }: { config: PageConfig }) {
     bsCount: statement ? (rows.length === 0 ? 'لا حركات' : rows.length === 1 ? 'حركة واحدة' : rows.length === 2 ? 'حركتان' : rows.length <= 10 ? `${rows.length} حركات` : `${rows.length} حركة`) : '',
     bsClose: statement ? money(statement.closing.balance) : '', bsCloseSide: statement ? side(statement.closing.balance) : '',
     bsCloseDate: showDate(statement?.closing.date ?? ''),
-    xd: { none: docs.length === 0, list: docs, count: docs.length === 0 ? 'لا توجد وثائق' : docs.length === 1 ? 'وثيقة واحدة' : docs.length === 2 ? 'وثيقتان' : `${docs.length} وثائق`, pill: docs.length ? 'pill info' : 'pill neutral' },
-    xn: { has: !!note, none: !note, text: note },
   };
   return <AccountPagesView vm={vm} />;
 }
@@ -306,16 +303,16 @@ export function AccountPages({ config }: { config: PageConfig }) {
 export const ACCOUNT_PAGES: Record<string, PageConfig> = {
   '/banks': {
     page: 'banks', title: 'البنوك', sub: 'بيانات كل حساب جاهزة للنسخ والمشاركة · رصيد كل عملة وكشفها',
-    tabsLabel: 'الحسابات البنكية', emptyText: 'لا توجد حسابات بنكية بعد.', limits: true,
+    tabsLabel: 'الحسابات البنكية', emptyText: 'لا توجد حسابات بنكية بعد.',
   },
   '/egyptian-wallets': {
     page: 'egyptian-wallets', title: 'المحافظ المصرية', sub: 'فودافون كاش وإنستاباي · بيانات كل محفظة جاهزة للنسخ، مع رصيدها وحدودها وكشفها',
-    tabsLabel: 'المحافظ', emptyText: 'لا توجد محافظ مصرية بعد.', limits: true,
+    tabsLabel: 'المحافظ', emptyText: 'لا توجد محافظ مصرية بعد.',
     totals: { label: 'ملخص الجنيه', currencies: { EGP: 'مجموع الجنيه في المحافظ' } },
   },
   '/palestinian-wallets': {
     page: 'palestinian-wallets', title: 'المحافظ الفلسطينية', sub: 'JAWWAL Pay وPalPay وMaalchat · بيانات كل محفظة جاهزة للنسخ، مع رصيدها بكل عملة وحدودها وكشفها',
-    tabsLabel: 'المحافظ', emptyText: 'لا توجد محافظ فلسطينية بعد.', limits: true,
+    tabsLabel: 'المحافظ', emptyText: 'لا توجد محافظ فلسطينية بعد.',
     totals: { label: 'مجموع المحافظ', currencies: { ILS: 'مجموع الشيكل في المحافظ', USD: 'مجموع الدولار في المحافظ', JOD: 'مجموع الدينار في المحافظ' } },
   },
   '/usdt-platforms': {

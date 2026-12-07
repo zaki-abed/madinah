@@ -291,9 +291,6 @@ describe('الجهات', () => {
       providerId: created.id, name: unique('محفظة'), responsibleId: me.id, details: { no: '0599123456', holder: 'أحمد' }, currencies: [{ currency: 'ILS' }],
     });
     expect(viaApi.json().error.message).toBe('الجهة موقوفة. لا يُضاف تحتها حساب جديد.');
-    // ولا يُنقل إليها حساب
-    const elsewhere = await accountUnder('JAWWAL Pay', 'ILS');
-    await expectDbError(db.app.query('UPDATE accounts SET provider_id = $2 WHERE id = $1', [elsewhere.accountId, created.id]), 'MD016');
     // حساباتها الحالية تبقى وتعمل: تغيير حالتها مثلاً
     await db.app.query("UPDATE accounts SET status = 'FROZEN' WHERE id = $1", [existing.accountId]);
 

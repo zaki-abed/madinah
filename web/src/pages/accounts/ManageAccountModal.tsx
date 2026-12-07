@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api';
 import {
-  SECTIONS,
   STATUSES,
   STATUS_LABEL,
   STATUS_PILL,
@@ -12,7 +11,12 @@ import {
 import { formatAmount } from '../../money';
 import { errorMessage, movementsText, type Account, type Provider } from './data';
 
-const NEW = '@new';
+/** خصائص الحساب (القرار 27): ما لا يدعمه الحساب لا يظهر في الصفحة الخاصة بالميزة. */
+const PROPS: ['documents' | 'limits' | 'cards', string, string][] = [
+  ['documents', 'يدعم الوثائق', 'تُدار وثائق الحساب من صفحته'],
+  ['limits', 'يدعم الليميت', 'يظهر في صفحة «حدود الحسابات»'],
+  ['cards', 'يدعم البطاقات والربط', 'يظهر في صفحة «البطاقات والربط»'],
+];
 
 interface LogEntry {
   at: string;
@@ -36,15 +40,18 @@ interface Props {
   onDone(flash: string, section?: SectionId): void;
 }
 
-/** نافذة «تعديل» من لوحة Accounts.dc.html: البيانات والحالة، وسجل التدقيق. */
+/**
+ * نافذة «تعديل» من لوحة Accounts.dc.html: البيانات والحالة، وسجل التدقيق.
+ * للحسابات التي بلا صفحة فقط (القرار 29): الحساب الذي له صفحة يُعدَّل من تبويب «الحساب» فيها.
+ * الجهة لا تتغير بعد الإضافة، وخصائص الحساب الثلاث تُغيَّر من هنا.
+ */
 export function ManageAccountModal({ account, providers, onClose, onDone }: Props) {
   const current = providers.find((p) => p.id === account.providerId)!;
   const title = `${current.name} – ${account.name}`;
 
   const [tab, setTab] = useState<'data' | 'log'>('data');
-  const [sectionId, setSectionId] = useState<SectionId>(sectionOf(current.type).id);
-  const [providerChoice, setProviderChoice] = useState(current.id);
-  const [providerName, setProviderName] = useState('');
+  const sectionId: SectionId = sectionOf(current.type).id;
+  const [features, setFeatures] = useState(account.supports);
   const [name, setName] = useState(account.name);
   const [adding, setAdding] = useState<string[]>([]);
   const [opening, setOpening] = useState<Record<string, string>>({});
@@ -68,13 +75,7 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
     };
   }, [account.id]);
 
-  const section = SECTIONS.find((s) => s.id === sectionId)!;
-  // الجهة الموقوفة لا يُنقل إليها حساب (تبقى ظاهرة إن كانت جهة الحساب الحالية)
-  const options = providers.filter((p) => section.types.includes(p.type) && (p.isActive || p.id === account.providerId));
-  const choice = providerChoice === NEW || options.some((p) => p.id === providerChoice) ? providerChoice : (options[0]?.id ?? NEW);
-  const isNew = choice === NEW;
-  const target = options.find((p) => p.id === choice);
-  const available = isNew ? section.newCurrencies : (target?.currencies ?? []);
+  const available = current.currencies;
   const have = account.currencies.map((c) => c.currency);
   const addable = available.filter((c) => !have.includes(c));
   const toAdd = adding.filter((c) => addable.includes(c));
@@ -96,12 +97,20 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
 
   const save = () =>
     run(async () => {
-      const result = await api<{ title: string }>('PATCH', `/api/accounts/${account.id}`, {
-        ...(isNew ? { newProvider: { name: providerName, type: section.newType } } : { providerId: choice }),
-        name,
-        addCurrencies: toAdd.map((currency) => ({ currency, initialBalance: opening[currency] ?? '' })),
-      });
-      onDone(`حُفظت التعديلات على «${result.title}» وتظهر في كل الصفحات.`, sectionId);
+      const featuresChanged = PROPS.some(([key]) => features[key] !== account.supports[key]);
+      const dataChanged = name.trim() !== account.name || toAdd.length > 0;
+      if (!featuresChanged && !dataChanged) throw new Error('لا توجد تعديلات للحفظ.');
+      let shown = title;
+      if (dataChanged) {
+        const result = await api<{ title: string }>('PATCH', `/api/accounts/${account.id}`, {
+          providerId: current.id,
+          name,
+          addCurrencies: toAdd.map((currency) => ({ currency, initialBalance: opening[currency] ?? '' })),
+        });
+        shown = result.title;
+      }
+      if (featuresChanged) await api('PATCH', `/api/accounts/${account.id}/features`, features);
+      onDone(`حُفظت التعديلات على «${shown}» وتظهر في كل الصفحات.`, sectionId);
     });
 
   const changeStatus = () =>
@@ -150,57 +159,12 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
 
         {tab === 'data' ? (
           <>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: '12px' }}>
-              <label className="f">
-                النوع
-                <select
-                  value={sectionId}
-                  disabled={account.hasMovements}
-                  onChange={(e) => {
-                    setSectionId(e.target.value as SectionId);
-                    setProviderChoice('');
-                    clear();
-                  }}
-                >
-                  {SECTIONS.map((s) => (
-                    <option key={s.id} value={s.id}>{s.name}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="f">
-                البنك / المنصة
-                <select
-                  value={choice}
-                  disabled={account.hasMovements}
-                  onChange={(e) => {
-                    setProviderChoice(e.target.value);
-                    clear();
-                  }}
-                >
-                  {options.map((p) => (
-                    <option key={p.id} value={p.id}>{p.name}</option>
-                  ))}
-                  <option value={NEW}>+ جديد…</option>
-                </select>
-              </label>
+            <div className="f">
+              <span>البنك / المنصة</span>
+              <span style={{ fontSize: '14px', fontWeight: 600, color: '#142B4A' }}>
+                {current.name} <span className="hint">🔒 الجهة لا تتغير بعد الإضافة</span>
+              </span>
             </div>
-            {account.hasMovements ? (
-              <span className="hint">لا يمكن نقل حساب عليه حركات إلى نوع آخر أو جهة أخرى.</span>
-            ) : null}
-
-            {isNew ? (
-              <label className="f">
-                اسم البنك / المنصة الجديدة
-                <input
-                  type="text"
-                  value={providerName}
-                  onChange={(e) => {
-                    setProviderName(e.target.value);
-                    clear();
-                  }}
-                />
-              </label>
-            ) : null}
 
             <label className="f">
               اسم الحساب
@@ -271,6 +235,30 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
                 ))}
               </div>
             ) : null}
+
+            <div className="f">
+              <span>خصائص الحساب</span>
+              {PROPS.map(([key, label, hint]) => {
+                const locked = key === 'limits' && !hasCurrencies;
+                return (
+                  <label className="mprop" key={key}>
+                    <input
+                      type="checkbox"
+                      checked={features[key]}
+                      disabled={locked}
+                      onChange={() => {
+                        setFeatures({ ...features, [key]: !features[key] });
+                        clear();
+                      }}
+                    />
+                    <span>
+                      <b>{label}</b>
+                      <span className="hint">{locked ? 'لا يُفعَّل لحساب بلا عملات' : hint}</span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
 
             <span className="hint">أي تعديل هنا يظهر مباشرة في كل الصفحات التي تعرض هذا الحساب</span>
             {error ? <div className="err" role="alert">{error}</div> : null}

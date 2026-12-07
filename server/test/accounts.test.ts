@@ -183,17 +183,17 @@ describe('الحساب متعدد العملات (القاعدة)', () => {
     expect(await balanceOf(db, used.id)).toBe('100.0000');
   });
 
-  it('النقل إلى جهة أخرى: فقط بلا حركات، وبعملات متاحة في الجهة الجديدة', async () => {
+  it('الجهة لا تتغير بعد الإضافة (القرار 29)، حتى لحساب بلا حركات', async () => {
     const move = async (accountId: string, provider: string) =>
       db.app.query('UPDATE accounts SET provider_id = $2 WHERE id = $1', [accountId, await providerId(db, provider)]);
 
     const fresh = await createAccount(db, userId, { currencies: [['ILS', '10']] });
-    await move(fresh.accountId, 'البنك العربي');
-    await expectDbError(move(fresh.accountId, 'Binance'), 'MD006');
+    await expect(move(fresh.accountId, 'البنك العربي')).rejects.toMatchObject({ code: 'MD033', message: 'الجهة لا تتغير بعد إضافة الحساب.' });
+    await expectDbError(db.owner.query('UPDATE accounts SET provider_id = $2 WHERE id = $1', [fresh.accountId, await providerId(db, 'Binance')]), 'MD033');
 
     const used = await createAccount(db, userId);
     await addMovement(db, userId, used.id, '5');
-    await expectDbError(move(used.accountId, 'البنك العربي'), 'MD004');
+    await expectDbError(move(used.accountId, 'البنك العربي'), 'MD033');
   });
 
   it('كل عملات PayPal في خزنة PayPal، خارج خزائن عملاتها', async () => {
@@ -240,15 +240,19 @@ describe('واجهة الحسابات', () => {
     expect(nothing.json().error.message).toBe('لا توجد تعديلات للحفظ.');
 
     const renamed = `حساب ${name}`;
+    // الجهة لا تتغير بعد الإضافة
+    const moved = await api('PATCH', `/api/accounts/${id}`, { providerId: arab, name });
+    expect(moved.json().error.message).toBe('الجهة لا تتغير بعد إضافة الحساب.');
+
     const edit = await api('PATCH', `/api/accounts/${id}`, {
-      providerId: arab,
+      providerId: bank,
       name: renamed,
       addCurrencies: [{ currency: 'ILS', initialBalance: '1500.5' }],
     });
     expect(edit.statusCode).toBe(200);
-    expect(edit.json().title).toBe(`البنك العربي – ${renamed}`);
+    expect(edit.json().title).toBe(`بنك فلسطين – ${renamed}`);
 
-    const exists = await api('PATCH', `/api/accounts/${id}`, { providerId: arab, name: renamed, addCurrencies: [{ currency: 'ILS' }] });
+    const exists = await api('PATCH', `/api/accounts/${id}`, { providerId: bank, name: renamed, addCurrencies: [{ currency: 'ILS' }] });
     expect(exists.json().error.message).toBe('العملة ILS موجودة في الحساب.');
 
     expect((await api('POST', `/api/accounts/${id}/status`, { status: 'CLOSED' })).statusCode).toBe(200);
@@ -262,24 +266,16 @@ describe('واجهة الحسابات', () => {
       ['st', 'الحالة: من «نشط» إلى «مغلق» · الرصيد 1,500.50 ILS · 3,000.00 USD'],
       ['cur', 'إضافة عملة ILS برصيد افتتاحي 1,500.50'],
       ['edit', `الاسم: من «${name}» إلى «${renamed}»`],
-      ['edit', 'البنك / المنصة: من «بنك فلسطين» إلى «البنك العربي»'],
       ['add', 'إنشاء الحساب بأرصدة افتتاحية'],
     ]);
     expect(log.every((l) => l.by === 'مستخدم اختبار' && /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/.test(l.at))).toBe(true);
   });
 
-  it('حساب عليه حركات: لا يُنقل ولا يُحذف، ورسالة القاعدة تصل كما هي', async () => {
+  it('حساب عليه حركات: لا يُحذف، ورسالة القاعدة تصل كما هي', async () => {
     const account = await createAccount(db, userId, { currency: 'USD', initialBalance: '100' });
     await addMovement(db, userId, account.id, '25');
     const row = await listed(account.accountId);
     expect(row).toMatchObject({ hasMovements: true, movementsCount: 1 });
-
-    const move = await api('PATCH', `/api/accounts/${account.accountId}`, {
-      providerId: await providerId(db, 'البنك العربي'),
-      name: row.name,
-    });
-    expect(move.statusCode).toBe(422);
-    expect(move.json().error.message).toBe('لا يمكن نقل حساب عليه حركات إلى جهة أخرى.');
 
     const remove = await api('DELETE', `/api/accounts/${account.accountId}`);
     expect(remove.statusCode).toBe(422);

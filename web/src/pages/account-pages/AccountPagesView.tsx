@@ -2,10 +2,11 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { DateCell } from '../../components/DateCell';
+import { AuditSection, CardsSection, CurrenciesSection, DataEditButton, DataEditForm, DeleteSection, DocsSection, NotesSection, PropsCard, SavedNote } from './accountTab';
 
 /** العرض منقول من لوحة BankAccounts.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function AccountPagesView({ vm }: { vm: any }) {
-  const { title, sub, tabsLabel, pageErr, hasTotals, totalsLabel, totals, isEmpty, emptyText, hasAccounts, accGroups, bsClose, bsCloseDate, bsCloseSide, bsCount, bsCr, bsCur, bsDr, bsEmpty, bsFrom, bsName, bsOnFrom, bsOnQ, bsOnTo, bsOpenBal, bsOpenDate, bsOpenSide, bsPresets, bsQ, bsRange, bsRows, bsSearching, bsSortLabel, bsTo, bsToggleSort, copyAll, copyAllTxt, curTabs, fields, flash, hasFlash, hasLc, lc, showCurBar, stPill, stTxt, xTabs, xd, xn, xt_dn, xt_st, xt_sum } = vm;
+  const { title, sub, tabsLabel, pageErr, hasTotals, totalsLabel, totals, isEmpty, emptyText, hasAccounts, accGroups, bsClose, bsCloseDate, bsCloseSide, bsCount, bsCr, bsCur, bsDr, bsEmpty, bsFrom, bsName, bsOnFrom, bsOnQ, bsOnTo, bsOpenBal, bsOpenDate, bsOpenSide, bsPresets, bsQ, bsRange, bsRows, bsSearching, bsSortLabel, bsTo, bsToggleSort, copyAll, copyAllTxt, curTabs, fields, flash, hasFlash, hasLc, lc, showCurBar, stPill, stTxt, xTabs, xt_acc, xt_st, supLim, noLim, t } = vm;
   return (
     <div className="pg-accpages" style={{ display: 'contents' }}>
 <main className="main">
@@ -37,31 +38,6 @@ export function AccountPagesView({ vm }: { vm: any }) {
   </div>
 
   <div className="xa-tabs" role="tablist" aria-label="أقسام الحساب">{xTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onMouseDown={(e) => e.preventDefault()} onClick={t.go}>{t.label}</button></Fragment>))}</div>
-
-{xt_sum && (<>
-<section className="sg">
- <div className="card sp" aria-label="بيانات الحساب">
-  <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><h3>بيانات الحساب</h3><span className={stPill}>{stTxt}</span></div><button type="button" className="cl2" onClick={copyAll}>{copyAllTxt}</button></div>
-  {fields.map((f: any, f_i: number) => (<Fragment key={f_i}><div className="sr">
-   <span className="cap" style={{ flex: 'none', width: '150px', fontSize: '13px' }}>{f.label}</span>
-   <b className="sv">{f.val}</b>
-   {f.share && (<><button type="button" className="cl2" onClick={f.copy} aria-label={f.aria}>{f.btn}</button></>)}
-  </div></Fragment>))}
- </div>
- {hasLc && (<div className="card sp" aria-label="حدود الحساب">
-  <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><h3>حدود الحساب</h3><span className={lc.statePill}>{lc.state}</span></div><Link className="cl2" to={lc.href}>تعديل</Link></div>
-  <span className="cap" style={{ paddingBottom: '10px' }}>{lc.sub}</span>
-  {lc.none && (<div className="cap" style={{ padding: '12px 0', borderTop: '1px solid #EDF1F5' }}>{lc.noneText}</div>)}
-  {lc.some && (<div className="lg">
-   {lc.cols.map((x: any, x_i: number) => (<div className="lg-c" key={x_i}>
-    <span className="cap" style={{ fontWeight: '600' }}>{x.label}</span>
-    {x.has && (<><div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', flexWrap: 'wrap' }}><b className="amt" style={x.leftStyle}>{x.left}</b><span className="cap">من <span className="amt">{x.max}</span></span></div><span className="sbar" style={{ marginTop: '2px' }}><span style={x.bar}></span></span><span className="cap">{x.reset}</span></>)}
-    {x.none && (<span className="cap">{x.noneTxt}</span>)}
-   </div>))}
-  </div>)}
- </div>)}
-</section>
-</>)}
 
 {xt_st && (<>
   {showCurBar && (<div className="xa-curbar"><span className="cap" style={{ fontWeight: '600' }}>العملة</span><div className="xa-seg" role="tablist" aria-label="العملة">{curTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onClick={t.go}>{t.code}</button></Fragment>))}</div></div>)}
@@ -110,19 +86,46 @@ export function AccountPagesView({ vm }: { vm: any }) {
 </section>
 </>)}
 
-{xt_dn && (<>
-  <div className="xa-row">
-  <section className="card xa-sec" aria-label="الوثائق">
-    <div className="xa-h"><h2>الوثائق</h2><span className={xd.pill}>{xd.count}</span></div>
-    {xd.none && (<><div className="xa-empty">لا توجد وثائق لهذا الحساب</div></>)}
-    {xd.list.map((d: any, d_i: number) => (<Fragment key={d_i}><div className="xa-doc"><span className="xa-ok" aria-hidden="true">✓</span><div className="xa-dt"><b style={{ fontSize: '14px', lineHeight: '22px' }}>{d.title}</b><span className="cap">{d.meta}</span></div>{d.hasSt && (<><span className={d.pill}>{d.st}</span></>)}</div></Fragment>))}
-  </section>
-  <section className="card xa-sec" aria-label="الملاحظات">
-    <div className="xa-h"><h2>الملاحظات</h2></div>
-    {xn.none && (<><div className="xa-empty">لا توجد ملاحظات لهذا الحساب</div></>)}
-    {xn.has && (<><p className="xa-note">{xn.text}</p></>)}
-  </section>
-  </div>
+{xt_acc && (<>
+<SavedNote t={t} />
+<section className="sg">
+ <div className="card sp" aria-label="بيانات الحساب">
+  <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><h3>بيانات الحساب</h3><span className={stPill}>{stTxt}</span></div>
+   {t.dView && (<div style={{ display: 'flex', gap: '2px' }}><button type="button" className="cl2" onClick={copyAll}>{copyAllTxt}</button><DataEditButton t={t} /></div>)}</div>
+  {t.dView && fields.map((f: any, f_i: number) => (<Fragment key={f_i}><div className="sr">
+   <span className="cap" style={{ flex: 'none', width: '150px', fontSize: '13px' }}>{f.label}</span>
+   <b className="sv">{f.val}</b>
+   {f.share && (<><button type="button" className="cl2" onClick={f.copy} aria-label={f.aria}>{f.btn}</button></>)}
+  </div></Fragment>))}
+  {t.dEdit && (<DataEditForm t={t} />)}
+ </div>
+ <div className="acol">
+  <PropsCard t={t} />
+  {supLim && (<>
+ {hasLc && (<div className="card sp" aria-label="حدود الحساب">
+  <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><h3>حدود الحساب</h3><span className={lc.statePill}>{lc.state}</span></div><Link className="cl2" to={lc.href}>تعديل</Link></div>
+  <span className="cap" style={{ paddingBottom: '10px' }}>{lc.sub}</span>
+  {lc.none && (<div className="cap" style={{ padding: '12px 0', borderTop: '1px solid #EDF1F5' }}>{lc.noneText}</div>)}
+  {lc.some && (<div className="lg">
+   {lc.cols.map((x: any, x_i: number) => (<div className="lg-c" key={x_i}>
+    <span className="cap" style={{ fontWeight: '600' }}>{x.label}</span>
+    {x.has && (<><div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', flexWrap: 'wrap' }}><b className="amt" style={x.leftStyle}>{x.left}</b><span className="cap">من <span className="amt">{x.max}</span></span></div><span className="sbar" style={{ marginTop: '2px' }}><span style={x.bar}></span></span><span className="cap">{x.reset}</span></>)}
+    {x.none && (<span className="cap">{x.noneTxt}</span>)}
+   </div>))}
+  </div>)}
+ </div>)}
+  </>)}
+  {noLim && (<div className="card sp ns"><h3>حدود الحساب</h3><span className="cap">هذا الحساب لا يدعم الليميت، ولا يظهر في صفحة «حدود الحسابات». يمكن تفعيله من «خصائص الحساب».</span></div>)}
+ </div>
+</section>
+<div className="xa-row">
+  <DocsSection t={t} />
+  <NotesSection t={t} />
+</div>
+<CardsSection t={t} />
+<CurrenciesSection t={t} />
+<AuditSection t={t} />
+<DeleteSection t={t} />
 </>)}
 
   </>)}
