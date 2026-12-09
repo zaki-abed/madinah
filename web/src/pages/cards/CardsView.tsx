@@ -37,7 +37,7 @@ export function CardsView({ vm }: { vm: any }) {
 
 {xt_acc && (<>
 <SavedNote t={t} />
-{/* تبويب «الحساب» في عمودين مرتّبين (طلب 09/12/2026): البيانات في عمود، والخصائص والحدود والعملات ثم الوثائق والملاحظات في عمود اليسار. ثم السجل والحذف بعرض الصفحة */}
+{/* تبويب «الحساب» في عمودين مرتّبين (طلب 09/12/2026): البيانات والوثائق والملاحظات في عمود، والخصائص والحدود والبطاقات والعملات في عمود. ثم السجل والحذف بعرض الصفحة */}
 <div className="acc2">
  <div className="acol">
  <div className="card sp" aria-label="بيانات الحساب">
@@ -66,13 +66,13 @@ export function CardsView({ vm }: { vm: any }) {
    </div>))}
   </>)}
  </div>
+  <DocsSection t={t} />
+  <NotesSection t={t} />
  </div>
  <div className="acol">
   <PropsCard t={t} />
   <LimitsCard lc={vm.lc} supports={vm.supLim} />
   <CurrenciesSection t={t} />
-  <DocsSection t={t} />
-  <NotesSection t={t} />
  </div>
 </div>
 <AuditSection t={t} />
