@@ -37,7 +37,9 @@ export function CardsView({ vm }: { vm: any }) {
 
 {xt_acc && (<>
 <SavedNote t={t} />
-<section className="sg">
+{/* تبويب «الحساب» في عمودين مرتّبين (طلب 09/12/2026): البيانات والوثائق والملاحظات في عمود، والخصائص والحدود والبطاقات والعملات في عمود. ثم السجل والحذف بعرض الصفحة */}
+<div className="acc2">
+ <div className="acol">
  <div className="card sp" aria-label="بيانات الحساب">
   <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><h3>بيانات الحساب</h3><span className={stPill}>{stTxt}</span></div>{t.dView && (<div style={{ display: 'flex', gap: '2px' }}><button type="button" className="cl2" onClick={copyAll}>{copyAllTxt}</button><DataEditButton t={t} /></div>)}</div>
   {t.dEdit && (<DataEditForm t={t} />)}
@@ -64,8 +66,17 @@ export function CardsView({ vm }: { vm: any }) {
    </div>))}
   </>)}
  </div>
- <div className="acol"><PropsCard t={t} /><LimitsCard lc={vm.lc} supports={vm.supLim} /></div>
-</section>
+  <DocsSection t={t} />
+  <NotesSection t={t} />
+ </div>
+ <div className="acol">
+  <PropsCard t={t} />
+  <LimitsCard lc={vm.lc} supports={vm.supLim} />
+  <CurrenciesSection t={t} />
+ </div>
+</div>
+<AuditSection t={t} />
+<DeleteSection t={t} />
 </>)}
 
 {xt_cards && (<>
@@ -80,15 +91,6 @@ export function CardsView({ vm }: { vm: any }) {
   </section>
 </>)}
 
-{xt_acc && (<>
-  <div className="xa-row">
-    <DocsSection t={t} />
-    <NotesSection t={t} />
-  </div>
-  <CurrenciesSection t={t} />
-  <AuditSection t={t} />
-  <DeleteSection t={t} />
-</>)}
 
   </>)}
   {vm.ready && xt_cards && map.length > 0 && (

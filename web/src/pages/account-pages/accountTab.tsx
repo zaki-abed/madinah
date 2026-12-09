@@ -401,9 +401,10 @@ export function CurrenciesSection({ t }: { t: T }) {
       <div className="xa-h"><h2>عملات الحساب</h2></div>
       <div className="acurs">{t.curs.map((c) => (<span className="tot" key={c.code}><span className="code">{c.code}</span><b className="amt">{c.bal}</b></span>))}{t.noCurs && (<span className="cap">لا عملات في هذا الحساب بعد.</span>)}</div>
       {t.canAddCur && (<div className="addcur">
-        <span className="cap">إضافة عملة:</span>
+        <span className="cap">إضافة عملة</span>
         <select value={t.pick} onChange={t.onPick} aria-label="العملة">{t.addable.map((c) => (<option key={c} value={c}>{c}</option>))}</select>
-        <input className="amt" inputMode="decimal" value={t.addAmount} onChange={t.onAddAmount} placeholder="الرصيد الافتتاحي · 0.00" aria-label="الرصيد الافتتاحي" />
+        <span className="cap">برصيد افتتاحي</span>
+        <input className="amt" inputMode="decimal" value={t.addAmount} onChange={t.onAddAmount} placeholder="0.00" aria-label="الرصيد الافتتاحي" />
         <button className="btn sm" type="button" onClick={t.addCurrency} disabled={t.busy}>إضافة العملة</button>
       </div>)}
       {t.canAddCur && (<span className="cap">تاريخ الرصيد الافتتاحي اليوم. العملة التي عليها حركات لا تتغير.</span>)}
