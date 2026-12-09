@@ -85,8 +85,8 @@
 .bscard{overflow:clip}
 .bswrap{overflow:visible}
 .bst th{padding:11px 12px}
-.bst .l1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
-.bst .l3{display:inline-block;font-size:11px;font-weight:600;line-height:18px;padding:0 8px;border-radius:999px;background:#FDF0D5;color:#7A5200;white-space:nowrap}
+.bst td .l1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.bst td .l3{display:inline-block;flex:none;width:fit-content;font-size:11px;font-weight:600;line-height:18px;padding:0 8px;border-radius:999px;background:#FDF0D5;color:#7A5200;white-space:nowrap}
 @media (max-width:860px){
  .bswrap{overflow-x:auto}
 }
