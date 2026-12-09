@@ -14,11 +14,16 @@ import { InternalView } from './InternalView';
 interface TransferAccount {
   id: string;
   currency: string;
+  providerType: string;
   title: string;
   balance: string;
   openingDate: string;
   providerId: string;
 }
+/** مسار الدولار إلى USDT (القرار 32): من PayPal بالدولار إلى حساب USDT في تطبيق بطاقات. */
+const usdToCardUsdt = (from: { currency: string; providerType: string }, to: { currency: string; providerType: string }) =>
+  from.providerType === 'PAYPAL' && from.currency === 'USD' && to.providerType === 'CARD_APP' && to.currency === 'USDT';
+
 /** مسار نقل داخلي مسموح: من جهة ← إلى جهة (جدول internal_transfer_routes). */
 interface Route { from: string; to: string }
 
@@ -66,7 +71,7 @@ export function Internal() {
       setCur((current) => {
         const usable = (c: string) => {
           const same = data.accounts.filter((a) => a.currency === c);
-          return same.some((a) => same.some((b) => b.id !== a.id && data.routes.some((r) => r.from === a.providerId && r.to === b.providerId)));
+          return same.some((a) => data.accounts.some((b) => b.id !== a.id && (b.currency === c || usdToCardUsdt(a, b)) && data.routes.some((r) => r.from === a.providerId && r.to === b.providerId)));
         };
         return usable(current) ? current : (CURRENCIES.find(usable) ?? current);
       });
@@ -83,9 +88,14 @@ export function Internal() {
   const list = (accounts ?? []).filter((a) => a.currency === cur);
   const source = list.find((a) => a.id === src) ?? list[0];
   const allowed = (from: TransferAccount, to: TransferAccount) => routes.some((r) => r.from === from.providerId && r.to === to.providerId);
-  const dstList = source ? list.filter((a) => a.id !== source.id && allowed(source, a)) : [];
+  // الوجهات: حسابات العملة نفسها على مسار مسموح. والاستثناء الوحيد (القرار 32): من PayPal بالدولار تظهر حسابات USDT
+  // في تطبيقات البطاقات، يُرسَل دولاراً ويصل USDT (الدولار الواحد = USDT واحد).
+  const dstList = source ? (accounts ?? []).filter((a) => a.id !== source.id && allowed(source, a) && (a.currency === cur || usdToCardUsdt(source, a))) : [];
   const destination = dstList.find((a) => a.id === dst) ?? dstList[0];
   const fmt = (value: string | null | undefined) => `${formatAmount(value ?? '0').replace('−', '-')} ${cur}`;
+  const dCur = destination?.currency ?? cur;
+  const conv = dCur !== cur;
+  const fmtD = (value: string | null | undefined) => `${formatAmount(value ?? '0').replace('−', '-')} ${dCur}`;
 
   const amountValue = read(amount);
   const discountValue = discount.trim() === '' ? '0' : read(discount);
@@ -138,7 +148,7 @@ export function Internal() {
       setAt(nowLocal());
       setServerErrors([]);
       await load();
-      setDone(`تم النقل ${result.number}: ${fmt(amountValue)} من «${result.source}»، ووصل ${fmt(net)} إلى «${result.destination}».`);
+      setDone(`تم النقل ${result.number}: ${fmt(amountValue)} من «${result.source}»، ووصل ${fmtD(net)} إلى «${result.destination}».`);
     } catch (caught) {
       const list = caught instanceof ApiError && caught.errors?.length ? caught.errors : [errorMessage(caught)];
       setServerErrors(list);
@@ -176,12 +186,13 @@ export function Internal() {
     onSrc: (e: { target: { value: string } }) => { setSrc(e.target.value); touch(); },
     onDst: (e: { target: { value: string } }) => { setDst(e.target.value); touch(); },
     onNotes: (e: { target: { value: string } }) => setNotes(e.target.value),
-    srcList: list.map((a) => ({ id: a.id, name: a.title })), dstList: dstList.length ? dstList.map((a) => ({ id: a.id, name: a.title })) : [{ id: '', name: '—' }],
+    srcList: list.map((a) => ({ id: a.id, name: a.title })), dstList: dstList.length ? dstList.map((a) => ({ id: a.id, name: a.currency === cur ? a.title : `${a.title} · يصل ${a.currency}` })) : [{ id: '', name: '—' }],
     srcId: source?.id ?? '', dstId: destination?.id ?? '',
     srcName: source?.title ?? '—', dstName: destination?.title ?? '—',
-    srcBal: source ? fmt(source.balance) : '—', dstBal: destination ? fmt(destination.balance) : '—',
-    netText: fmt(net), formula: `${fmt(amountValue)} − ${fmt(discountValue)} = ${fmt(net)}`,
-    outText: `−${fmt(amountValue)}`, discText: fmt(discountValue), inText: `+${fmt(net)}`,
+    srcBal: source ? fmt(source.balance) : '—', dstBal: destination ? fmtD(destination.balance) : '—',
+    netText: fmtD(net), formula: `${fmt(amountValue)} − ${fmt(discountValue)} = ${fmtD(net)}`,
+    outText: `−${fmt(amountValue)}`, discText: fmt(discountValue), inText: `+${fmtD(net)}`,
+    conv, dCur,
     // قبل كتابة المبلغ لا تظهر قائمة الأخطاء، ويبقى الزر معطّلاً
     errors: shownErrors,
     hasErrors: shownErrors.length > 0,

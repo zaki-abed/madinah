@@ -213,7 +213,7 @@ describe('فريق العمل', () => {
     await expectDbError(db.app.query('UPDATE accounts SET responsible_id = $2 WHERE id = $1', [account.accountId, added.id]), 'MD014');
 
     const refused = await call('POST', '/api/accounts', {
-      providerId: await providerId(db, 'KAST'), name: unique('حساب'), responsibleId: added.id, details: { email: 'a@b.co', holder: 'Z' }, currencies: [{ currency: 'USD' }],
+      providerId: await providerId(db, 'KAST'), name: unique('حساب'), responsibleId: added.id, details: { email: 'a@b.co', holder: 'Z' }, currencies: [{ currency: 'USDT' }],
     });
     expect(refused.json().error.issues.map((i: { label: string }) => i.label)).toEqual([
       'المسؤول عنه في المكتب: يُختار من أعضاء فريق العمل النشطين',
@@ -242,7 +242,7 @@ describe('الجهات', () => {
     const response = (await call('GET', '/api/providers')).json();
     expect(response.typeCurrencies).toEqual({
       BANK: ['ILS', 'USD', 'JOD', 'EUR'], PAYMENT_PLATFORM: ['USD', 'EUR', 'ILS', 'JOD'], PAYPAL: ['USD', 'EUR', 'ILS', 'JOD'],
-      USDT_PLATFORM: ['USDT'], EG_WALLET: ['EGP'], PS_WALLET: ['ILS', 'USD', 'JOD'], CARD_APP: ['USD', 'EUR', 'USDT'],
+      USDT_PLATFORM: ['USDT'], EG_WALLET: ['EGP'], PS_WALLET: ['ILS', 'USD', 'JOD'], CARD_APP: ['USDT'],
     });
     const created = await addProvider();
     await accountUnder(created.name, 'USD');

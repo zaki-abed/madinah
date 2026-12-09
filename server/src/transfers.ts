@@ -117,6 +117,8 @@ interface MoveRow {
   sourceProvider: string | null;
   destination: string | null;
   destinationProvider: string | null;
+  /** عملة الحساب المستلِم: تطابق عملة الحركة، إلا من PayPal بالدولار إلى تطبيق بطاقات (يصل USDT). */
+  destinationCurrency: string | null;
 }
 
 /** عمليات المدى [from, to] بالتاريخ التجاري (القدس)، الأحدث أولاً، ومعها الملغاة. */
@@ -138,7 +140,8 @@ async function loadOperations(pool: Pool, from: string, to: string) {
                       'commission', t.commission::text, 'currency', t.currency,
                       'name', t.party_name, 'phone', t.party_phone, 'customerId', t.customer_id, 'officeId', t.office_id,
                       'source', sp.name || ' – ' || sa.name, 'sourceProvider', sp.name,
-                      'destination', dp.name || ' – ' || da.name, 'destinationProvider', dp.name) ORDER BY t.id)
+                      'destination', dp.name || ' – ' || da.name, 'destinationProvider', dp.name,
+                      'destinationCurrency', dc.currency) ORDER BY t.id)
              FROM transfers t
              LEFT JOIN account_currencies sc ON sc.id = t.source_account_currency_id
              LEFT JOIN accounts sa ON sa.id = sc.account_id
@@ -181,7 +184,7 @@ async function loadOperations(pool: Pool, from: string, to: string) {
     const outgoing = list.find((move) => move.type === 'OUT');
     // النقل الداخلي حركة واحدة: خرج المبلغ من المصدر، ووصل الصافي (بعد الخصم) إلى الوجهة.
     const received: OperationSide | null = internal
-      ? { customerId: null, officeId: null, name: null, phone: null, amount: internal.net, currency: internal.currency, account: internal.destination!, provider: internal.destinationProvider! }
+      ? { customerId: null, officeId: null, name: null, phone: null, amount: internal.net, currency: internal.destinationCurrency ?? internal.currency, account: internal.destination!, provider: internal.destinationProvider! }
       : incoming
         ? { customerId: incoming.customerId, officeId: incoming.officeId, name: incoming.name, phone: incoming.phone, amount: incoming.amount, currency: incoming.currency, account: incoming.destination!, provider: incoming.destinationProvider! }
         : null;
@@ -222,6 +225,10 @@ interface AccountRow {
   title: string;
   balance: string;
 }
+
+/** مسار الدولار إلى USDT (القرار 32): من PayPal بالدولار إلى حساب USDT في تطبيق بطاقات. القاعدة تفرضه أيضاً. */
+const usdToCardUsdt = (source: { currency: string; providerType: string }, destination: { currency: string; providerType: string }) =>
+  source.providerType === 'PAYPAL' && source.currency === 'USD' && destination.providerType === 'CARD_APP' && destination.currency === 'USDT';
 
 export function registerTransfers(app: FastifyInstance, pool: Pool): void {
   // حسابات الحوالات والنقل الداخلي: عملات الحسابات النشطة فقط، مع أرصدتها.
@@ -573,9 +580,9 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
     const body = parsed.data;
     try {
       return await withTransaction(pool, request.user!.id, async (client) => {
-        const found = await client.query<AccountRow & { providerId: string; provider: string }>(
+        const found = await client.query<AccountRow & { providerId: string; provider: string; providerType: string }>(
           `SELECT b.account_currency_id AS id, b.currency, p.name || ' – ' || a.name AS title, b.balance::text AS balance,
-                  p.id AS "providerId", p.name AS provider
+                  p.id AS "providerId", p.name AS provider, p.type AS "providerType"
            FROM v_account_currency_balances b
            JOIN accounts a ON a.id = b.account_id JOIN providers p ON p.id = a.provider_id
            WHERE b.account_currency_id = ANY ($1)`,
@@ -596,7 +603,8 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
         if (discountText === null || compareAmounts(discountText, '0') < 0) errors.push('قيمة الخصم يجب أن تكون صفراً أو أكثر.');
         else if (amount !== null && compareAmounts(discountText, amount) >= 0) errors.push('الخصم يجب أن يكون أقل من المبلغ قبل الخصم.');
         if (!destination || destination.id === source.id) errors.push('لا يوجد حساب يمكن النقل إليه من هذا الحساب.');
-        else if (destination.currency !== source.currency) errors.push('النقل الداخلي بنفس العملة فقط.');
+        // الاستثناء الوحيد (القرار 32): من PayPal بالدولار إلى حساب USDT في تطبيق بطاقات. الدولار الواحد = USDT واحد.
+        else if (destination.currency !== source.currency && !usdToCardUsdt(source, destination)) errors.push('النقل الداخلي بنفس العملة فقط.');
         else {
           // المسار (من جهة ← إلى جهة) من جدول المسارات. القاعدة تفرضه أيضاً (MD026).
           const route = await client.query(
@@ -620,7 +628,7 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
           [group.rows[0]!.id, amount, source.currency, discountText, source.id, destination!.id, at],
         );
         reply.code(201);
-        return { id: group.rows[0]!.id, number: group.rows[0]!.number, source: source.title, destination: destination!.title, currency: source.currency };
+        return { id: group.rows[0]!.id, number: group.rows[0]!.number, source: source.title, destination: destination!.title, currency: source.currency, destinationCurrency: destination!.currency };
       });
     } catch (error) {
       if (error instanceof InputError) return fail(reply, 400, 'INVALID_INPUT', error.messages[0]!, error.messages);

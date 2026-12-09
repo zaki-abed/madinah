@@ -12,7 +12,7 @@ export function InternalView({ vm }: { vm: any }) {
   <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px', justifyContent: 'space-between' }}>
     <div>
       <h1 style={{ margin: '0', fontSize: '32px', lineHeight: '44px', fontWeight: '700' }}>نقل داخلي بين الحسابات</h1>
-      <p className="sub" style={{ margin: '4px 0 0' }}>من حساب للمكتب إلى حساب آخر للمكتب، بنفس العملة فقط</p>
+      <p className="sub" style={{ margin: '4px 0 0' }}>من حساب للمكتب إلى حساب آخر للمكتب، بنفس العملة. الاستثناء الوحيد: من PayPal إلى KAST أو nsave يُرسَل دولاراً ويصل USDT</p>
     </div>
     <span className="pill neutral en" style={{ height: '34px', fontSize: '14px', padding: '0 14px' }}>{number}</span>
   </header>
@@ -68,7 +68,7 @@ export function InternalView({ vm }: { vm: any }) {
           </div>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '8px', fontSize: '12px' }}>
-          <span className="cap">الخصم يُقتطع من المبلغ قبل إضافته للوجهة، ولا يُسجَّل كربح للمكتب.</span>
+          <span className="cap">الخصم يُقتطع من المبلغ قبل إضافته للوجهة، ولا يُسجَّل كربح للمكتب.{vm.conv && (<> يُرسَل دولاراً ويصل USDT: الدولار الواحد = USDT واحد. لا يدخل في «صندوق USDT».</>)}</span>
           <span className="amt sub">{formula}</span>
         </div>
       </section>
@@ -89,7 +89,7 @@ export function InternalView({ vm }: { vm: any }) {
 
     <aside className="card" style={{ flex: '1 1 320px', padding: '24px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
       <h2 style={{ margin: '0 0 6px', fontSize: '22px', lineHeight: '32px', fontWeight: '700' }}>ملخص العملية</h2>
-      <div className="srow"><span className="sub">العملة</span><b className="amt">{cur}</b></div>
+      <div className="srow"><span className="sub">العملة</span><b className="amt">{cur}{vm.conv && (<> ← {vm.dCur}</>)}</b></div>
       <div className="srow"><span className="sub">حساب المصدر</span><b>{srcName}</b></div>
       <div className="srow"><span className="sub">يُخصم من المصدر</span><b className="amt" style={{ color: '#A3291D' }}>{outText}</b></div>
       <div className="srow"><span className="sub">حساب الوجهة</span><b>{dstName}</b></div>

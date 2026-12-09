@@ -170,20 +170,20 @@ describe('إضافة حساب جديد', () => {
     expect(again.json().error.message).toBe('يوجد حساب بنفس الاسم في بنك فلسطين. لا يمكن تكرار الحساب.');
   });
 
-  it('تطبيق بطاقات: بعملاته وأرصدته الافتتاحية (القرار 31)، ومن عملات جهته فقط', async () => {
+  it('تطبيق بطاقات: برصيد USDT افتتاحي (القراران 31 و32)، و USDT عملته الوحيدة', async () => {
     const kast = await providerId(db, 'KAST');
     const details = { email: 'zaki.cards@example.com', holder: 'Zaki', rcvM: ['ACH'], rBank: 'SSB Bank', rRouting: '043087080' };
     const response = await post('/api/accounts', {
-      providerId: kast, name: unique('حساب زكي'), responsibleId: staff, details,
-      currencies: [{ currency: 'USD', initialBalance: '150' }, { currency: 'USDT' }],
+      providerId: kast, name: unique('حساب زكي'), responsibleId: staff, details, currencies: [{ currency: 'USDT', initialBalance: '150' }],
     });
     expect(response.statusCode).toBe(201);
-    expect(response.json().openings).toEqual([{ currency: 'USD', initialBalance: '150' }, { currency: 'USDT', initialBalance: '0' }]);
+    expect(response.json().openings).toEqual([{ currency: 'USDT', initialBalance: '150' }]);
     expect(await issuesOf({ providerId: kast, name: 'x', responsibleId: staff, details: { email: 'a@b.co', holder: 'Z' } })).toEqual(['اختر عملة واحدة على الأقل']);
-    // اليورو من عملات النوع لكنه ليس من عملات KAST
-    expect(await issuesOf({ providerId: kast, name: 'x', responsibleId: staff, details: { email: 'a@b.co', holder: 'Z' }, currencies: [{ currency: 'EUR' }] })).toEqual([
-      'العملة EUR غير متاحة لحسابات KAST',
-    ]);
+    for (const currency of ['USD', 'EUR']) {
+      expect(await issuesOf({ providerId: kast, name: 'x', responsibleId: staff, details: { email: 'a@b.co', holder: 'Z' }, currencies: [{ currency }] })).toEqual([
+        `العملة ${currency} غير متاحة لحسابات KAST`,
+      ]);
+    }
   });
 
   it('منصة USDT: الشبكات وعناوينها', async () => {
@@ -218,9 +218,9 @@ describe('جهة جديدة من النموذج', () => {
     expect(await messages({ name: unique('Wise'), type: 'PAYMENT_PLATFORM', currencies: ['GBP'] })).toBe('عملة غير مسموحة لهذا النوع من الجهات.');
     expect(await messages({ name: unique('Bank'), type: 'BANK', currencies: ['USDT'] })).toBe('عملة غير مسموحة لهذا النوع من الجهات.');
 
-    const cards = await post('/api/providers', { name: unique('Bitget Card'), type: 'CARD_APP', currencies: ['USDT', 'USD'] });
-    expect(cards.json().provider.currencies).toEqual(['USD', 'USDT']);
-    expect(await messages({ name: unique('Card'), type: 'CARD_APP', currencies: ['ILS'] })).toBe('عملة غير مسموحة لهذا النوع من الجهات.');
+    const cards = await post('/api/providers', { name: unique('Bitget Card'), type: 'CARD_APP', currencies: ['USDT'] });
+    expect(cards.json().provider.currencies).toEqual(['USDT']);
+    expect(await messages({ name: unique('Card'), type: 'CARD_APP', currencies: ['USD'] })).toBe('عملة غير مسموحة لهذا النوع من الجهات.');
   });
 });
 

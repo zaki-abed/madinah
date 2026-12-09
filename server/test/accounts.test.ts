@@ -139,16 +139,14 @@ describe('الحساب متعدد العملات (القاعدة)', () => {
     expect(await balanceOf(db, usdt.id)).toBe('6000.0000');
   });
 
-  it('تطبيقات البطاقات: عملاتها من عملات جهتها فقط (القرار 31)', async () => {
+  it('تطبيقات البطاقات بـ USDT فقط (القراران 31 و32)', async () => {
     const card = await createAccount(db, userId, { provider: 'KAST', currencies: [] });
-    await db.app.query("INSERT INTO account_currencies (account_id, currency) VALUES ($1, 'USD')", [card.accountId]);
     await db.app.query("INSERT INTO account_currencies (account_id, currency) VALUES ($1, 'USDT')", [card.accountId]);
-    // KAST بلا يورو، ولا شيكل لأي تطبيق بطاقات
-    for (const currency of ['EUR', 'ILS']) {
+    for (const currency of ['USD', 'EUR', 'ILS']) {
       await expectDbError(db.app.query('INSERT INTO account_currencies (account_id, currency) VALUES ($1, $2)', [card.accountId, currency]), 'MD006');
     }
     const kinds = await db.owner.query("SELECT name, currencies FROM providers WHERE type = 'CARD_APP' AND is_builtin ORDER BY name");
-    expect(kinds.rows).toEqual([{ name: 'KAST', currencies: ['USD', 'USDT'] }, { name: 'nsave', currencies: ['USD', 'EUR', 'USDT'] }]);
+    expect(kinds.rows).toEqual([{ name: 'KAST', currencies: ['USDT'] }, { name: 'nsave', currencies: ['USDT'] }]);
   });
 
   it('الرصيد الافتتاحي وتاريخه يُقفلان لكل عملة بعد أول حركة عليها', async () => {

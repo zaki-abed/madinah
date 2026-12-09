@@ -268,12 +268,12 @@ describe('تطبيقات البطاقات: خارج الخزائن وداخل ر
     expect((await call('POST', `/api/transfers/${id}/cancel`, { reason: 'خطأ في الشحن' })).statusCode).toBe(422);
   });
 
-  it('لا حوالة ولا مصروف على حساب تطبيق بطاقات: القاعدة ترفض', async () => {
-    const kast = await account('USD', '500', 'KAST');
-    const bank = await account('USD', '500');
+  it('لا حوالة ولا مصروف على حساب تطبيق بطاقات: القاعدة ترفض عند الإضافة وعند التعديل', async () => {
+    const kast = await account('USDT', '500', 'KAST');
+    const platform = await account('USDT', '500', 'Binance');
     for (const payload of [
-      { from: { ...walk, accountId: kast.id, amount: '100' }, to: { ...walk, accountId: bank.id, amount: '100' } },
-      { from: { ...walk, accountId: bank.id, amount: '100' }, to: { ...walk, accountId: kast.id, amount: '100' } },
+      { from: { ...walk, accountId: kast.id, amount: '100' }, to: { ...walk, accountId: platform.id, amount: '100' } },
+      { from: { ...walk, accountId: platform.id, amount: '100' }, to: { ...walk, accountId: kast.id, amount: '100' } },
     ]) {
       const response = await call('POST', '/api/transfers', payload);
       expect(response.statusCode).toBe(422);
@@ -289,6 +289,45 @@ describe('تطبيقات البطاقات: خارج الخزائن وداخل ر
     // ولا تظهر في قائمة حسابات المصاريف
     const expenseAccounts = (await call('GET', '/api/expenses')).json().accounts as { id: string }[];
     expect(expenseAccounts.some((a) => a.id === kast.id)).toBe(false);
-    expect(expenseAccounts.some((a) => a.id === bank.id)).toBe(true);
+    expect(expenseAccounts.some((a) => a.id === platform.id)).toBe(true);
+
+    // التعديل: حوالة ومصروف موجودان لا يُغيَّر حسابهما إلى حساب تطبيق بطاقات (حتى بدور المالك)
+    await transfer({ from: { ...walk, accountId: platform.id, amount: '20' }, to: { ...walk, accountId: platform.id, amount: '20' } });
+    await expect(
+      db.owner.query(
+        `UPDATE transfers SET destination_account_currency_id = $2
+         WHERE id = (SELECT id FROM transfers WHERE destination_account_currency_id = $1 AND type = 'IN' ORDER BY created_at DESC LIMIT 1)`,
+        [platform.id, kast.id],
+      ),
+    ).rejects.toMatchObject({ code: expect.stringMatching(/^MD0(03|34)$/) });
+    await db.owner.query('ALTER TABLE transfers DISABLE TRIGGER USER');
+    await db.owner.query('ALTER TABLE transfers ENABLE TRIGGER transfers_card_app_internal_only');
+    try {
+      // بلا قاعدة «لا تعديل بعد الحفظ»: المنع الخاص بتطبيقات البطاقات يرفض وحده
+      await expect(
+        db.owner.query(
+          `UPDATE transfers SET destination_account_currency_id = $2
+           WHERE id = (SELECT id FROM transfers WHERE destination_account_currency_id = $1 AND type = 'IN' ORDER BY created_at DESC LIMIT 1)`,
+          [platform.id, kast.id],
+        ),
+      ).rejects.toMatchObject({ code: 'MD034' });
+    } finally {
+      await db.owner.query('ALTER TABLE transfers ENABLE TRIGGER USER');
+    }
+    const expense = await call('POST', '/api/expenses', await (async () => {
+      const lists = (await call('GET', '/api/expenses')).json();
+      const category = lists.categories.find((c: any) => c.types.length && !c.bonus);
+      return { date: (await dash()).today, categoryId: category.id, typeId: category.types[0].id, accountCurrencyId: platform.id, amount: '5' };
+    })());
+    if (expense.statusCode === 201) {
+      await db.owner.query('ALTER TABLE expenses DISABLE TRIGGER USER');
+      await db.owner.query('ALTER TABLE expenses ENABLE TRIGGER expenses_card_app_refused');
+      try {
+        await expect(db.owner.query('UPDATE expenses SET account_currency_id = $2 WHERE id = $1', [expense.json().id, kast.id])).rejects.toMatchObject({ code: 'MD034' });
+      } finally {
+        await db.owner.query('ALTER TABLE expenses ENABLE TRIGGER USER');
+      }
+    }
+    expect(expense.statusCode, expense.body).toBe(201);
   });
 });

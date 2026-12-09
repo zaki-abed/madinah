@@ -56,7 +56,7 @@ const TYPE_CURRENCIES: Record<AccountType, string[]> = {
   USDT_PLATFORM: ['USDT'],
   EG_WALLET: ['EGP'],
   PS_WALLET: ['ILS', 'USD', 'JOD'],
-  CARD_APP: ['USD', 'EUR', 'USDT'],
+  CARD_APP: ['USDT'],
 };
 
 /** يرتّب العملات المختارة بترتيب نوعها، ويرفض ما ليس من عملاته. */

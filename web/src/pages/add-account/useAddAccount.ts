@@ -51,7 +51,7 @@ const CATEGORY_SINGULAR: Record<CategoryId, string> = {
   bank: 'بنك', pay: 'منصة دفع وتحويل', cards: 'تطبيق بطاقات', crypto: 'منصة USDT', wallet: 'محفظة مصرية', palwallet: 'محفظة فلسطينية',
 };
 const DEFAULT_CURRENCIES: Record<TemplateKey, string[]> = {
-  bank: ['ILS', 'USD'], paypal: ['USD'], emi: ['USD', 'EUR'], cardapp: ['USD'], crypto: ['USDT'], vf: ['EGP'], ip: ['EGP'], plw: ['ILS', 'USD'],
+  bank: ['ILS', 'USD'], paypal: ['USD'], emi: ['USD', 'EUR'], cardapp: ['USDT'], crypto: ['USDT'], vf: ['EGP'], ip: ['EGP'], plw: ['ILS', 'USD'],
 };
 const SHORT: Partial<Record<SectionId, string>> = { curs: 'عملات', ident: 'بيانات' };
 const LEVEL: Record<string, [string, string]> = {
