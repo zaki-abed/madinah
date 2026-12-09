@@ -179,7 +179,7 @@ export function Cards() {
 
   const vm: any = {
     pageErr, flash, hasFlash: !!flash, saving, hasErr: !!err, err,
-    noAccounts: data !== null && !ACCS.length, ready: !!A,
+    noAccounts: data !== null && !ACCS.length, ready: !!A, crumb: A ? `${A.provider} – ${A.name}` : '',
     accts: ACCS.map((a) => {
       const on = a.id === A?.id;
       const n = a.cards.length;

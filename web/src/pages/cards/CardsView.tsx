@@ -11,6 +11,8 @@ export function CardsView({ vm }: { vm: any }) {
   return (
     <div className="pg-cards" style={{ display: 'contents' }}>
 <main className="main">
+  {/* مسار الصفحة (طلب 09/12/2026): رجوع إلى «الحسابات والخزائن»، ثم الصفحة، ثم الحساب المفتوح */}
+  <nav aria-label="مسار الصفحة" style={{ fontSize: '14px' }} className="sub"><Link to="/accounts" style={{ textDecoration: 'none', fontWeight: '600' }}>الحسابات والخزائن</Link> <span aria-hidden="true">‹</span> البطاقات والربط{vm.crumb && (<> <span aria-hidden="true">‹</span> {vm.crumb}</>)}</nav>
   <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px', justifyContent: 'space-between' }}>
     <div>
       <h1 style={{ margin: '0', fontSize: '32px', lineHeight: '44px', fontWeight: '700' }}>البطاقات والربط</h1>

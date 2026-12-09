@@ -126,7 +126,7 @@ export function AccountPages({ config }: { config: PageConfig }) {
   const lc = useLimitsCard(acc, sup.limits);
 
   const vm: any = {
-    title: config.title, sub: config.sub, tabsLabel: config.tabsLabel, pageErr: pageErr || st.err,
+    title: config.title, crumb: A ? `${A.provider} – ${A.name}` : '', sub: config.sub, tabsLabel: config.tabsLabel, pageErr: pageErr || st.err,
     hasTotals: !!summary && totals.length > 0, totalsLabel: summary?.label ?? '',
     totals: totals.map((t) => ({ label: summary?.currencies[t.currency] ?? `مجموع ${t.currency}`, value: `${money(t.total)} ${t.currency}` })),
     isEmpty: accounts !== null && accounts.length === 0, emptyText: config.emptyText, hasAccounts: !!A,

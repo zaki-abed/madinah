@@ -8,7 +8,7 @@ export function ProvidersView({ vm }: { vm: any }) {
   return (
     <div className="pg-providers" style={{ display: 'contents' }}>
 <main className="main">
-<Link className="lnk" to="/accounts" style={{ alignSelf: 'flex-start', textDecoration: 'none' }}>← الحسابات والخزائن</Link>
+<nav aria-label="مسار الصفحة" style={{ fontSize: '14px' }} className="sub"><Link to="/accounts" style={{ textDecoration: 'none', fontWeight: '600' }}>الحسابات والخزائن</Link> <span aria-hidden="true">‹</span> الجهات</nav>
 <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px', justifyContent: 'space-between' }}><div><h1 style={{ margin: '0', fontSize: '28px', lineHeight: '40px', fontWeight: '700' }}>الجهات</h1><p className="sub" style={{ margin: '4px 0 0' }}>البنوك والمنصات والمحافظ التي تُفتح عندها حسابات المكتب · الأنواع ثابتة، والجهات تُدار من هنا</p></div><button className="btn acc" type="button" onClick={openAdd}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>إضافة جهة</button></header>
 
 {flash && (<><div className="flash" role="status">{flash}</div></>)}
