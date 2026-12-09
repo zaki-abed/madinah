@@ -13,10 +13,6 @@ export function DashboardView({ vm }: { vm: any }) {
       <h1 style={{ margin: '0', fontSize: '32px', lineHeight: '44px', fontWeight: '700' }}>{vm.greeting}</h1>
       <p className="sub" style={{ margin: '4px 0 0', fontSize: '15px' }}>{vm.dateText}</p>
     </div>
-    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
-      <Link className="btn" to="/internal-transfer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3M20 6H9a5 5 0 0 0-5 5M7 21l-3-3 3-3M4 18h11a5 5 0 0 0 5-5"></path></svg>نقل داخلي</Link>
-      <Link className="btn acc" to="/transfers/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>حوالة جديدة</Link>
-    </div>
   </header>
   {vm.pageErr && (<div className="err" role="alert">{vm.pageErr}</div>)}
 
