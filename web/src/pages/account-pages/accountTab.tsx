@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TEMPLATES, linkedIds, type Field, type FormValues, type TemplateKey } from '@shared/accountTemplates';
 import { api } from '../../api';
@@ -149,14 +149,16 @@ export function useAccountTab(
   const efields = dataEd && A
     ? (() => {
         const linked = A.template === 'ip' ? linkedIds(dataEd.vals) : [];
-        return TEMPLATES[A.template].ident(dataEd.vals, currencies, linked).flatMap((group) => {
+        return TEMPLATES[A.template].ident(dataEd.vals, currencies, linked).flatMap((group, groupIndex) => {
           const index = group.title ? /(\d+)$/.exec(group.title)?.[1] : undefined;
           const suffix = index && linked.length > 1 ? ` ${index}` : '';
-          return group.fields.map((field) => {
+          return group.fields.map((field, fieldIndex) => {
             const raw = dataEd.vals[field.k];
             const set = (value: string | string[]) => setEd({ ...dataEd, vals: { ...dataEd.vals, [field.k]: value } });
             const chosen = Array.isArray(raw) ? raw : raw ? [String(raw)] : [];
             return {
+              // أول حقل في مجموعة لها عنوان يحمل العنوان وشرحه، فتظهر المجموعة قسماً واضحاً في نموذج التعديل
+              groupTitle: fieldIndex === 0 && groupIndex > 0 ? (group.title ?? '') : '', groupHelp: fieldIndex === 0 ? (group.help ?? '') : '',
               id: `ef-${field.k}`, label: labelOf(field, suffix), req: !!field.req, cls: field.en ? 'en' : '', ph: field.ph ?? '',
               isText: field.t !== 'chips', isOne: field.t === 'chips' && !field.multi, isMulti: field.t === 'chips' && !!field.multi,
               val: Array.isArray(raw) ? '' : String(raw ?? ''), on: (e: { target: { value: string } }) => set(e.target.value),
@@ -311,14 +313,17 @@ export function DataEditForm({ t }: { t: T }) {
     <>
       <div className="er"><label className="cap" htmlFor="ef-name">اسم الحساب</label><input id="ef-name" value={t.eName} onChange={t.onEName} /></div>
       <div className="er"><label className="cap" htmlFor="ef-st">الحالة</label><select id="ef-st" value={t.eSt} onChange={t.onESt}>{t.stOpts.map((o) => (<option key={o.value} value={o.value}>{o.label}</option>))}</select></div>
+      <div className="er"><label className="cap" htmlFor="ef-owner">المسؤول عنه في المكتب</label><select id="ef-owner" value={t.eOwner} onChange={t.onEOwner}><option value="" disabled>اختر عضواً</option>{t.ownerOpts.map((o) => (<option key={o.value} value={o.value}>{o.label}</option>))}</select></div>
       <div className="er"><span className="cap elab">{t.providerLabel}</span><span className="lk">{t.provider} <span className="cap">🔒 الجهة لا تتغير بعد الإضافة</span></span></div>
-      {t.efields.map((e) => (<div className="er" key={e.id}>
+      {t.efields.map((e) => (<Fragment key={e.id}>
+      {e.groupTitle && (<div className="eg"><b>{e.groupTitle}</b>{e.groupHelp && (<span className="cap">{e.groupHelp}</span>)}</div>)}
+      <div className="er">
         <label className="cap" htmlFor={e.id}>{e.label}</label>
         {e.isText && (<input id={e.id} className={e.cls} value={e.val} onChange={e.on} placeholder={e.ph} />)}
         {e.isOne && (<select id={e.id} value={e.val} onChange={e.on}>{!e.req && <option value="">—</option>}{e.opts.map((o) => (<option key={o.label} value={o.label}>{o.label}</option>))}</select>)}
         {e.isMulti && (<div className="echips" role="group" aria-label={e.label}>{e.opts.map((o) => (<button type="button" key={o.label} className={`chipf${o.on ? ' on' : ''}`} aria-pressed={o.on} onClick={o.toggle}>{o.label}</button>))}</div>)}
-      </div>))}
-      <div className="er"><label className="cap" htmlFor="ef-owner">المسؤول عنه في المكتب</label><select id="ef-owner" value={t.eOwner} onChange={t.onEOwner}><option value="" disabled>اختر عضواً</option>{t.ownerOpts.map((o) => (<option key={o.value} value={o.value}>{o.label}</option>))}</select></div>
+      </div>
+      </Fragment>))}
       <Err t={t} sec="data" />
       <Foot t={t} hint="يُسجَّل كل تعديل في «سجل التعديلات» مع القيمة السابقة." save={t.saveData} label="حفظ التعديل" />
     </>

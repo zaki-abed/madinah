@@ -106,5 +106,11 @@
 .acc2 .acol>.xa-sec,.acc2 .acol>.card{flex:none}
 .acc2 .addcur input{width:130px}
 @media (max-width:980px){.acc2{grid-template-columns:minmax(0,1fr)}}
+/* نموذج تعديل البيانات: عنوان وشرح لكل مجموعة حقول (مثل «الحساب الأمريكي لاستلام الدولار») */
+.eg{display:flex;flex-direction:column;gap:2px;margin-top:12px;padding:12px 12px 10px;border-radius:10px;background:#F5F7FA}
+.eg b{font-size:14px;color:#142B4A}
+.eg+.er{border-top:0}
+.er input::placeholder{font-family:'IBM Plex Sans Arabic','IBM Plex Sans',sans-serif;color:#8795A8;letter-spacing:0}
+.er input.en:placeholder-shown{direction:rtl;text-align:right}
 }
 }

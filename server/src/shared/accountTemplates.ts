@@ -175,14 +175,14 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
       if (any) {
         receive = receive.concat(
           [
-            F('rBank', 'اسم البنك', { en: true, copy: true }),
-            F('rBankAddr', 'عنوان البنك', { en: true, copy: true, wide: true }),
-            F('rBankCountry', 'دولة البنك', { en: true, copy: true }),
-            F('rAcc', 'رقم الحساب', { en: true, copy: true, rx: 'digits' }),
+            F('rBank', 'اسم البنك', { en: true, copy: true, ph: 'مثال: Lead Bank' }),
+            F('rBankAddr', 'عنوان البنك', { en: true, copy: true, wide: true, ph: 'اختياري' }),
+            F('rBankCountry', 'دولة البنك', { en: true, copy: true, ph: 'مثال: United States' }),
+            F('rAcc', 'رقم الحساب', { en: true, copy: true, rx: 'digits', ph: 'Account number · أرقام فقط' }),
           ],
-          on('ACH') ? [F('rRouting', 'Routing number', { en: true, copy: true, rx: 'routing' })] : [],
-          on('SWIFT') ? [F('rSwift', 'SWIFT / BIC', { en: true, copy: true, rx: 'swift' })] : [],
-          [F('rBen', 'اسم المستفيد', { en: true, copy: true }), F('rBenAddr', 'عنوان المستفيد', { en: true, copy: true, wide: true })],
+          on('ACH') ? [F('rRouting', 'Routing number', { en: true, copy: true, rx: 'routing', ph: '9 أرقام · للتحويل داخل أمريكا (ACH)' })] : [],
+          on('SWIFT') ? [F('rSwift', 'SWIFT / BIC', { en: true, copy: true, rx: 'swift', ph: '8 أو 11 خانة · للتحويل الدولي' })] : [],
+          [F('rBen', 'اسم المستفيد', { en: true, copy: true, ph: 'كما هو مسجّل في البنك' }), F('rBenAddr', 'عنوان المستفيد', { en: true, copy: true, wide: true, ph: 'اختياري' })],
         );
       }
       return [
@@ -194,11 +194,19 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
             F('country', 'دولة التسجيل'),
           ],
         },
-        { title: 'تفاصيل استلام الدولار · اختياري', boxed: true, help: any ? '' : 'اختر الطرق المتوفرة لهذا الحساب، فتظهر حقولها.', fields: receive },
+        {
+          // الحساب البنكي الأمريكي الذي يعطيه التطبيق لاستلام الدولار (مثل الواصل من PayPal). بيانات فقط، بلا رصيد.
+          title: 'الحساب الأمريكي لاستلام الدولار · اختياري',
+          boxed: true,
+          help: any
+            ? 'انسخ البيانات كما تظهر في التطبيق تحت «Bank details». تُحفظ للنسخ والمشاركة فقط، بلا رصيد دولار.'
+            : 'اختر طريقة الاستلام المتوفرة في التطبيق، فتظهر خاناتها. ACH: تحويل داخل أمريكا برقم Routing. SWIFT: تحويل دولي.',
+          fields: receive,
+        },
         {
           title: 'عناوين الإيداع · اختياري',
           boxed: true,
-          help: networks.length ? '' : 'اختر الشبكات المتوفرة لهذا الحساب، فيظهر حقل عنوان لكل شبكة.',
+          help: networks.length ? 'عنوان استلام USDT في التطبيق لكل شبكة.' : 'اختر الشبكات المتوفرة لهذا الحساب، فيظهر حقل عنوان لكل شبكة.',
           fields: [chips('nets', 'شبكات الإيداع', ['BEP20', 'TRC20', 'Solana'], { multi: true })].concat(
             networks.map((n) => F(`addr_${n}`, `عنوان ${n}`, { req: true, en: true, copy: true, wide: true, rx: networkRx(n) })),
           ),
