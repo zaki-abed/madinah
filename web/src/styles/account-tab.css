@@ -58,5 +58,16 @@
 .xa-seg button{font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;letter-spacing:.02em;min-height:34px;min-width:56px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#3A4A60;cursor:pointer}
 .xa-seg button.on{background:#fff;color:#142B4A;box-shadow:0 1px 2px rgba(20,43,74,.12)}
 .bsnote.trk{border-radius:12px;border:1px solid #F1DDB0;background:#FFF8E8;color:#7A5200;padding:10px 16px;font-size:13px}
+/* شريط ملخص الكشف (طلب 09/12/2026): أربع خانات متساوية يفصلها خط رفيع، بلا رموز + − = */
+.sb4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.sb4 .s4{padding:12px 20px;gap:1px;min-width:0}
+.sb4 .s4+.s4{border-inline-start:1px solid rgba(255,255,255,.14)!important;border-radius:0}
+.sb4 .s4:last-child{margin-inline-start:8px}
+.sb4 .s4 .v{font-size:22px;line-height:30px}
+@media (max-width:720px){
+ .sb4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sb4 .s4:nth-child(3){border-inline-start:0!important}
+ .sb4 .s4:last-child{margin-inline-start:0}
+}
 }
 }
