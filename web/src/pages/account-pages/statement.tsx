@@ -103,11 +103,20 @@ export function useStatement(A: StatementAccount | undefined) {
     const l3 = t.discount ? `خصم ${money(t.discount)} · ليس ربحاً` : t.hasDebt ? 'عليها دين' : t.profit ? `ربح ${money(t.profit)} ${t.profitCurrency ?? ''}`.trim() : '';
     return { l1, l2, l3, hasL3: !!l3 };
   };
+  const inRows = rows.filter((r) => !isNegative(r.amount));
+  const outRows = rows.filter((r) => isNegative(r.amount));
+  const countText = (n: number) => (n === 0 ? 'لا حركات' : n === 1 ? 'حركة واحدة' : n === 2 ? 'حركتان' : n <= 10 ? `${n} حركات` : `${n} حركة`);
+  /** المبلغ بإشارته، بلا إشارة للصفر ولا عند إخفاء الأرصدة. */
+  const signed = (sign: string, value: string | undefined) => {
+    if (!statement || value === undefined) return '';
+    const shown = money(value);
+    return balances.hidden || Number(value) === 0 ? shown : `${sign}${shown}`;
+  };
   const vm: any = {
     showCurBar: (A?.currencies.length ?? 0) > 1,
     curTabs: (A?.currencies ?? []).map((c) => {
       const on = c.id === currency?.id;
-      return { code: c.currency, label: `رصيد ${c.currency}`, bal: `${money(c.balance)} ${c.currency}`, cls: on ? 'on' : '', sel: on ? 'true' : 'false', go: () => setCur(c.currency) };
+      return { amount: money(c.balance), code: c.currency, label: `رصيد ${c.currency}`, bal: `${money(c.balance)} ${c.currency}`, cls: on ? 'on' : '', sel: on ? 'true' : 'false', go: () => setCur(c.currency) };
     }),
     hasFlash: false, flash: '',
     bsName: A ? `${A.provider} – ${A.name}` : '', bsCur: currency?.currency ?? '',
@@ -132,6 +141,11 @@ export function useStatement(A: StatementAccount | undefined) {
     // عند البحث: المجاميع والعدد للسطور الظاهرة فقط، كما في اللوحة
     bsDr: statement ? money(query ? sumAmounts(rows.filter((r) => isNegative(r.amount)).map((r) => r.amount)) : statement.totals.debit) : '',
     bsCr: statement ? money(query ? sumAmounts(rows.filter((r) => !isNegative(r.amount)).map((r) => r.amount)) : statement.totals.credit) : '',
+    // شريط الملخص: الوارد والصادر بإشارتهما وعدد حركاتهما، وتسمية الرصيد الأخير حسب نهاية الفترة
+    bsCrTxt: signed('+', query ? sumAmounts(inRows.map((r) => r.amount)) : statement?.totals.credit),
+    bsDrTxt: signed('−', query ? sumAmounts(outRows.map((r) => r.amount)) : statement?.totals.debit),
+    bsInCount: countText(inRows.length), bsOutCount: countText(outRows.length),
+    bsCloseLabel: !statement || statement.closing.date >= today() ? 'الرصيد الحالي' : 'رصيد النهاية',
     bsCount: statement ? (rows.length === 0 ? 'لا حركات' : rows.length === 1 ? 'حركة واحدة' : rows.length === 2 ? 'حركتان' : rows.length <= 10 ? `${rows.length} حركات` : `${rows.length} حركة`) : '',
     bsClose: statement ? money(statement.closing.balance) : '', bsCloseSide: statement ? side(statement.closing.balance) : '',
     bsCloseDate: showDate(statement?.closing.date ?? ''),
@@ -139,26 +153,35 @@ export function useStatement(A: StatementAccount | undefined) {
   return { has: !!currency, ready: !!currency && !!statement, err, vm };
 }
 
-export function StatementSection({ s }: { s: ReturnType<typeof useStatement> }) {
-  const { bsClose, bsCloseDate, bsCloseSide, bsCount, bsCr, bsCur, bsDr, bsEmpty, bsFrom, bsName, bsOnFrom, bsOnQ, bsOnTo, bsOpenBal, bsOpenDate, bsOpenSide, bsPresets, bsQ, bsRange, bsRows, bsSearching, bsSortLabel, bsTo, bsToggleSort, curTabs, flash, hasFlash, showCurBar } = s.vm;
-  return (<>
-  {showCurBar && (<div className="xa-curbar"><span className="cap" style={{ fontWeight: '600' }}>العملة</span><div className="xa-seg" role="tablist" aria-label="العملة">{curTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onClick={t.go}>{t.code}</button></Fragment>))}</div></div>)}
+/**
+ * اختيار عملة الكشف، في سطر التبويبات نفسه (طلب 09/12/2026): كل زر يحمل رمز العملة ورصيدها الآن.
+ * الحساب بعملة واحدة يظهر رصيدها نصاً بلا اختيار. يحترم «إخفاء الأرصدة».
+ */
+export function CurrencyPicker({ s }: { s: ReturnType<typeof useStatement> }) {
+  const tabs: any[] = s.vm.curTabs;
+  if (!tabs.length) return null;
+  if (tabs.length === 1) return (<div className="xa-cur one"><span className="en">{tabs[0].code}</span><b className="amt">{tabs[0].amount}</b></div>);
+  return (
+    <div className="xa-cur" role="tablist" aria-label="عملة الكشف">
+      {tabs.map((t) => (<button type="button" role="tab" key={t.code} className={t.cls} aria-selected={t.sel} onClick={t.go}><span className="en">{t.code}</span><b className="amt">{t.amount}</b></button>))}
+    </div>
+  );
+}
 
-  <section className="stats4" aria-label="ملخص الفترة">
-    <div className="s4"><span className="cap" style={{ fontWeight: '600' }}>رصيد أول الفترة</span><span className="v">{bsOpenBal}</span><span className="cap amt">{bsOpenDate}</span></div>
-    <span className="op4" aria-hidden="true">+</span>
-    <div className="s4"><span className="cap" style={{ fontWeight: '600' }}>الداخل</span><span className="v" style={{ color: '#136A43' }}>{bsCr}</span><span className="cap">دائن</span></div>
-    <span className="op4" aria-hidden="true">−</span>
-    <div className="s4"><span className="cap" style={{ fontWeight: '600' }}>الخارج</span><span className="v" style={{ color: '#A3291D' }}>{bsDr}</span><span className="cap">مدين</span></div>
-    <span className="op4" aria-hidden="true">=</span>
-    <div className="s4" style={{ borderTop: '3px solid #16B8A6' }}><span style={{ fontSize: '12px', fontWeight: '600', color: '#4A5A70' }}>الرصيد آخر الفترة</span><span className="v">{bsClose}</span><span className="amt" style={{ fontSize: '12px', color: '#4A5A70' }}>{bsCloseDate}</span></div>
+export function StatementSection({ s }: { s: ReturnType<typeof useStatement> }) {
+  const { bsCrTxt, bsDrTxt, bsInCount, bsOutCount, bsCloseLabel, bsClose, bsCloseDate, bsCloseSide, bsCount, bsCr, bsCur, bsDr, bsEmpty, bsFrom, bsName, bsOnFrom, bsOnQ, bsOnTo, bsOpenBal, bsOpenDate, bsOpenSide, bsPresets, bsQ, bsRange, bsRows, bsSearching, bsSortLabel, bsTo, bsToggleSort, curTabs, flash, hasFlash, showCurBar } = s.vm;
+  return (<>
+
+  {/* ملخص الفترة (طلب 09/12/2026): أربع خانات متساوية بلا رموز بينها، والتاريخ تحت رقمه */}
+  <section className="stats4 sb4" aria-label="ملخص الفترة">
+    <div className="s4"><span className="cap" style={{ fontWeight: '600' }}>رصيد البداية</span><span className="v">{bsOpenBal}</span><span className="cap">من <span className="amt">{bsOpenDate}</span></span></div>
+    <div className="s4"><span className="cap" style={{ fontWeight: '600' }}>الوارد</span><span className="v" style={{ color: '#136A43' }}>{bsCrTxt}</span><span className="cap">{bsInCount}</span></div>
+    <div className="s4"><span className="cap" style={{ fontWeight: '600' }}>الصادر</span><span className="v" style={{ color: '#A3291D' }}>{bsDrTxt}</span><span className="cap">{bsOutCount}</span></div>
+    <div className="s4" style={{ borderTop: '3px solid #16B8A6' }}><span style={{ fontSize: '12px', fontWeight: '600', color: '#4A5A70' }}>{bsCloseLabel}</span><span className="v">{bsClose}</span><span style={{ fontSize: '12px', color: '#4A5A70' }}>حتى <span className="amt">{bsCloseDate}</span></span></div>
   </section>
 
-<section className="card" style={{ overflow: 'hidden' }} aria-label="كشف الحساب">
- <div className="bshead">
-  <div><h2 style={{ margin: '0', fontSize: '20px', lineHeight: '30px', fontWeight: '700' }}>كشف حساب <span className="en" style={{ fontSize: '13px', fontWeight: '600', color: '#4A5A70' }}>Account Statement</span></h2><div className="cap" style={{ fontSize: '13px' }}>{bsName} · العملة <b className="en">{bsCur}</b> · الفترة <span className="amt">{bsRange}</span></div></div>
-  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}><button type="button" className="btn mb" disabled title="قريباً"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>تحميل Excel</button><button type="button" className="btn mb" disabled title="قريباً"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>تحميل PDF</button></div>
- </div>
+{/* الكشف (طلب 09/12/2026): بلا رأس مكرر ولا أزرار تصدير معطّلة، عناوين عربية بتسميات الشريط، والجدول يمتد مع الصفحة برأس ثابت */}
+<section className="card bscard" aria-label="كشف الحساب">
  {hasFlash && (<><div className="bsnote" style={{ background: '#E2F4EC', color: '#136A43', borderColor: '#BFE3CF' }}>{flash}</div></>)}
  <div className="bstool">
   <label className="bsf"><span>من</span><input type="date" value={bsFrom} onChange={bsOnFrom} /></label>
@@ -168,21 +191,21 @@ export function StatementSection({ s }: { s: ReturnType<typeof useStatement> }) 
   <button type="button" className="btn mb" onClick={bsToggleSort}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg>{bsSortLabel}</button>
  </div>
  {bsSearching && (<><div className="bsnote">تُعرض نتائج البحث فقط · الرصيد الجاري لكل صف محسوب على كل الحركات، والرصيد الختامي لكامل الفترة</div></>)}
- <div style={{ overflow: 'auto', maxHeight: '560px' }}><table className="bst" dir="rtl">
-  <thead><tr><th style={{ width: '84px' }}>التاريخ<small>Date</small></th><th className="ar">البيان<small>Description</small></th><th className="n" style={{ width: '120px' }}>مدين<small>Debit · خارج</small></th><th className="n" style={{ width: '120px' }}>دائن<small>Credit · داخل</small></th><th className="n" style={{ width: '150px' }}>الرصيد الجاري<small>Current Balance</small></th></tr></thead>
+ <div className="bswrap"><table className="bst" dir="rtl">
+  <thead><tr><th style={{ width: '104px' }}>التاريخ</th><th className="ar">البيان</th><th className="n" style={{ width: '130px' }}>الصادر</th><th className="n" style={{ width: '130px' }}>الوارد</th><th className="n" style={{ width: '150px' }}>الرصيد</th></tr></thead>
   <tbody>
-   <tr className="ob"><td className="dt"><DateCell date={bsOpenDate} /></td><td className="ar"><b>رصيد افتتاحي</b> <span className="en" style={{ color: '#4A5A70', fontSize: '12px' }}>Opening Balance</span></td><td className="n"></td><td className="n"></td><td className="n"><b>{bsOpenBal}</b><span className="bsd">{bsOpenSide}</span></td></tr>
+   <tr className="ob"><td className="dt"><DateCell date={bsOpenDate} /></td><td className="ar"><b>رصيد افتتاحي</b></td><td className="n"></td><td className="n"></td><td className="n"><b>{bsOpenBal}</b><span className="bsd">{bsOpenSide}</span></td></tr>
    {bsRows.map((r: any, r_i: number) => (<Fragment key={r_i}><tr>
     <td className="dt"><DateCell date={r.d} /></td>
-    <td className="ar"><b className="l1">{r.l1}</b><span className="l2">{r.l2}</span>{r.hasL3 && (<><span className="l3">{r.l3}</span></>)}</td>
+    <td className="ar"><span className="l1"><b>{r.l1}</b>{r.hasL3 && (<span className="l3">{r.l3}</span>)}</span><span className="l2">{r.l2}</span></td>
     <td className="n dr">{r.dr}</td><td className="n cr">{r.cr}</td>
     <td className="n"><b>{r.bal}</b><span className="bsd">{r.side}</span></td>
    </tr></Fragment>))}
    {bsEmpty && (<><tr><td colSpan={5} className="ar" style={{ textAlign: 'center', color: '#4A5A70', padding: '20px' }}>لا توجد حركات في هذه الفترة</td></tr></>)}
   </tbody>
   <tfoot>
-   <tr><td colSpan={2} className="ar">الإجمالي <span className="en" style={{ fontSize: '12px', opacity: '.8' }}>Totals</span> · {bsCount}</td><td className="n">{bsDr}</td><td className="n">{bsCr}</td><td className="n"></td></tr>
-   <tr className="bsclose"><td colSpan={4} className="ar">الرصيد الختامي <span className="en" style={{ fontSize: '12px', opacity: '.8' }}>Closing Balance</span> · <span className="amt">{bsCloseDate}</span></td><td className="n">{bsClose}<span className="bsd" style={{ color: '#B8C4D4' }}>{bsCloseSide}</span></td></tr>
+   <tr><td colSpan={2} className="ar">الإجمالي · {bsCount}</td><td className="n">{bsDr}</td><td className="n">{bsCr}</td><td className="n"></td></tr>
+   <tr className="bsclose"><td colSpan={4} className="ar">الرصيد الختامي · <span className="amt">{bsCloseDate}</span></td><td className="n">{bsClose}<span className="bsd" style={{ color: '#B8C4D4' }}>{bsCloseSide}</span></td></tr>
   </tfoot>
  </table></div>
 </section>

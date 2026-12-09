@@ -136,7 +136,8 @@ export function Cards() {
   const lk = (links: Link[]) => links.map((l) => ({ n: l.name }));
   const openEdit = (key: string, links: Link[]) => { setEdit(key); setDraft(links.map((l) => l.id)); setErr(''); setFlash(''); };
   const map: any[] = [];
-  for (const a of ACCS) {
+  // جدول «الربط مع PayPal» للحساب المختار فقط (طلب 09/12/2026): بطاقاته وحساب استلامه
+  for (const a of ACCS.filter((x) => x.id === A?.id)) {
     const an = `${a.provider} · ${a.name}`;
     for (const c of a.cards) {
       map.push({ id: `card:${c.id}`, acc: an, item: `${c.network} •• ${c.last4}`, kind: `بطاقة ${KIND[c.kind]}`, links: lk(c.links), none: !c.links.length, pill: CST[c.status]![1], state: CST[c.status]![0], edit: () => openEdit(`card:${c.id}`, c.links) });
@@ -179,7 +180,7 @@ export function Cards() {
 
   const vm: any = {
     pageErr, flash, hasFlash: !!flash, saving, hasErr: !!err, err,
-    noAccounts: data !== null && !ACCS.length, ready: !!A,
+    noAccounts: data !== null && !ACCS.length, ready: !!A, crumb: A ? `${A.provider} – ${A.name}` : '',
     accts: ACCS.map((a) => {
       const on = a.id === A?.id;
       const n = a.cards.length;
@@ -191,7 +192,16 @@ export function Cards() {
         cls: `acct${on ? ' on' : ''}`, sel: on ? 'true' : 'false', go: () => { setSel(a.id); setFlash(''); },
       };
     }),
-    xTabs: tabs.map(([id, label]) => ({ label, cls: id === cur ? 'on' : '', sel: id === cur ? 'true' : 'false', go: () => setXtab(id) })),
+    // اختيار الحساب مثل صفحات الحسابات: الجهة ثم حساباتها (طلب 09/12/2026)
+    accGroups: [...new Set(ACCS.map((a) => a.provider))].map((provider) => ({
+      name: provider,
+      items: ACCS.filter((a) => a.provider === provider).map((a) => {
+        const on = a.id === A?.id;
+        const off = a.status !== 'ACTIVE';
+        return { label: a.name, cls: `xa-acc${on ? ' on' : ''}`, sel: on ? 'true' : 'false', go: () => { setSel(a.id); setFlash(''); }, off, offTxt: (XST[a.status] ?? XST.ACTIVE)![0], offPill: (XST[a.status] ?? XST.ACTIVE)![1] };
+      }),
+    })),
+    xTabs: tabs.map(([id, label]) => ({ label: id === 'cards' && A?.cards.length ? `${label} · ${A.cards.length}` : label, cls: id === cur ? 'on' : '', sel: id === cur ? 'true' : 'false', go: () => setXtab(id) })),
     xt_acc: cur === 'acc', xt_cards: cur === 'cards', xt_st: cur === 'st' && st.ready, st, lc, supLim: !!A?.supports.limits,
     stTxt: (XST[A?.status ?? 'ACTIVE'] ?? XST.ACTIVE)![0], stPill: (XST[A?.status ?? 'ACTIVE'] ?? XST.ACTIVE)![1],
     fields: DEFS.map((d) => fld(A?.id ?? '', ...d)), copyAllTxt: CA.txt, copyAll: CA.go,
@@ -200,7 +210,7 @@ export function Cards() {
     depHas: DDEFS.length > 0, depNone: !DDEFS.length, depFields: DDEFS.map((d) => fld(`${A?.id ?? ''}d`, ...d)),
     noCards: !A?.cards.length,
     items: (A?.cards ?? []).map((c) => ({
-      cls: `crd${c.status === 'ACTIVE' ? '' : ' off'}`, brand: c.network === 'Mastercard' ? 'MC' : 'VISA', title: `بطاقة •• ${c.last4}`,
+      cls: `crd${c.status === 'ACTIVE' ? '' : ' off'}`, brand: c.network === 'Mastercard' ? 'MC' : 'VISA', title: `•• ${c.last4}`,
       meta: [KIND[c.kind], c.holder, `تنتهي ${c.expiry}`].filter(Boolean).join(' · '),
       links: lk(c.links), none: !c.links.length, pill: CST[c.status]![1], state: CST[c.status]![0],
       edit: () => openEdit(`card:${c.id}`, c.links), editCard: () => openCard(c),
