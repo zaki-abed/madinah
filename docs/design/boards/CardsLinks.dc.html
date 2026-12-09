@@ -675,17 +675,17 @@ class Component extends DCLogic {
         cards: [{ id: 'c1', kind: 'افتراضية', net: 'Visa', holder: 'ZAKI ALMADINA', last: '4821', exp: '08/28', st: 'فعّالة' }, { id: 'c2', kind: 'فعلية', net: 'Visa', holder: 'ZAKI ALMADINA', last: '7390', exp: '11/27', st: 'فعّالة' }],
         docs: [{ type: 'هوية', who: 'زكي', exp: '2030-06-14' }],
         note: 'الهدف من فتح الحساب: سحب أرصدة PayPal بالبطاقة.\nكلمة المرور ورمز PIN عند زكي.',
-        curs: { USD: [850, [T('2026-10-12', 1500, 'شحن من PayPal – حساب زكي', 'رقم العملية NT-0190'), T('2026-10-18', -420.5, 'مشتريات بالبطاقة •• 4821', 'Amazon'), T('2026-11-03', -900, 'سحب صراف آلي بالبطاقة •• 7390', 'رقم العملية NT-0214'), T('2026-11-12', 600, 'استلام ACH', 'Lead Bank')]], USDT: [120, [T('2026-11-06', 250, 'إيداع TRC20', 'TN4p…y0JaE')]] } },
+        curs: { USDT: [120, [T('2026-10-12', 1470, 'نقل من PayPal – حساب زكي (1,500.00 USD − خصم 30.00)', 'رقم العملية NT-0190'), T('2026-11-06', 250, 'إيداع TRC20', 'TN4p…y0JaE'), T('2026-11-08', -1500, 'نقل إلى Binance – الحساب الرئيسي', 'رقم العملية NT-0216')]] } },
       { k: 'ks2', prov: 'KAST', name: 'حساب المكتب', st: 'نشط', email: 'office.kast@example.com', phone: '', holder: 'Ahmad Al-Madina', country: 'فلسطين', owner: 'أحمد',
         rcv: null, dep: [],
         cards: [{ id: 'c3', kind: 'افتراضية', net: 'Visa', holder: 'AHMAD ALMADINA', last: '1056', exp: '03/29', st: 'فعّالة' }, { id: 'c4', kind: 'فعلية', net: 'Mastercard', holder: 'AHMAD ALMADINA', last: '6612', exp: '05/27', st: 'مجمّدة' }],
         docs: [{ type: 'جواز سفر', who: 'أحمد', exp: '2027-01-05' }, { type: 'صورة سيلفي', who: 'أحمد', note: 'مع الجواز',
-        curs: { USD: [0, [T('2026-10-25', 2000, 'شحن من PayPal – حساب المكتب', 'رقم العملية NT-0203'), T('2026-11-09', -1250, 'سحب صراف آلي بالبطاقة •• 1056', 'رقم العملية NT-0221')]] } }, { type: 'إثبات عنوان', who: 'أحمد', note: 'كشف بنكي', file: 'كشف_بنكي.pdf' }],
+        curs: { USDT: [0, [T('2026-10-25', 1960, 'نقل من PayPal – حساب المكتب (2,000.00 USD − خصم 40.00)', 'رقم العملية NT-0203'), T('2026-11-09', -1250, 'نقل إلى Bybit', 'رقم العملية NT-0221')]] } }, { type: 'إثبات عنوان', who: 'أحمد', note: 'كشف بنكي', file: 'كشف_بنكي.pdf' }],
         note: 'الهدف من فتح الحساب: بطاقات لسحب أرصدة PayPal المكتب.\nالعمل أو النشاط: صرافة وتحويل أموال · حجم التعامل المتوقع: 20,000 – 50,000 USD شهرياً.\nكلمة المرور ورمز PIN عند أحمد.' },
       { k: 'ns1', prov: 'nsave', name: 'حساب أحمد', st: 'نشط', email: 'ahmad.nsave@example.com', phone: '+970 599 214 214', holder: 'Ahmad Al-Madina', country: 'فلسطين', owner: 'أحمد',
         rcv: { m: ['ACH', 'SWIFT'], bank: 'Community Federal Savings Bank', bankAddr: '810 Seventh Ave, New York, NY 10019', bankCountry: 'US', acc: '831044729915', routing: '026073150', swift: 'CMFGUS33', ben: 'Ahmad Al-Madina', benAddr: 'Gaza, Palestine' },
         dep: [], cards: [], docs: [], note: '',
-        curs: { USD: [300, [T('2026-11-02', 1100, 'استلام SWIFT', 'Community Federal Savings Bank')]], EUR: [0, []] } }
+        curs: { USDT: [0, [T('2026-11-02', 980, 'نقل من PayPal – حساب أحمد (1,000.00 USD − خصم 20.00)', 'رقم العملية NT-0212')]] } }
     ];
     var A0 = ACCS.filter(function (a) { return a.k === st.acc; })[0] || ACCS[0];
     var A = Object.assign({}, A0, st.ov[A0.k] || {});
