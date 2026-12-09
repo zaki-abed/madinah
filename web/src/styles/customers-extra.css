@@ -56,3 +56,17 @@
 }
 }
 }
+
+/* ملف الزبون (طلب 09/12/2026): الملخص وبيانات الزبون كلٌّ في سطر واحد بدل الأعمدة الطويلة.
+   الملخص: العملة ثم المبلغ بجانبها، وعمر الدين في آخر السطر. البيانات: الحقول كلها ومعها الملاحظات في سطر يملأ العرض.
+   على الشاشة الضيقة ينكسر السطر تلقائياً. */
+@layer board {
+.pg-customer {
+.sts .st{flex:1 1 320px;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 14px;padding:10px 22px}
+.sts .st b.amt{font-size:20px;line-height:28px}
+.sts .st .cap:last-child{margin-inline-start:auto}
+.cdata{display:flex;flex-wrap:wrap}
+.cdata>div{flex:1 1 120px}
+.cdata>div.wide{flex:2 1 200px}
+}
+}
