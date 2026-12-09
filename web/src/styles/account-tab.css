@@ -81,5 +81,14 @@
 .xa-cur button.on{background:#fff;box-shadow:0 1px 2px rgba(20,43,74,.12)}
 .xa-cur button.on .en{color:#0A5F56}
 .xa-cur button:focus-visible{outline:2px solid #142B4A;outline-offset:1px}
+/* جدول الكشف (طلب 09/12/2026): يمتد مع الصفحة ورأسه ثابت أعلى الشاشة، والسطر الكهرماني شارة بجانب الوصف */
+.bscard{overflow:clip}
+.bswrap{overflow:visible}
+.bst th{padding:11px 12px}
+.bst .l1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.bst .l3{display:inline-block;font-size:11px;font-weight:600;line-height:18px;padding:0 8px;border-radius:999px;background:#FDF0D5;color:#7A5200;white-space:nowrap}
+@media (max-width:860px){
+ .bswrap{overflow-x:auto}
+}
 }
 }
