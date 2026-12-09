@@ -184,7 +184,7 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
   <header style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between">
     <div>
       <h1 style="margin:0;font-size:32px;line-height:44px;font-weight:700">نقل داخلي بين الحسابات</h1>
-      <p class="sub" style="margin:4px 0 0">من حساب للمكتب إلى حساب آخر للمكتب، بنفس العملة فقط</p>
+      <p class="sub" style="margin:4px 0 0">من حساب للمكتب إلى حساب آخر للمكتب، بنفس العملة. الاستثناء الوحيد: من PayPal إلى KAST أو nsave يُرسَل دولاراً ويصل USDT</p>
     </div>
     <span class="pill neutral en" style="height:34px;font-size:14px;padding:0 14px">NT-0219</span>
   </header>
@@ -238,7 +238,7 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px">
-          <span class="cap">الخصم يُقتطع من المبلغ قبل إضافته للوجهة، ولا يُسجَّل كربح للمكتب.</span>
+          <span class="cap">الخصم يُقتطع من المبلغ قبل إضافته للوجهة، ولا يُسجَّل كربح للمكتب.<sc-if value="{{conv}}" hint-placeholder-val="{{ true }}"> يُرسَل دولاراً ويصل USDT: الدولار الواحد = USDT واحد. لا يدخل في «صندوق USDT».</sc-if></span>
           <span class="amt sub">{{formula}}</span>
         </div>
       </section>
@@ -258,7 +258,7 @@ a{color:#0E7C70}a:hover{color:#0A5F56}
 
     <aside class="card" style="flex:1 1 320px;padding:24px;display:flex;flex-direction:column;gap:6px">
       <h2 style="margin:0 0 6px;font-size:22px;line-height:32px;font-weight:700">ملخص العملية</h2>
-      <div class="srow"><span class="sub">العملة</span><b class="amt">{{cur}}</b></div>
+      <div class="srow"><span class="sub">العملة</span><b class="amt">{{cur}}<sc-if value="{{conv}}" hint-placeholder-val="{{ true }}"> ← {{dCur}}</sc-if></b></div>
       <div class="srow"><span class="sub">حساب المصدر</span><b>{{srcName}}</b></div>
       <div class="srow"><span class="sub">يُخصم من المصدر</span><b class="amt" style="color:#A3291D">{{outText}}</b></div>
       <div class="srow"><span class="sub">حساب الوجهة</span><b>{{dstName}}</b></div>
@@ -284,16 +284,19 @@ class Component extends DCLogic {
       JOD: [{id:'jo-c',name:'كاش بلس – الأردن',bal:1200},{id:'jo-b',name:'بنك الاتحاد – الأردن',bal:3000}],
       EUR: [{id:'eu-r',name:'Revolut',bal:6000},{id:'eu-w',name:'Wise',bal:4000}],
       EGP: [{id:'eg-i',name:'إنستاباي',bal:60000},{id:'eg-v',name:'فودافون كاش',bal:40000}],
-      USDT: [{id:'ut-bn',name:'Binance',bal:6000},{id:'ut-by',name:'Bybit',bal:3000},{id:'ut-kr',name:'Kraken',bal:1500}]
+      USDT: [{id:'ut-bn',name:'Binance',bal:6000},{id:'ut-by',name:'Bybit',bal:3000},{id:'ut-kr',name:'Kraken',bal:1500},{id:'ks-z',name:'KAST – حساب زكي',bal:120,card:true},{id:'ns-a',name:'nsave – حساب أحمد',bal:0,card:true}]
     };
-    this.state = { cur: 'USD', src: 'pp', dst: 'bp-a', amount: '1,000.00', discount: '20' };
+    this.state = { cur: 'USD', src: 'pp', dst: 'ks-z', amount: '1,000.00', discount: '20' };
   }
   renderVals() {
     var self = this, st = this.state, list = this.accounts[st.cur];
     var num = function (v) { var n = parseFloat(String(v).replace(/,/g, '')); return isNaN(n) ? null : n; };
     var fmt = function (n) { return (n == null ? 0 : n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + st.cur; };
     var src = list.filter(function (a) { return a.id === st.src; })[0] || list[0];
-    var dstList = list.filter(function (a) { return a.id !== src.id; });
+    // PayPal (دولار) ← KAST أو nsave: يُرسَل دولاراً ويصل USDT، الدولار = USDT واحد. ولا يصل إليهما من PayPal دولار
+    var toCard = st.cur === 'USD' && src.id === 'pp';
+    var cards = self.accounts.USDT.filter(function (a) { return a.card; }).map(function (a) { return Object.assign({}, a, { name: a.name + ' · يصل USDT', cur: 'USDT' }); });
+    var dstList = list.filter(function (a) { return a.id !== src.id; }).concat(toCard ? cards : []);
     var dst = dstList.filter(function (a) { return a.id === st.dst; })[0] || dstList[0];
     var amount = num(st.amount), disc = st.discount === '' ? 0 : num(st.discount);
     var errors = [], amountBad = false, discBad = false;
@@ -303,6 +306,8 @@ class Component extends DCLogic {
     else if (amount != null && amount > 0 && disc >= amount) { errors.push({ t: 'الخصم يجب أن يكون أقل من المبلغ قبل الخصم.' }); discBad = true; }
     if (!dst) errors.push({ t: 'لا يوجد حساب وجهة آخر بهذه العملة.' });
     var net = (amount != null && disc != null) ? Math.max(0, amount - disc) : 0;
+    var dCur = dst && dst.cur ? dst.cur : st.cur, conv = dCur !== st.cur;
+    var fmtD = function (n) { return (n == null ? 0 : n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + dCur; };
     return {
       currencies: ['USD', 'ILS', 'JOD', 'EUR', 'EGP', 'USDT'].map(function (c) { return { code: c, cls: c === st.cur ? 'on' : '', pick: function () {
         var l = self.accounts[c]; self.setState({ cur: c, src: l[0].id, dst: l[1] ? l[1].id : '' }); } }; }),
@@ -314,9 +319,10 @@ class Component extends DCLogic {
       onDst: function (e) { self.setState({ dst: e.target.value }); },
       srcList: list, dstList: dstList, srcId: src.id, dstId: dst ? dst.id : '',
       srcName: src.name, dstName: dst ? dst.name : '—',
-      srcBal: fmt(src.bal), dstBal: dst ? fmt(dst.bal) : '—',
-      netText: fmt(net), formula: fmt(amount || 0) + ' − ' + fmt(disc || 0) + ' = ' + fmt(net),
-      outText: '−' + fmt(amount || 0), discText: fmt(disc || 0), inText: '+' + fmt(net),
+      srcBal: fmt(src.bal), dstBal: dst ? fmtD(dst.bal) : '—',
+      netText: fmtD(net), formula: fmt(amount || 0) + ' − ' + fmt(disc || 0) + ' = ' + fmtD(net),
+      outText: '−' + fmt(amount || 0), discText: fmt(disc || 0), inText: '+' + fmtD(net),
+      conv: conv, dCur: dCur,
       errors: errors, hasErrors: errors.length > 0, blocked: errors.length > 0
     };
   }
