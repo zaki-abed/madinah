@@ -2,12 +2,12 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { LimitsCard } from './limitsCard';
-import { StatementSection } from './statement';
+import { CurrencyPicker, StatementSection } from './statement';
 import { AuditSection, CardsSection, CurrenciesSection, DataEditButton, DataEditForm, DeleteSection, DocsSection, NotesSection, PropsCard, SavedNote } from './accountTab';
 
 /** العرض منقول من لوحة BankAccounts.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function AccountPagesView({ vm }: { vm: any }) {
-  const { title, sub, tabsLabel, pageErr, isEmpty, emptyText, hasAccounts, accGroups, copyAll, copyAllTxt, fields, lc, stPill, stTxt, xTabs, xt_acc, xt_st, supLim, t, st } = vm;
+  const { title, tabsLabel, pageErr, isEmpty, emptyText, hasAccounts, accGroups, copyAll, copyAllTxt, fields, lc, stPill, stTxt, xTabs, xt_acc, xt_st, supLim, t, st } = vm;
   return (
     <div className="pg-accpages" style={{ display: 'contents' }}>
 <main className="main">
@@ -16,7 +16,6 @@ export function AccountPagesView({ vm }: { vm: any }) {
   <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px', justifyContent: 'space-between' }}>
     <div>
       <h1 style={{ margin: '0', fontSize: '32px', lineHeight: '44px', fontWeight: '700' }}>{title}</h1>
-      <p className="sub" style={{ margin: '4px 0 0' }}>{sub}</p>
     </div>
   </header>
 
@@ -34,7 +33,10 @@ export function AccountPagesView({ vm }: { vm: any }) {
     {accGroups.map((g: any, g_i: number) => (<Fragment key={g_i}><div className="xa-ag"><span className="xa-agl">{g.name}</span><div className="xa-chips">{g.items.map((a: any, a_i: number) => (<Fragment key={a_i}><button type="button" role="tab" className={a.cls} aria-selected={a.sel} onClick={a.go}>{a.label}{a.off && (<><span className={a.offPill}>{a.offTxt}</span></>)}</button></Fragment>))}</div></div></Fragment>))}
   </div>
 
-  <div className="xa-tabs" role="tablist" aria-label="أقسام الحساب">{xTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onMouseDown={(e) => e.preventDefault()} onClick={t.go}>{t.label}</button></Fragment>))}</div>
+  <div className="xa-tabrow">
+    <div className="xa-tabs" role="tablist" aria-label="أقسام الحساب">{xTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onMouseDown={(e) => e.preventDefault()} onClick={t.go}>{t.label}</button></Fragment>))}</div>
+    {xt_st && (<CurrencyPicker s={st} />)}
+  </div>
 
 {xt_st && (<StatementSection s={st} />)}
 

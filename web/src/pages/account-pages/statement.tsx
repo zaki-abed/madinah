@@ -116,7 +116,7 @@ export function useStatement(A: StatementAccount | undefined) {
     showCurBar: (A?.currencies.length ?? 0) > 1,
     curTabs: (A?.currencies ?? []).map((c) => {
       const on = c.id === currency?.id;
-      return { code: c.currency, label: `رصيد ${c.currency}`, bal: `${money(c.balance)} ${c.currency}`, cls: on ? 'on' : '', sel: on ? 'true' : 'false', go: () => setCur(c.currency) };
+      return { amount: money(c.balance), code: c.currency, label: `رصيد ${c.currency}`, bal: `${money(c.balance)} ${c.currency}`, cls: on ? 'on' : '', sel: on ? 'true' : 'false', go: () => setCur(c.currency) };
     }),
     hasFlash: false, flash: '',
     bsName: A ? `${A.provider} – ${A.name}` : '', bsCur: currency?.currency ?? '',
@@ -153,10 +153,24 @@ export function useStatement(A: StatementAccount | undefined) {
   return { has: !!currency, ready: !!currency && !!statement, err, vm };
 }
 
+/**
+ * اختيار عملة الكشف، في سطر التبويبات نفسه (طلب 09/12/2026): كل زر يحمل رمز العملة ورصيدها الآن.
+ * الحساب بعملة واحدة يظهر رصيدها نصاً بلا اختيار. يحترم «إخفاء الأرصدة».
+ */
+export function CurrencyPicker({ s }: { s: ReturnType<typeof useStatement> }) {
+  const tabs: any[] = s.vm.curTabs;
+  if (!tabs.length) return null;
+  if (tabs.length === 1) return (<div className="xa-cur one"><span className="en">{tabs[0].code}</span><b className="amt">{tabs[0].amount}</b></div>);
+  return (
+    <div className="xa-cur" role="tablist" aria-label="عملة الكشف">
+      {tabs.map((t) => (<button type="button" role="tab" key={t.code} className={t.cls} aria-selected={t.sel} onClick={t.go}><span className="en">{t.code}</span><b className="amt">{t.amount}</b></button>))}
+    </div>
+  );
+}
+
 export function StatementSection({ s }: { s: ReturnType<typeof useStatement> }) {
   const { bsCrTxt, bsDrTxt, bsInCount, bsOutCount, bsCloseLabel, bsClose, bsCloseDate, bsCloseSide, bsCount, bsCr, bsCur, bsDr, bsEmpty, bsFrom, bsName, bsOnFrom, bsOnQ, bsOnTo, bsOpenBal, bsOpenDate, bsOpenSide, bsPresets, bsQ, bsRange, bsRows, bsSearching, bsSortLabel, bsTo, bsToggleSort, curTabs, flash, hasFlash, showCurBar } = s.vm;
   return (<>
-  {showCurBar && (<div className="xa-curbar"><span className="cap" style={{ fontWeight: '600' }}>العملة</span><div className="xa-seg" role="tablist" aria-label="العملة">{curTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onClick={t.go}>{t.code}</button></Fragment>))}</div></div>)}
 
   {/* ملخص الفترة (طلب 09/12/2026): أربع خانات متساوية بلا رموز بينها، والتاريخ تحت رقمه */}
   <section className="stats4 sb4" aria-label="ملخص الفترة">

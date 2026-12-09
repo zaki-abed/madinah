@@ -2,7 +2,7 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { LimitsCard } from '../account-pages/limitsCard';
-import { StatementSection } from '../account-pages/statement';
+import { CurrencyPicker, StatementSection } from '../account-pages/statement';
 import { AuditSection, CurrenciesSection, DataEditButton, DataEditForm, DeleteSection, DocsSection, NotesSection, PropsCard, SavedNote } from '../account-pages/accountTab';
 
 /** العرض منقول من لوحة CardsLinks.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
@@ -16,7 +16,6 @@ export function CardsView({ vm }: { vm: any }) {
   <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px', justifyContent: 'space-between' }}>
     <div>
       <h1 style={{ margin: '0', fontSize: '32px', lineHeight: '44px', fontWeight: '700' }}>البطاقات والربط</h1>
-      <p className="sub" style={{ margin: '4px 0 0' }}>KAST وnsave · بيانات كل حساب وبطاقاته وتفاصيل استلام الدولار، وربطها مع حسابات PayPal</p>
     </div>
   </header>
   <div className="bsnote trk" role="note">أرصدة تطبيقات البطاقات وحركاتها للمتابعة فقط، ولا تدخل في خزنة الدولار ولا خزنة USDT ولا أي خزنة أخرى.</div>
@@ -29,7 +28,10 @@ export function CardsView({ vm }: { vm: any }) {
     {accts.map((a: any, a_i: number) => (<Fragment key={a_i}><button type="button" role="tab" className={a.cls} aria-selected={a.sel} onClick={a.go}><span style={a.iniStyle}>{a.ini}</span><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}><b style={{ fontSize: '14px', lineHeight: '20px' }}>{a.name}</b><span className="cap">{a.meta}</span></span></button></Fragment>))}
   </div>
 
-  <div className="xa-tabs" role="tablist" aria-label="أقسام الحساب">{xTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onClick={t.go}>{t.label}</button></Fragment>))}</div>
+  <div className="xa-tabrow">
+    <div className="xa-tabs" role="tablist" aria-label="أقسام الحساب">{xTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onClick={t.go}>{t.label}</button></Fragment>))}</div>
+    {vm.xt_st && (<CurrencyPicker s={vm.st} />)}
+  </div>
 
 {vm.xt_st && (<StatementSection s={vm.st} />)}
 

@@ -69,5 +69,17 @@
  .sb4 .s4:nth-child(3){border-inline-start:0!important}
  .sb4 .s4:last-child{margin-inline-start:0}
 }
+/* رأس صفحة الحساب المضغوط (طلب 09/12/2026): الجهة بجانب حساباتها، والعملة برصيدها في سطر التبويبات */
+.xa-ag{flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}
+.xa-tabrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;border-bottom:1px solid #E1E6EE}
+.xa-tabrow .xa-tabs{border-bottom:0}
+.xa-cur{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:12px;background:#EEF1F5;margin-block:4px}
+.xa-cur button,.xa-cur.one{display:inline-flex;align-items:baseline;gap:8px;font:inherit;min-height:34px;padding:4px 14px;border:0;border-radius:9px;background:transparent;color:#3A4A60;cursor:pointer}
+.xa-cur.one{cursor:default;background:#EEF1F5;align-items:center}
+.xa-cur .en{font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:600;letter-spacing:.03em;color:#6A7A90}
+.xa-cur b.amt{font-size:14px;font-weight:600;color:#142B4A}
+.xa-cur button.on{background:#fff;box-shadow:0 1px 2px rgba(20,43,74,.12)}
+.xa-cur button.on .en{color:#0A5F56}
+.xa-cur button:focus-visible{outline:2px solid #142B4A;outline-offset:1px}
 }
 }
