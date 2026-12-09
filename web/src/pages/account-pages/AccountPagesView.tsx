@@ -7,7 +7,7 @@ import { AuditSection, CardsSection, CurrenciesSection, DataEditButton, DataEdit
 
 /** العرض منقول من لوحة BankAccounts.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function AccountPagesView({ vm }: { vm: any }) {
-  const { title, sub, tabsLabel, pageErr, hasTotals, totalsLabel, totals, isEmpty, emptyText, hasAccounts, accGroups, copyAll, copyAllTxt, fields, lc, stPill, stTxt, xTabs, xt_acc, xt_st, supLim, t, st } = vm;
+  const { title, sub, tabsLabel, pageErr, isEmpty, emptyText, hasAccounts, accGroups, copyAll, copyAllTxt, fields, lc, stPill, stTxt, xTabs, xt_acc, xt_st, supLim, t, st } = vm;
   return (
     <div className="pg-accpages" style={{ display: 'contents' }}>
 <main className="main">
@@ -19,12 +19,6 @@ export function AccountPagesView({ vm }: { vm: any }) {
   </header>
 
   {pageErr && (<div className="flash" role="alert" style={{ background: '#FBE7E5', color: '#A3291D' }}>{pageErr}</div>)}
-
-  {hasTotals && (
-  <div className="navybar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 22px', padding: '14px 18px', fontSize: '13px' }} aria-label={totalsLabel}>
-    {totals.map((t: any, t_i: number) => (<span className="sub" key={t_i}>{t.label} <b className="amt" style={{ color: '#142B4A', fontSize: '15px' }}>{t.value}</b></span>))}
-  </div>
-  )}
 
   {isEmpty && (
   <div className="card" style={{ padding: '28px', textAlign: 'center' }}>

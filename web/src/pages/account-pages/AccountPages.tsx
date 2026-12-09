@@ -23,8 +23,6 @@ export interface PageConfig {
   sub: string;
   tabsLabel: string;
   emptyText: string;
-  /** شريط المجاميع أعلى الصفحة: تسمية مجموع كل عملة. بدونه لا يظهر الشريط (كما في لوحتي البنوك وCash Plus). */
-  totals?: { label: string; currencies: Record<string, string> };
 }
 
 /** الحساب كما تعيده الصفحة: حقول العرض، ومعها ما يحتاجه تبويب «الحساب» للتعديل. */
@@ -41,7 +39,6 @@ export function AccountPages({ config }: { config: PageConfig }) {
   const location = useLocation();
   const balances = useBalances();
   const [accounts, setAccounts] = useState<AccountView[] | null>(null);
-  const [totals, setTotals] = useState<{ currency: string; total: string }[]>([]);
   const [acc, setAcc] = useState('');
   // صفحات الحسابات تفتح على «الكشف» (قرار 05/12/2026 رقم 14)
   const [xtab, setXtab] = useState<Tab>('st');
@@ -57,11 +54,10 @@ export function AccountPages({ config }: { config: PageConfig }) {
     document.title = `${config.title} · مكتب المدينة`;
     setAccounts(null);
     setPageErr('');
-    api<{ accounts: AccountView[]; totals: { currency: string; total: string }[] }>('GET', `/api/account-pages/${config.page}`)
+    api<{ accounts: AccountView[] }>('GET', `/api/account-pages/${config.page}`)
       .then((data) => {
         if (cancelled) return;
         setAccounts(data.accounts);
-        setTotals(data.totals);
         // «#المعرّف» يفتح الحساب، و«#المعرّف:edit» يفتحه على تبويب «الحساب» (زر «تعديل» في «الحسابات والخزائن»)
         const [wanted, mode] = location.hash.slice(1).split(':');
         setAcc(data.accounts.find((a) => a.id === wanted)?.id ?? data.accounts[0]?.id ?? '');
@@ -111,24 +107,20 @@ export function AccountPages({ config }: { config: PageConfig }) {
 
   // بعد كل حفظ: تُعاد قراءة الحسابات، ويبقى الحساب المختار مفتوحاً (أو الأول إن حُذف)
   const reload = async () => {
-    const data = await api<{ accounts: AccountView[]; totals: { currency: string; total: string }[] }>('GET', `/api/account-pages/${config.page}`);
+    const data = await api<{ accounts: AccountView[] }>('GET', `/api/account-pages/${config.page}`);
     setAccounts(data.accounts);
-    setTotals(data.totals);
     setAcc((current) => (data.accounts.some((a) => a.id === current) ? current : data.accounts[0]?.id ?? ''));
   };
   const t = useAccountTab(A, { active: tab === 'acc', reload, editOnOpen, onEditOpened: () => setEditOnOpen(false) });
 
   const fields = A?.fields ?? [];
   const copyKey = `${acc}*`;
-  const summary = config.totals;
 
   const sup = A?.supports ?? { documents: true, limits: true, cards: false };
   const lc = useLimitsCard(acc, sup.limits);
 
   const vm: any = {
     title: config.title, sub: config.sub, tabsLabel: config.tabsLabel, pageErr: pageErr || st.err,
-    hasTotals: !!summary && totals.length > 0, totalsLabel: summary?.label ?? '',
-    totals: totals.map((t) => ({ label: summary?.currencies[t.currency] ?? `مجموع ${t.currency}`, value: `${money(t.total)} ${t.currency}` })),
     isEmpty: accounts !== null && accounts.length === 0, emptyText: config.emptyText, hasAccounts: !!A,
     accGroups,
     lc, t, supLim: sup.limits,
@@ -154,16 +146,13 @@ export const ACCOUNT_PAGES: Record<string, PageConfig> = {
   '/egyptian-wallets': {
     page: 'egyptian-wallets', title: 'المحافظ المصرية', sub: 'فودافون كاش وإنستاباي · بيانات كل محفظة جاهزة للنسخ، مع رصيدها وحدودها وكشفها',
     tabsLabel: 'المحافظ', emptyText: 'لا توجد محافظ مصرية بعد.',
-    totals: { label: 'ملخص الجنيه', currencies: { EGP: 'مجموع الجنيه في المحافظ' } },
   },
   '/palestinian-wallets': {
     page: 'palestinian-wallets', title: 'المحافظ الفلسطينية', sub: 'JAWWAL Pay وPalPay وMaalchat · بيانات كل محفظة جاهزة للنسخ، مع رصيدها بكل عملة وحدودها وكشفها',
     tabsLabel: 'المحافظ', emptyText: 'لا توجد محافظ فلسطينية بعد.',
-    totals: { label: 'مجموع المحافظ', currencies: { ILS: 'مجموع الشيكل في المحافظ', USD: 'مجموع الدولار في المحافظ', JOD: 'مجموع الدينار في المحافظ' } },
   },
   '/usdt-platforms': {
     page: 'usdt-platforms', title: 'منصات USDT', sub: 'Binance وBybit وKraken وCash Plus · بيانات كل حساب وعناوين الإيداع جاهزة للنسخ، مع رصيده وكشفه',
     tabsLabel: 'حسابات المنصات', emptyText: 'لا توجد حسابات في منصات USDT بعد.',
-    totals: { label: 'ملخص USDT', currencies: { USDT: 'مجموع USDT في المنصات' } },
   },
 };
