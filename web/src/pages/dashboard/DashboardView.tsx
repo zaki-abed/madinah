@@ -69,7 +69,7 @@ export function DashboardView({ vm }: { vm: any }) {
   <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: '14px', padding: '22px' }} aria-label="صافي رأس المال">
     <div className="secthead">
       <span className="ic" style={{ background: '#EEF1F5', color: '#142B4A' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></span>
-      <div style={{ flex: '1' }}><h2 className="h2">صافي رأس المال</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: '13px' }}>ما يملكه المكتب فعلياً: أرصدة الحسابات + ما لنا عند الزبائن والمكاتب − ما علينا للمكاتب</p></div>
+      <div style={{ flex: '1' }}><h2 className="h2">صافي رأس المال</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: '13px' }}>ما يملكه المكتب فعلياً: أرصدة الحسابات + أرصدة تطبيقات البطاقات + ما لنا عند الزبائن والمكاتب − ما علينا للمكاتب</p></div>
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))', gap: '14px' }}>
       <div className="cap-card" style={{ borderTop: '3px solid #16B8A6' }}>
@@ -84,6 +84,7 @@ export function DashboardView({ vm }: { vm: any }) {
           <span className="amt" style={{ fontSize: '22px', lineHeight: '30px', textAlign: 'end', fontWeight: '600' }}>{c.net}</span>
           <div style={{ borderTop: '1px solid #EDF1F5', paddingTop: '8px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <div className="cl"><span>أرصدة الحسابات</span><b>{c.acc}</b></div>
+            {c.hasCa && (<div className="cl"><span>+ أرصدة تطبيقات البطاقات</span><b style={c.caC}>{c.ca}</b></div>)}
             <div className="cl"><span>+ لنا (زبائن ومكاتب)</span><b style={c.plusC}>{c.plus}</b></div>
             <div className="cl"><span>− علينا (للمكاتب)</span><b style={c.minusC}>{c.minus}</b></div>
           </div>

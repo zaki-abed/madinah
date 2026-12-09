@@ -47,7 +47,7 @@ export function ProvidersView({ vm }: { vm: any }) {
  <label className="f"><span>النوع</span><select value={mType} onChange={onType} disabled={typeLocked}>{typeOpts.map((o: any, o_i: number) => (<Fragment key={o_i}><option value={o.id}>{o.name}</option></Fragment>))}</select></label>
  {typeLocked && (<><p className="hint" style={{ margin: '-8px 0 0' }}>{typeLockedWhy}</p></>)}
  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}><span style={{ fontSize: '13px', fontWeight: '600' }}>العملات المسموحة</span>
-  {mNoCurs && (<><p className="hint" style={{ margin: '0' }}>تطبيقات البطاقات بلا عملات ولا أرصدة.</p></>)}
+  {mNoCurs && (<><p className="hint" style={{ margin: '0' }}>أرصدة تطبيقات البطاقات للمتابعة فقط، ولا تدخل في أي خزنة.</p></>)}
   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>{curOpts.map((c: any, c_i: number) => (<Fragment key={c_i}><button type="button" className={c.cls} aria-pressed={c.on} disabled={c.locked} title={c.title} onClick={c.toggle}><span className="amt">{c.code}</span>{c.mark}</button></Fragment>))}</div>
   {hasLocked && (<><p className="hint" style={{ margin: '0' }}>العملة التي عليها حسابات لا تُحذف من الجهة.</p></>)}
  </div>

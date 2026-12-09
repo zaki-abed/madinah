@@ -82,6 +82,9 @@ export interface Template {
   /** مستوى كل قسم لهذه الجهة. غير المذكور = اختياري (الوثائق) أو أساسي (العملات). */
   secs: Partial<Record<'curs' | 'docs', SectionLevel>>;
   naNote: Partial<Record<SectionId, string>>;
+  /** ملاحظة قسم «العملات والأرصدة» إن اختلفت عن الافتراضية، ولاحقة اسم كل عملة فيه. */
+  cursNote?: string;
+  curSuffix?: string;
   /** ملاحظة تثبيت العملة (جهة بعملة واحدة). */
   curFixed?: string;
   noteHint?: string;
@@ -157,10 +160,11 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
   },
   cardapp: {
     // البطاقات تُضاف من صفحة «البطاقات والربط» بعد حفظ الحساب (C5)
-    secs: { curs: 'na' },
-    naNote: {
-      curs: 'تطبيقات البطاقات بدون أرصدة في النظام. تُسجَّل بيانات الحساب والبطاقات فقط.',
-    },
+    // القرار 31: لها عملات وأرصدة وكشف، للمتابعة فقط وخارج كل الخزائن
+    secs: {},
+    naNote: {},
+    cursNote: 'أرصدة تطبيقات البطاقات وحركاتها للمتابعة فقط، ولا تدخل في خزنة الدولار ولا خزنة USDT ولا أي خزنة أخرى. تظهر في كشف الحساب بصفحة «البطاقات والربط».',
+    curSuffix: ' · للمتابعة فقط',
     noteHint: NOTE_HINT,
     ident: (values) => {
       const methods = list(values.rcvM);
@@ -282,7 +286,7 @@ export const TEMPLATES: Record<TemplateKey, Template> = {
   },
 };
 
-/** مستوى القسم لقالب الجهة: البيانات أساسية دائماً، والعملات حسب القالب (تطبيقات البطاقات بلا عملات). */
+/** مستوى القسم لقالب الجهة: البيانات أساسية دائماً، والعملات أساسية ما لم يستثنها القالب. */
 export function sectionLevel(template: Template, id: SectionId): SectionLevel {
   return id === 'curs' ? template.secs.curs ?? 'core' : 'core';
 }

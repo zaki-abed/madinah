@@ -129,7 +129,8 @@ export function Transfer() {
         api<{ accounts: TransferAccount[]; offices: TransferOffice[]; nextNumbers: { transfer: string } }>('GET', '/api/transfer-accounts'),
         api<{ customers: RegisteredCustomer[] }>('GET', '/api/customers'),
       ]);
-      setAccounts(data.accounts);
+      // حسابات تطبيقات البطاقات للنقل الداخلي فقط (القرار 31): لا تظهر في نموذج الحوالة
+      setAccounts(data.accounts.filter((a) => a.providerType !== 'CARD_APP'));
       setOffices(data.offices);
       api<LimitsData>('GET', '/api/limits').then(setLimits).catch(() => undefined);
       setNumber(data.nextNumbers.transfer);

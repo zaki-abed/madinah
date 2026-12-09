@@ -72,6 +72,7 @@ export function registerExpenses(app: FastifyInstance, pool: Pool): void {
          JOIN accounts a ON a.id = b.account_id
          JOIN providers p ON p.id = a.provider_id
          JOIN account_currencies ac ON ac.id = b.account_currency_id
+         WHERE p.type <> 'CARD_APP'  -- تطبيقات البطاقات: النقل الداخلي فقط، لا مصاريف (القرار 31)
          ORDER BY p.is_builtin DESC, p.created_at, p.name, a.created_at, a.id, ac.created_at, ac.id`,
       ),
       pool.query('SELECT id, full_name AS name FROM users WHERE is_active ORDER BY created_at, id'),

@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
+import { LimitsCard } from '../account-pages/limitsCard';
+import { StatementSection } from '../account-pages/statement';
 import { AuditSection, CurrenciesSection, DataEditButton, DataEditForm, DeleteSection, DocsSection, NotesSection, PropsCard, SavedNote } from '../account-pages/accountTab';
 
 /** العرض منقول من لوحة CardsLinks.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
@@ -15,7 +17,8 @@ export function CardsView({ vm }: { vm: any }) {
       <p className="sub" style={{ margin: '4px 0 0' }}>KAST وnsave · بيانات كل حساب وبطاقاته وتفاصيل استلام الدولار، وربطها مع حسابات PayPal</p>
     </div>
   </header>
-  {vm.pageErr && (<div className="err" role="alert">{vm.pageErr}</div>)}
+  <div className="bsnote trk" role="note">أرصدة تطبيقات البطاقات وحركاتها للمتابعة فقط، ولا تدخل في خزنة الدولار ولا خزنة USDT ولا أي خزنة أخرى.</div>
+  {(vm.pageErr || vm.st.err) && (<div className="err" role="alert">{vm.pageErr || vm.st.err}</div>)}
   {vm.hasFlash && (<div className="flash" role="status">{vm.flash}</div>)}
   {vm.noAccounts && (<div className="card xa-empty" style={{ padding: '28px 22px' }}>لا توجد حسابات تطبيقات بطاقات بعد. تُضاف حسابات KAST و nsave من «إضافة حساب» في «الحسابات والخزائن».</div>)}
   {vm.ready && (<>
@@ -25,6 +28,8 @@ export function CardsView({ vm }: { vm: any }) {
   </div>
 
   <div className="xa-tabs" role="tablist" aria-label="أقسام الحساب">{xTabs.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" role="tab" className={t.cls} aria-selected={t.sel} onClick={t.go}>{t.label}</button></Fragment>))}</div>
+
+{vm.xt_st && (<StatementSection s={vm.st} />)}
 
 {xt_acc && (<>
 <SavedNote t={t} />
@@ -72,7 +77,7 @@ export function CardsView({ vm }: { vm: any }) {
 </>)}
 
 {xt_acc && (<>
-  <div className="sg"><PropsCard t={t} /></div>
+  <div className="sg"><PropsCard t={t} /><LimitsCard lc={vm.lc} supports={vm.supLim} /></div>
   <div className="xa-row">
     <DocsSection t={t} />
     <NotesSection t={t} />

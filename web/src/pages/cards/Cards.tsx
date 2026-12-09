@@ -5,6 +5,8 @@ import '../../styles/cards.css';
 import '../../styles/cards-extra.css';
 import type { FormValues, TemplateKey } from '@shared/accountTemplates';
 import type { AccountStatus } from '../../accountTypes';
+import { useLimitsCard } from '../account-pages/limitsCard';
+import { useStatement } from '../account-pages/statement';
 import { useAccountTab, type Supports, type TabAccount, type TabDocument } from '../account-pages/accountTab';
 import { errorMessage } from '../accounts/data';
 import { CardsView } from './CardsView';
@@ -50,8 +52,9 @@ type Form = Record<string, string>;
 const XST: Record<string, [string, string]> = { ACTIVE: ['نشط', 'pill ok'], RESTRICTED: ['مقيّد', 'pill warn'], FROZEN: ['مجمّد', 'pill info'], CLOSED: ['مغلق', 'pill neutral'] };
 const CST: Record<string, [string, string]> = { ACTIVE: ['فعّالة', 'pill ok'], FROZEN: ['مجمّدة', 'pill warn'], CANCELLED: ['ملغاة', 'pill neutral'] };
 const KIND: Record<string, string> = { VIRTUAL: 'افتراضية', PHYSICAL: 'فعلية' };
-// القرار 28: الصفحة بلا كشف، فتبويباها «البطاقات» (الافتتاحي) و«الحساب» (البيانات وتفاصيل الاستلام والوثائق والملاحظات)
-const TABS: [string, string][] = [['cards', 'البطاقات'], ['acc', 'الحساب']];
+// القراران 28 و31: ثلاثة تبويبات، «الكشف» (الافتتاحي، باختيار العملة) و«البطاقات» و«الحساب».
+// الحساب الذي لم تُضف له عملة بعد لا كشف له، فيفتح على «البطاقات».
+const TABS: [string, string][] = [['st', 'الكشف'], ['cards', 'البطاقات'], ['acc', 'الحساب']];
 const text = (value: unknown) => (typeof value === 'string' ? value : '');
 const many = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : []);
 const EMPTY_CARD: Form = { kind: 'افتراضية', network: 'Visa', holder: '', last4: '', expiry: '', state: 'فعّالة' };
@@ -62,7 +65,7 @@ export function Cards() {
   // «#المعرّف» يفتح الحساب، و«#المعرّف:edit» يفتحه على تبويب «الحساب» بوضع التعديل (زر «تعديل» في «الحسابات والخزائن»)
   const [hashId, hashMode] = window.location.hash.replace('#', '').split(':');
   const [sel, setSel] = useState(hashId ?? '');
-  const [xtab, setXtab] = useState(hashMode === 'edit' ? 'acc' : 'cards');
+  const [xtab, setXtab] = useState(hashMode === 'edit' ? 'acc' : 'st');
   const [editOnOpen, setEditOnOpen] = useState(hashMode === 'edit');
   const [copied, setCopied] = useState('');
   // تعديل الربط: card:<id> أو receive:<accountId>
@@ -145,7 +148,10 @@ export function Cards() {
   }
   const E = edit ? map.find((x) => x.id === edit) : null;
 
-  const cur = TABS.some((t) => t[0] === xtab) ? xtab : 'cards';
+  const st = useStatement(A);
+  const tabs = TABS.filter(([id]) => id !== 'st' || st.has);
+  const cur = tabs.some((t) => t[0] === xtab) ? xtab : 'cards';
+  const lc = useLimitsCard(A?.id ?? '', !!A?.supports.limits);
   // تبويب «الحساب»: التعديل وسجل التعديلات بالمنطق المشترك مع صفحات الحسابات
   const tabAccount: TabAccount | undefined = A && { ...A, status: A.status as AccountStatus, details: A.details as FormValues, cards: A.cards.length };
   const t = useAccountTab(tabAccount, { active: cur === 'acc', reload, editOnOpen, onEditOpened: () => setEditOnOpen(false) });
@@ -185,8 +191,8 @@ export function Cards() {
         cls: `acct${on ? ' on' : ''}`, sel: on ? 'true' : 'false', go: () => { setSel(a.id); setFlash(''); },
       };
     }),
-    xTabs: TABS.map(([id, label]) => ({ label, cls: id === cur ? 'on' : '', sel: id === cur ? 'true' : 'false', go: () => setXtab(id) })),
-    xt_acc: cur === 'acc', xt_cards: cur === 'cards',
+    xTabs: tabs.map(([id, label]) => ({ label, cls: id === cur ? 'on' : '', sel: id === cur ? 'true' : 'false', go: () => setXtab(id) })),
+    xt_acc: cur === 'acc', xt_cards: cur === 'cards', xt_st: cur === 'st' && st.ready, st, lc, supLim: !!A?.supports.limits,
     stTxt: (XST[A?.status ?? 'ACTIVE'] ?? XST.ACTIVE)![0], stPill: (XST[A?.status ?? 'ACTIVE'] ?? XST.ACTIVE)![1],
     fields: DEFS.map((d) => fld(A?.id ?? '', ...d)), copyAllTxt: CA.txt, copyAll: CA.go,
     rcvHas: hasRcv && RDEFS.length > 0, rcvNone: !(hasRcv && RDEFS.length > 0), rcvM: hasRcv && RDEFS.length > 0 ? rcvM : [],

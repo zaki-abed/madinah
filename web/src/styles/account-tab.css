@@ -52,5 +52,11 @@
  .au{grid-template-columns:1fr auto}
  .au .dtm{grid-column:1 / -1}
 }
+/* شريط العملة في الكشف، وملاحظة «للمتابعة فقط» في «البطاقات والربط» (القرار 31) */
+.xa-curbar{display:flex;align-items:center;gap:10px}
+.xa-seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#EEF1F5}
+.xa-seg button{font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;letter-spacing:.02em;min-height:34px;min-width:56px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#3A4A60;cursor:pointer}
+.xa-seg button.on{background:#fff;color:#142B4A;box-shadow:0 1px 2px rgba(20,43,74,.12)}
+.bsnote.trk{border-radius:12px;border:1px solid #F1DDB0;background:#FFF8E8;color:#7A5200;padding:10px 16px;font-size:13px}
 }
 }
