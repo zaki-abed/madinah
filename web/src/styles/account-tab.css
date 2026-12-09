@@ -70,7 +70,7 @@
  .sb4 .s4:last-child{margin-inline-start:0}
 }
 /* رأس صفحة الحساب المضغوط (طلب 09/12/2026): الجهة بجانب حساباتها، والعملة برصيدها في سطر التبويبات */
-.xa-ag{flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}
+.xa-ag{display:flex;flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}
 .xa-tabrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;border-bottom:1px solid #E1E6EE}
 .xa-tabrow .xa-tabs{border-bottom:0}
 .xa-cur{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:12px;background:#EEF1F5;margin-block:4px}
@@ -90,5 +90,15 @@
 @media (max-width:860px){
  .bswrap{overflow-x:auto}
 }
+/* «البطاقات والربط» (طلب 09/12/2026): اختيار الحساب مثل صفحات الحسابات، وأقسام فرعية داخل كارد البيانات */
+.xa-accs{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-start}
+.xa-agl{font-size:12px;font-weight:600;color:#4A5A70}
+.xa-chips{display:flex;flex-wrap:wrap;gap:6px}
+.xa-acc{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #D3DAE5;background:#fff;font:inherit;font-size:14px;font-weight:600;color:#3A4A60;cursor:pointer}
+.xa-acc:hover{border-color:#9FB0C6;color:#142B4A}
+.xa-acc.on{background:#142B4A;border-color:#142B4A;color:#fff}
+.xa-acc .pill{height:20px;font-size:11px;padding:0 8px}
+.sp-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:12px 0 6px;border-top:1px solid #E1E6EE}
+.sp-sub h4{margin:0;font-size:14px;line-height:22px;font-weight:700;color:#4A5A70}
 }
 }

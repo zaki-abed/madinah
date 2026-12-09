@@ -7,7 +7,7 @@ import { AuditSection, CurrenciesSection, DataEditButton, DataEditForm, DeleteSe
 
 /** العرض منقول من لوحة CardsLinks.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function CardsView({ vm }: { vm: any }) {
-  const { accts, cancelEdit, copyAll, copyAllTxt, depFields, depHas, depNone, editName, editOpts, fields, isEdit, items, map, noCards, rcvCopy, rcvCopyTxt, rcvFields, rcvHas, rcvM, rcvNone, saveEdit, stPill, stTxt, xTabs, t, xt_cards, xt_acc } = vm;
+  const { cancelEdit, copyAll, copyAllTxt, depFields, depHas, editName, editOpts, fields, isEdit, items, map, noCards, rcvCopy, rcvCopyTxt, rcvFields, rcvHas, rcvM, saveEdit, stPill, stTxt, xTabs, t, xt_cards, xt_acc } = vm;
   return (
     <div className="pg-cards" style={{ display: 'contents' }}>
 <main className="main">
@@ -16,16 +16,16 @@ export function CardsView({ vm }: { vm: any }) {
   <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px', justifyContent: 'space-between' }}>
     <div>
       <h1 style={{ margin: '0', fontSize: '32px', lineHeight: '44px', fontWeight: '700' }}>البطاقات والربط</h1>
+      <p className="cap" role="note" style={{ margin: '4px 0 0', fontSize: '13px' }}>أرصدة تطبيقات البطاقات وحركاتها للمتابعة فقط، ولا تدخل في خزنة الدولار ولا خزنة USDT ولا أي خزنة أخرى.</p>
     </div>
   </header>
-  <div className="bsnote trk" role="note">أرصدة تطبيقات البطاقات وحركاتها للمتابعة فقط، ولا تدخل في خزنة الدولار ولا خزنة USDT ولا أي خزنة أخرى.</div>
   {(vm.pageErr || vm.st.err) && (<div className="err" role="alert">{vm.pageErr || vm.st.err}</div>)}
   {vm.hasFlash && (<div className="flash" role="status">{vm.flash}</div>)}
   {vm.noAccounts && (<div className="card xa-empty" style={{ padding: '28px 22px' }}>لا توجد حسابات تطبيقات بطاقات بعد. تُضاف حسابات KAST و nsave من «إضافة حساب» في «الحسابات والخزائن».</div>)}
   {vm.ready && (<>
 
-  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }} role="tablist" aria-label="الحسابات">
-    {accts.map((a: any, a_i: number) => (<Fragment key={a_i}><button type="button" role="tab" className={a.cls} aria-selected={a.sel} onClick={a.go}><span style={a.iniStyle}>{a.ini}</span><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}><b style={{ fontSize: '14px', lineHeight: '20px' }}>{a.name}</b><span className="cap">{a.meta}</span></span></button></Fragment>))}
+  <div className="xa-accs" role="tablist" aria-label="الحسابات">
+    {vm.accGroups.map((g: any) => (<div className="xa-ag" key={g.name}><span className="xa-agl en">{g.name}</span><div className="xa-chips">{g.items.map((a: any, a_i: number) => (<button type="button" role="tab" key={a_i} className={a.cls} aria-selected={a.sel} onClick={a.go}>{a.label}{a.off && (<span className={a.offPill}>{a.offTxt}</span>)}</button>))}</div></div>))}
   </div>
 
   <div className="xa-tabrow">
@@ -46,25 +46,25 @@ export function CardsView({ vm }: { vm: any }) {
    <b className={f.vcls}>{f.val}</b>
    {f.share && (<><button type="button" className="cl2" onClick={f.copy} aria-label={f.aria}>{f.btn}</button></>)}
   </div></Fragment>))}
+  {/* تفاصيل استلام الدولار وعناوين الإيداع: تظهر فقط إذا فيها بيانات، كقسمين داخل الكارد نفسه */}
+  {t.dView && rcvHas && (<>
+   <div className="sp-sub"><div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><h4>تفاصيل استلام الدولار</h4>{rcvM.map((m: any, m_i: number) => (<span className="pill info en" key={m_i}>{m}</span>))}</div><button type="button" className="cl2" onClick={rcvCopy}>{rcvCopyTxt}</button></div>
+   {rcvFields.map((f: any, f_i: number) => (<div className="sr" key={f_i}>
+    <span className="cap" style={{ flex: 'none', width: '150px', fontSize: '13px' }}>{f.label}</span>
+    <b className={f.vcls}>{f.val}</b>
+    <button type="button" className="cl2" onClick={f.copy} aria-label={f.aria}>{f.btn}</button>
+   </div>))}
+  </>)}
+  {t.dView && depHas && (<>
+   <div className="sp-sub"><h4>عناوين الإيداع</h4></div>
+   {depFields.map((f: any, f_i: number) => (<div className="sr" key={f_i}>
+    <span className="cap" style={{ flex: 'none', width: '150px', fontSize: '13px' }}>{f.label}</span>
+    <b className={f.vcls}>{f.val}</b>
+    <button type="button" className="cl2" onClick={f.copy} aria-label={f.aria}>{f.btn}</button>
+   </div>))}
+  </>)}
  </div>
- <div className="card sp" aria-label="تفاصيل استلام الدولار">
-  <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><h3>تفاصيل استلام الدولار</h3>{rcvM.map((m: any, m_i: number) => (<Fragment key={m_i}><span className="pill info en">{m}</span></Fragment>))}</div>{rcvHas && (<><button type="button" className="cl2" onClick={rcvCopy}>{rcvCopyTxt}</button></>)}</div>
-  {rcvNone && (<><div className="cap" style={{ padding: '12px 0', borderTop: '1px solid #EDF1F5' }}>لا توجد تفاصيل استلام دولار لهذا الحساب</div></>)}
-  {rcvHas && (<>{rcvFields.map((f: any, f_i: number) => (<Fragment key={f_i}><div className="sr">
-   <span className="cap" style={{ flex: 'none', width: '150px', fontSize: '13px' }}>{f.label}</span>
-   <b className={f.vcls}>{f.val}</b>
-   <button type="button" className="cl2" onClick={f.copy} aria-label={f.aria}>{f.btn}</button>
-  </div></Fragment>))}</>)}
- </div>
- <div className="card sp" aria-label="عناوين الإيداع">
-  <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><h3>عناوين الإيداع</h3></div></div>
-  {depNone && (<><div className="cap" style={{ padding: '12px 0', borderTop: '1px solid #EDF1F5' }}>لا توجد عناوين إيداع لهذا الحساب</div></>)}
-  {depHas && (<>{depFields.map((f: any, f_i: number) => (<Fragment key={f_i}><div className="sr">
-   <span className="cap" style={{ flex: 'none', width: '150px', fontSize: '13px' }}>{f.label}</span>
-   <b className={f.vcls}>{f.val}</b>
-   <button type="button" className="cl2" onClick={f.copy} aria-label={f.aria}>{f.btn}</button>
-  </div></Fragment>))}</>)}
- </div>
+ <div className="acol"><PropsCard t={t} /><LimitsCard lc={vm.lc} supports={vm.supLim} /></div>
 </section>
 </>)}
 
@@ -73,7 +73,7 @@ export function CardsView({ vm }: { vm: any }) {
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' }}><h2 style={{ margin: '0', fontSize: '18px', lineHeight: '28px', fontWeight: '700' }}>البطاقات</h2><span className="cap" style={{ flex: '1' }}>آخر 4 أرقام فقط · لا يُحفظ رقم البطاقة الكامل ولا CVV</span><button type="button" className="btn pri mb" onClick={vm.addCard}>إضافة بطاقة</button></div>
     {noCards && (<><div className="xa-empty">لا توجد بطاقات لهذا الحساب</div></>)}
     {items.map((c: any, c_i: number) => (<Fragment key={c_i}><div className={c.cls}>
-      <div className="cnum"><span className="cico">{c.brand}</span><span style={{ display: 'flex', flexDirection: 'column' }}><b className="amt" style={{ fontSize: '15px' }}>{c.title}</b><span className="cap">{c.meta}</span></span></div>
+      <div className="cnum"><span className="cico">{c.brand}</span><span style={{ display: 'flex', flexDirection: 'column' }}><b style={{ fontSize: '15px' }}>بطاقة <span className="amt">{c.title}</span></b><span className="cap">{c.meta}</span></span></div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}><span className="cap" style={{ fontWeight: '600' }}>مربوطة مع</span><div className="lks">{c.links.map((l: any, l_i: number) => (<Fragment key={l_i}><span className="lk2">{l.n}</span></Fragment>))}{c.none && (<><span className="cap">غير مربوطة بأي حساب</span></>)}</div></div>
       <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><span className={c.pill}>{c.state}</span><button type="button" className="btn mb" onClick={c.edit}>تعديل الربط</button><button type="button" className="btn mb" onClick={c.editCard}>تعديل البطاقة</button></div>
     </div></Fragment>))}
@@ -81,7 +81,6 @@ export function CardsView({ vm }: { vm: any }) {
 </>)}
 
 {xt_acc && (<>
-  <div className="sg"><PropsCard t={t} /><LimitsCard lc={vm.lc} supports={vm.supLim} /></div>
   <div className="xa-row">
     <DocsSection t={t} />
     <NotesSection t={t} />
@@ -92,9 +91,9 @@ export function CardsView({ vm }: { vm: any }) {
 </>)}
 
   </>)}
-  {vm.ready && (
+  {vm.ready && xt_cards && map.length > 0 && (
   <section className="card" style={{ overflow: 'hidden' }} aria-label="الربط مع PayPal">
-    <div style={{ padding: '18px 22px 10px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' }}><h2 style={{ margin: '0', fontSize: '18px', lineHeight: '28px', fontWeight: '700' }}>الربط مع PayPal</h2><span className="cap">كل بطاقة وكل حساب استلام دولار في KAST وnsave يظهر هنا تلقائياً · الربط مع حسابات PayPal فقط</span></div>
+    <div style={{ padding: '18px 22px 10px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' }}><h2 style={{ margin: '0', fontSize: '18px', lineHeight: '28px', fontWeight: '700' }}>الربط مع PayPal</h2><span className="cap">بطاقات هذا الحساب وحساب استلامه · الربط مع حسابات PayPal فقط</span></div>
     <div style={{ overflowX: 'auto' }}><table className="mtab">
       <thead><tr><th>الحساب</th><th>البطاقة / حساب الاستلام</th><th>مربوطة مع</th><th>الحالة</th><th><span className="vh">إجراء</span></th></tr></thead>
       <tbody>{map.map((m: any, m_i: number) => (<Fragment key={m_i}><tr><td><b>{m.acc}</b></td><td><span className="amt">{m.item}</span><div className="cap">{m.kind}</div></td><td><div className="lks">{m.links.map((l: any, l_i: number) => (<Fragment key={l_i}><span className="lk2">{l.n}</span></Fragment>))}{m.none && (<><span className="cap">غير مربوط</span></>)}</div></td><td><span className={m.pill}>{m.state}</span></td><td style={{ textAlign: 'left' }}><button type="button" className="btn mb" onClick={m.edit}>تعديل الربط</button></td></tr></Fragment>))}</tbody>
