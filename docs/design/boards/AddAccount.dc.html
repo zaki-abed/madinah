@@ -623,8 +623,8 @@ class Component extends DCLogic {
       { id: 'arab', name: 'البنك العربي', ini: 'ع', cat: 'bank', tpl: 'bank', page: ['BankAccounts.dc.html', 'البنوك'] },
       { id: 'pp', name: 'PayPal', ini: 'P', cat: 'pay', tpl: 'paypal', page: ['Paypal.dc.html', 'PayPal'] },
       { id: 'cashplus', name: 'Cash Plus', ini: 'C', cat: 'pay', tpl: 'emi', curOpts: ['USD', 'JOD', 'EUR', 'GBP'], page: ['CashPlus.dc.html', 'Cash Plus'] },
-      { id: 'kast', name: 'KAST', ini: 'K', cat: 'cards', tpl: 'cardapp', curOpts: ['USD', 'USDT'], page: ['CardsLinks.dc.html', 'البطاقات والربط'] },
-      { id: 'nsave', name: 'nsave', ini: 'n', cat: 'cards', tpl: 'cardapp', curOpts: ['USD', 'EUR', 'USDT'], linksCore: true, page: ['CardsLinks.dc.html', 'البطاقات والربط'] },
+      { id: 'kast', name: 'KAST', ini: 'K', cat: 'cards', tpl: 'cardapp', curOpts: ['USDT'], page: ['CardsLinks.dc.html', 'البطاقات والربط'] },
+      { id: 'nsave', name: 'nsave', ini: 'n', cat: 'cards', tpl: 'cardapp', curOpts: ['USDT'], linksCore: true, page: ['CardsLinks.dc.html', 'البطاقات والربط'] },
       { id: 'bin', name: 'Binance', ini: 'B', cat: 'crypto', tpl: 'crypto', page: ['CryptoAccounts.dc.html', 'منصات USDT'] },
       { id: 'byb', name: 'Bybit', ini: 'B', cat: 'crypto', tpl: 'crypto', page: ['CryptoAccounts.dc.html', 'منصات USDT'] },
       { id: 'krk', name: 'Kraken', ini: 'K', cat: 'crypto', tpl: 'crypto', page: ['CryptoAccounts.dc.html', 'منصات USDT'] },
@@ -951,7 +951,7 @@ class Component extends DCLogic {
     var pick = function (pid) { if (pid === st.prov) return; set(initFor(pid)); };
     var provCard = function (p) { var t = TPL[p.tpl], on = st.prov === p.id; return { isNew: !!p.isNew, name: p.name, ini: p.ini, av: AV[p.cat], cls: 'pc' + (on ? ' on' : ''), pressed: on ? 'true' : 'false', go: function () { pick(p.id); }, sub: ['curs', 'ident', 'limits', 'docs', 'cards'].filter(function (id) { var l = id === 'ident' ? 'core' : id === 'curs' ? (t.secs.curs || 'core') : t.secs[id]; return l === 'core'; }).map(function (id) { return SHORT[id]; }).join(' · ') }; };
     var CURALL = ['ILS', 'USD', 'JOD', 'EGP', 'EUR', 'GBP', 'USDT'];
-    var CURDEF = { bank: ['ILS', 'USD'], pay: ['USD'], cardapp: ['USD'], crypto: ['USDT'], plw: ['ILS', 'USD'] };
+    var CURDEF = { bank: ['ILS', 'USD'], pay: ['USD'], cardapp: ['USDT'], crypto: ['USDT'], plw: ['ILS', 'USD'] };
     var pickNew = function (cat) { var b = DEFBASE[cat] || 'pay'; set({ pm: { cat: cat, base: b, name: '', curs: (cat === 'egw' ? ['EGP'] : CURDEF[b]).slice() }, pmErr: '' }); };
     var provGroups = CATS.slice(1).filter(function (c) { return st.cat === 'all' || st.cat === c[0]; }).map(function (c) {
       var on = st.prov === 'custom' && st.cCat === c[0];
