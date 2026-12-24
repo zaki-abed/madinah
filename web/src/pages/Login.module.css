@@ -1,8 +1,8 @@
 /* صفحة تسجيل الدخول. منقولة من لوحة Login.dc.html كما هي.
    CSS Module حتى لا تتداخل أسماؤها (.btn و .f) مع طبقة نظام التصميم العامة:
    اللوحة نفسها لا تحمّل تلك الطبقة، ومقاساتها مختلفة (زر 48px وحقل 46px). */
-.en{font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;direction:ltr;unicode-bidi:isolate}
-.lg{direction:rtl;font-family:'IBM Plex Sans Arabic',Tajawal,system-ui,sans-serif;color:#142B4A;background:#F5F7FA;min-height:100vh;position:relative;display:flex;flex-direction:column;align-items:center;padding:56px 20px 28px;box-sizing:border-box}
+.en{font-family:var(--ds-f-en);direction:ltr;unicode-bidi:isolate}
+.lg{direction:rtl;font-family:var(--ds-f-ar);color:#142B4A;background:#F5F7FA;min-height:100vh;position:relative;display:flex;flex-direction:column;align-items:center;padding:56px 20px 28px;box-sizing:border-box}
 .band{position:absolute;inset:0 0 auto 0;height:300px;background:#142B4A}
 .top{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;text-align:center;margin-bottom:28px}
 .mark{width:64px;height:64px;border-radius:18px;background:#1C3A60;display:flex;align-items:center;justify-content:center}
@@ -14,7 +14,7 @@
 .f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#142B4A}
 .inp{position:relative}
 .inp .ic{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:#8795A8;display:flex;pointer-events:none}
-.f input{font:inherit;font-size:15px;font-weight:400;color:#142B4A;height:46px;border:1px solid #D3DAE5;border-radius:10px;padding:0 40px 0 14px;background:#fff;box-sizing:border-box;width:100%;direction:ltr;text-align:left;font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif}
+.f input{font:inherit;font-size:15px;font-weight:400;color:#142B4A;height:46px;border:1px solid #D3DAE5;border-radius:10px;padding:0 40px 0 14px;background:#fff;box-sizing:border-box;width:100%;direction:ltr;text-align:left;font-family:var(--ds-f-en)}
 .f input::placeholder{color:#9FB0C6}
 .f input:focus{outline:3px solid #16B8A633;outline-offset:0;border-color:#16B8A6}
 .f input.bad{border-color:#D2493A}

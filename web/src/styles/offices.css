@@ -6,8 +6,8 @@
 .sub{color:#4A5A70}
 .cap{font-size:12px;line-height:18px;color:#4A5A70}
 .amt{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
-.en{font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;direction:ltr;unicode-bidi:isolate}
-.code{font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:600;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:#EEF1F5;color:#142B4A;direction:ltr;unicode-bidi:isolate}
+.en{font-family:var(--ds-f-en);direction:ltr;unicode-bidi:isolate}
+.code{font-family:var(--ds-f-en);font-size:12px;font-weight:600;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:#EEF1F5;color:#142B4A;direction:ltr;unicode-bidi:isolate}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font:inherit;font-size:14px;font-weight:600;border:1px solid #D3DAE5;background:#fff;color:#142B4A;text-decoration:none;cursor:pointer;box-sizing:border-box}
 .btn:hover{background:#F5F7FA;color:#142B4A}
 .btn.pri{background:#142B4A;border-color:#142B4A;color:#fff}
@@ -79,7 +79,7 @@ textarea{font:inherit;font-size:14px;border:1px solid #D3DAE5;border-radius:10px
 .bsnote{padding:8px 20px;background:#FFFCF3;color:#7A5200;font-size:12px;border-bottom:1px solid #F2D9A6}
 .bst{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:20px;min-width:720px}
 .bst th{position:sticky;top:0;z-index:1;background:#E6EEF7;color:#142B4A;font-size:12px;font-weight:700;padding:7px 12px;text-align:right;border:1px solid #C9D8EA;white-space:nowrap}
-.bst th small{display:block;font-size:11px;font-weight:500;color:#4A5A70;font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif}
+.bst th small{display:block;font-size:11px;font-weight:500;color:#4A5A70;font-family:var(--ds-f-en)}
 .bst td{padding:6px 12px;border:1px solid #E6EAF0;text-align:right;vertical-align:top;color:#142B4A}
 .bst th.n,.bst td.n{text-align:left}
 .bst th.ar,.bst td.ar{direction:rtl;text-align:right}
@@ -91,7 +91,7 @@ textarea{font:inherit;font-size:14px;border:1px solid #D3DAE5;border-radius:10px
 .bst .l1{display:block;font-size:13px}
 .bst .l2{display:block;font-size:12px;color:#4A5A70}
 .bst .l3{display:block;font-size:12px;color:#7A5200}
-.bst .bsd{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:11px;font-weight:600;color:#4A5A70;margin:0 6px}
+.bst .bsd{font-family:var(--ds-f-ar);font-size:11px;font-weight:600;color:#4A5A70;margin:0 6px}
 .bst tr.ob td{background:#EEF8F6;font-weight:600}
 .bst tfoot td{background:#EEF3FA;font-weight:700;border-top:2px solid #142B4A}
 .bst tfoot tr.cl td{background:#142B4A;color:#fff;border-color:#142B4A;font-size:14px}

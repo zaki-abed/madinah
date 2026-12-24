@@ -2,14 +2,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 
-// الخطوط محلية (بدون الاعتماد على Google Fonts): نفس الأوزان المستعملة في لوحات التصميم.
-import '@fontsource/ibm-plex-sans-arabic/400.css';
-import '@fontsource/ibm-plex-sans-arabic/500.css';
-import '@fontsource/ibm-plex-sans-arabic/600.css';
-import '@fontsource/ibm-plex-sans-arabic/700.css';
-import '@fontsource/ibm-plex-sans/400.css';
-import '@fontsource/ibm-plex-sans/500.css';
-import '@fontsource/ibm-plex-sans/600.css';
+// الخطوط محلية (بدون الاعتماد على Google Fonts): Readex Pro للنصوص العربية والإنجليزية (خط متغيّر، الأوزان حتى 700)،
+// و IBM Plex Mono للمبالغ فقط لأن أرقامه بعرض ثابت فتتراصف في الجداول (القاعدة 7).
+import '@fontsource-variable/readex-pro';
 import '@fontsource/ibm-plex-mono/500.css';
 import '@fontsource/ibm-plex-mono/600.css';
 

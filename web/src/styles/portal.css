@@ -2,11 +2,11 @@
    حُذفت قاعدة .acc القديمة غير المستعملة في اللوحات لأنها تكسر محاذاة الزر .btn.acc. */
 @layer board {
 .pg-portal {
-.pg{direction:rtl;font-family:'IBM Plex Sans Arabic',Tajawal,system-ui,sans-serif;color:#142B4A;background:#F5F7FA;min-height:100vh;font-size:15px;line-height:1.6}
+.pg{direction:rtl;font-family:var(--ds-f-ar);color:#142B4A;background:#F5F7FA;min-height:100vh;font-size:15px;line-height:1.6}
 .top{background:#142B4A;color:#fff}
 .wrap{max-width:960px;margin:0 auto;padding:0 20px;box-sizing:border-box}
 .amt{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
-.en{font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;direction:ltr;unicode-bidi:isolate}
+.en{font-family:var(--ds-f-en);direction:ltr;unicode-bidi:isolate}
 .cap{font-size:12px;line-height:18px;color:#4A5A70}
 .card{background:#fff;border:1px solid #E1E6EE;border-radius:20px}
 .chipf{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;border:1px solid #D3DAE5;background:#fff;font:inherit;font-size:13px;font-weight:600;color:#3A4A60;cursor:pointer}
@@ -29,7 +29,7 @@
 .stmt td.mute{color:#C2CBD6}
 .stmt tr.ob td{color:#4A5A70;font-size:13px;padding-top:12px;padding-bottom:12px;background:#F8FAFC}
 .stmt tfoot td{border-top:1px solid #D3DAE5;border-bottom:0;font-weight:700;padding:16px 20px;background:#F8FAFC}
-.stmt .bside{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12px;font-weight:500;color:#6A7A90;margin-left:6px}
+.stmt .bside{font-family:var(--ds-f-ar);font-size:12px;font-weight:500;color:#6A7A90;margin-left:6px}
 .bshead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #E1E6EE}
 .bstool{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 20px;background:#F8FAFC;border-bottom:1px solid #E1E6EE}
 .bsf{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#4A5A70}
@@ -39,7 +39,7 @@
 .bsnote{padding:8px 20px;background:#FFFCF3;color:#7A5200;font-size:12px;border-bottom:1px solid #F2D9A6}
 .bst{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:20px;min-width:720px}
 .bst th{position:sticky;top:0;z-index:1;background:#E6EEF7;color:#142B4A;font-size:13px;font-weight:700;padding:9px 12px;text-align:right;border:1px solid #C9D8EA;white-space:nowrap}
-.bst th small{display:block;font-size:11px;font-weight:500;color:#4A5A70;font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif}
+.bst th small{display:block;font-size:11px;font-weight:500;color:#4A5A70;font-family:var(--ds-f-en)}
 .bst td{padding:8px 12px;border:1px solid #E6EAF0;text-align:right;vertical-align:top;color:#142B4A}
 .bst th.n,.bst td.n{text-align:left}
 .bst th.ar,.bst td.ar{direction:rtl;text-align:right}
@@ -51,7 +51,7 @@
 .bst .l1{display:block;font-size:14px}
 .bst .l2{display:block;font-size:12px;color:#4A5A70}
 .bst .l3{display:block;font-size:12px;color:#7A5200}
-.bst .bsd{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:11px;font-weight:600;color:#4A5A70;margin:0 6px}
+.bst .bsd{font-family:var(--ds-f-ar);font-size:11px;font-weight:600;color:#4A5A70;margin:0 6px}
 .bst tr.ob td{background:#EEF8F6;font-weight:600}
 .bst tfoot td{background:#EEF3FA;font-weight:700;border-top:2px solid #142B4A}
 .bst tfoot tr.cl td{background:#142B4A;color:#fff;border-color:#142B4A;font-size:15px}
