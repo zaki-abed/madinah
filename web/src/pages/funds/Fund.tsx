@@ -53,7 +53,7 @@ function previewUsd(amount: string, rate: string): string {
   return formatAmount(`${cents / 100n}.${(cents % 100n).toString().padStart(2, '0')}`);
 }
 
-const STRIKE = { textDecoration: 'line-through', color: '#4A5A70' };
+const STRIKE = { textDecoration: 'line-through', color: '#52525b' };
 
 function Fund({ fund }: { fund: FundKey }) {
   const isUsdt = fund === 'usdt';
@@ -129,8 +129,8 @@ function Fund({ fund }: { fund: FundKey }) {
       key: r.id, cls: `tx${r.cancelled ? ' cancel' : ''}`, editable: false, readOnly: true,
       date: dmy(r.date), typeLabel: buy ? 'شراء' : 'بيع', typePill: buy ? 'pill info' : 'pill bad',
       party: r.party || '—', active: !r.cancelled, isCancelled: r.cancelled,
-      dateStyle: r.cancelled ? { color: '#4A5A70' } : {}, strike,
-      amtStyle: r.cancelled ? strike : { color: buy ? '#136A43' : '#A3291D' },
+      dateStyle: r.cancelled ? { color: '#52525b' } : {}, strike,
+      amtStyle: r.cancelled ? strike : { color: buy ? '#0c6d37' : '#b91e46' },
       cancel: () => { setError(''); setCxId(r.id); setCxReason(''); setCxErr(''); },
     };
     if (isUsdt) {
@@ -141,7 +141,7 @@ function Fund({ fund }: { fund: FundKey }) {
         o.note = `متوسط التكلفة عند البيع: ${pct(r.avg)}`;
         const loss = negative(r.pnl);
         o.pnl = `${loss ? 'خسارة: −' : 'ربح: +'}${m2(abs(r.pnl ?? '0'))} USDT`;
-        o.pnlStyle = { color: loss ? '#A3291D' : '#136A43' };
+        o.pnlStyle = { color: loss ? '#b91e46' : '#0c6d37' };
       }
     } else {
       o.qtyLabel = buy ? 'كمية الجنيه' : 'الكمية المباعة';
@@ -161,7 +161,7 @@ function Fund({ fund }: { fund: FundKey }) {
         const loss = negative(r.pnl);
         o.hasPnl = true;
         o.pnl = `${loss ? 'خسارة: −$' : 'ربح: +$'}${m2(abs(r.pnl ?? '0'))}`;
-        o.pnlStyle = loss ? { background: '#FBE7E5', color: '#A3291D' } : { background: '#E2F4EC', color: '#136A43' };
+        o.pnlStyle = loss ? { background: '#fccbda', color: '#b91e46' } : { background: '#cbf2dc', color: '#0c6d37' };
       }
     }
     return o;

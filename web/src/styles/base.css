@@ -1,7 +1,7 @@
 /* أساس الصفحة. الألوان والخطوط من نظام التصميم (ds-layer.css). */
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#F5F7FA;font-family:var(--ds-f-ar);color:#142B4A}
-a{color:#0E7C70}a:hover{color:#0A5F56}
+body{margin:0;background:#f9f9f9;font-family:var(--ds-f-ar);color:#1e293b}
+a{color:#273c75}a:hover{color:#0A5F56}
 /* العنوان الكبير داخل الصفحة (اسم المكتب)، من طبقة نظام التصميم في اللوحات. هنا في طبقة board لأن قاعدة ‎.main h2 في ds
    بـ !important، والقواعد المهمّة تغلب فيها الطبقة الأسبق. */
-.main h2.h-xl{font-size:22px!important;line-height:32px!important}
+.main h2.h-xl{font-size:var(--fs-stat)!important;line-height:32px!important}

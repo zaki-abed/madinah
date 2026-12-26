@@ -187,7 +187,7 @@ export function Cards() {
       const kast = a.provider.toLowerCase() === 'kast';
       return {
         name: `${a.provider} · ${a.name}`, ini: a.provider.slice(0, 1),
-        iniStyle: { width: '34px', height: '34px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, flex: 'none', fontFamily: 'var(--ds-f-en)', ...(kast ? { background: '#DDF5F2', color: '#0A5F56' } : { background: '#E6EEF7', color: '#1F3F66' }) },
+        iniStyle: { width: '34px', height: '34px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, flex: 'none', fontFamily: 'var(--ds-f-en)', ...(kast ? { background: '#DDF5F2', color: '#0A5F56' } : { background: '#d5effe', color: '#135482' }) },
         meta: [n ? (n === 1 ? 'بطاقة واحدة' : n === 2 ? 'بطاقتان' : n <= 10 ? `${n} بطاقات` : `${n} بطاقة`) : 'بدون بطاقات', receiveOf(a) ? 'استلام دولار' : ''].filter(Boolean).join(' · ') + (a.status !== 'ACTIVE' ? ` · ${(XST[a.status] ?? XST.ACTIVE)![0]}` : ''),
         cls: `acct${on ? ' on' : ''}`, sel: on ? 'true' : 'false', go: () => { setSel(a.id); setFlash(''); },
       };

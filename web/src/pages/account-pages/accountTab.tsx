@@ -8,6 +8,7 @@ import { DateCell, officeToday } from '../../components/DateCell';
 import { formatAmount } from '../../money';
 import '../../styles/account-tab.css';
 import { errorMessage, movementsText } from '../accounts/data';
+import { Cur } from '../../components/Cur';
 
 // تبويب «الحساب» المشترك (القرارات 27–30 في 05/12/2026، من لوحة BankAccounts.dc.html):
 // الخصائص، والتعديل لكل قسم (البيانات، الخصائص، كل وثيقة، الملاحظات)، وعملات الحساب، وحذفه، وسجل التعديلات.
@@ -363,7 +364,7 @@ export function DocsSection({ t }: { t: T }) {
     <section className="card xa-sec" aria-label="الوثائق">
       <div className="xa-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><h2>الوثائق</h2><span className={t.docsPill}>{t.docsCount}</span></div>{t.dnView && (<button type="button" className="cl2 ed" onClick={t.addDoc}>+ إضافة وثيقة</button>)}</div>
       {t.dnEdit && t.dn && (<div className="xa-doc de">
-        <b style={{ fontSize: '14px', paddingTop: '8px' }}>وثيقة جديدة</b>
+        <b style={{ fontSize: 'var(--fs-body)', paddingTop: '8px' }}>وثيقة جديدة</b>
         <DocRows f={t.dn} />
         <Err t={t} sec="docnew" />
         <Foot t={t} hint="يُنبَّه قبل الانتهاء بـ 60 يوماً. إرفاق الملف مؤجَّل." save={t.saveNewDoc} label="إضافة" />
@@ -371,7 +372,7 @@ export function DocsSection({ t }: { t: T }) {
       {t.docsNone && t.dnView && (<div className="xa-empty">لا توجد وثائق لهذا الحساب</div>)}
       {t.docs.map((d) => (d.editing && d.form
         ? (<div className="xa-doc de" key={d.key}><DocRows f={d.form} /><Err t={t} sec="doc" /><Foot t={t} hint="استبدال الملف مؤجَّل مع إرفاق الملفات." save={d.save} label="حفظ" /></div>)
-        : (<div className="xa-doc" key={d.key}><span className="xa-ok" aria-hidden="true">✓</span><div className="xa-dt"><b style={{ fontSize: '14px', lineHeight: '22px' }}>{d.title}</b><span className="cap">{d.meta}</span></div>{d.hasSt && (<span className={d.pill}>{d.st}</span>)}<button type="button" className="cl2 ed" onClick={d.edit}>تعديل</button></div>)))}
+        : (<div className="xa-doc" key={d.key}><span className="xa-ok" aria-hidden="true">✓</span><div className="xa-dt"><b style={{ fontSize: 'var(--fs-body)', lineHeight: '22px' }}>{d.title}</b><span className="cap">{d.meta}</span></div>{d.hasSt && (<span className={d.pill}>{d.st}</span>)}<button type="button" className="cl2 ed" onClick={d.edit}>تعديل</button></div>)))}
     </section>
   );
 }
@@ -404,7 +405,7 @@ export function CurrenciesSection({ t }: { t: T }) {
   return (
     <section className="card xa-sec" style={{ flex: 'none' }} aria-label="عملات الحساب">
       <div className="xa-h"><h2>عملات الحساب</h2></div>
-      <div className="acurs">{t.curs.map((c) => (<span className="tot" key={c.code}><span className="code">{c.code}</span><b className="amt">{c.bal}</b></span>))}{t.noCurs && (<span className="cap">لا عملات في هذا الحساب بعد.</span>)}</div>
+      <div className="acurs">{t.curs.map((c) => (<span className="tot" key={c.code}><span className="code">{c.code}</span><b className="amt"><Cur>{c.bal}</Cur></b></span>))}{t.noCurs && (<span className="cap">لا عملات في هذا الحساب بعد.</span>)}</div>
       {t.canAddCur && (<div className="addcur">
         <span className="cap">إضافة عملة</span>
         <select value={t.pick} onChange={t.onPick} aria-label="العملة">{t.addable.map((c) => (<option key={c} value={c}>{c}</option>))}</select>
@@ -425,7 +426,7 @@ export function DeleteSection({ t }: { t: T }) {
   }
   return (
     <section className="card xa-sec delsec" style={{ flex: 'none' }} aria-label="حذف الحساب">
-      <div className="xa-h"><div><h2 style={{ color: '#A3291D' }}>حذف الحساب</h2><span className="cap">لم تُسجَّل على هذا الحساب أي حركة مالية، لذلك يمكن حذفه نهائياً.</span></div>{!t.confirmDelete && (<button className="btn sm" type="button" onClick={t.askDelete}>حذف الحساب</button>)}</div>
+      <div className="xa-h"><div><h2 style={{ color: '#b91e46' }}>حذف الحساب</h2><span className="cap">لم تُسجَّل على هذا الحساب أي حركة مالية، لذلك يمكن حذفه نهائياً.</span></div>{!t.confirmDelete && (<button className="btn sm" type="button" onClick={t.askDelete}>حذف الحساب</button>)}</div>
       {t.confirmDelete && (<div className="delask" role="alertdialog" aria-label="تأكيد الحذف">
         <div><b>حذف «{t.title}» نهائياً؟</b><br /><span className="cap">يُحذف الحساب من النظام ومن صفحته، ولا يمكن استرجاعه.</span></div>
         <div style={{ display: 'flex', gap: '8px' }}><button className="btn sm" type="button" onClick={t.cancelDelete} disabled={t.busy}>تراجع</button><button className="btn sm red" type="button" onClick={t.remove} disabled={t.busy}>تأكيد الحذف</button></div>

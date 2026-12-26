@@ -3,48 +3,48 @@
 @layer board {
 .pg-accpages, .pg-cards {
 .acol{display:flex;flex-direction:column;gap:14px}
-.cl2.ed{color:#142B4A;border:1px solid #D3DAE5;padding:5px 12px}
-.cl2.ed:hover{background:#F5F7FA;border-color:#142B4A}
-.er{display:flex;align-items:center;gap:14px;padding:8px 4px;border-top:1px solid #EDF1F5}
-.er>label,.er>.elab{flex:none;width:150px;font-size:13px}
-.er input,.er select{flex:1;min-width:0;height:38px;border:1px solid #D3DAE5;border-radius:10px;padding:0 12px;font:inherit;font-size:14px;color:#142B4A;background:#fff}
-.er input:focus,.er select:focus{outline:2px solid #16B8A633;border-color:#16B8A6}
+.cl2.ed{color:#1e293b;border:1px solid #d4d4d8;padding:5px 12px}
+.cl2.ed:hover{background:#f9f9f9;border-color:#273c75}
+.er{display:flex;align-items:center;gap:14px;padding:8px 4px;border-top:1px solid #f2f2f3}
+.er>label,.er>.elab{flex:none;width:150px;font-size:var(--fs-body)}
+.er input,.er select{flex:1;min-width:0;height:38px;border:1px solid #d4d4d8;border-radius:10px;padding:0 12px;font:inherit;font-size:var(--fs-body);color:#1e293b;background:#fff}
+.er input:focus,.er select:focus{outline:2px solid var(--brand-line);border-color:var(--brand)}
 .er input.en,.er input.amt{direction:ltr;text-align:start}
 .echips{flex:1;display:flex;flex-wrap:wrap;gap:6px}
-.echips .chipf{height:32px;font-size:13px;cursor:pointer;font-family:inherit}
-.lk{flex:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;font-size:14px}
-.ef{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:12px;margin-top:4px;border-top:1px solid #EDF1F5}
-.pr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 4px;border-top:1px solid #EDF1F5}
+.echips .chipf{height:32px;font-size:var(--fs-body);cursor:pointer;font-family:inherit}
+.lk{flex:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:500;font-size:var(--fs-body)}
+.ef{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:12px;margin-top:4px;border-top:1px solid #f2f2f3}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 4px;border-top:1px solid #f2f2f3}
 .pr-t{display:flex;flex-direction:column;line-height:1.4}
-.pr-t b{font-size:14px}
+.pr-t b{font-size:var(--fs-body)}
 .sw{position:relative;display:inline-block;width:42px;height:24px;flex:none}
 .sw input{opacity:0;width:0;height:0;position:absolute}
 .sw span{position:absolute;inset:0;border-radius:999px;background:#C9D2DE;transition:background .15s;cursor:pointer}
 .sw span::before{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(20,43,74,.2);transition:inset-inline-start .15s}
 .sw input:checked+span{background:#16B8A6}
 .sw input:checked+span::before{inset-inline-start:21px}
-.sw input:focus-visible+span{outline:2px solid #142B4A;outline-offset:2px}
+.sw input:focus-visible+span{outline:2px solid #273c75;outline-offset:2px}
 .sw input:disabled+span{opacity:.5;cursor:not-allowed}
-.ns{background:#F8FAFC!important;gap:6px}
-.ns h3{margin:0;font-size:16px;line-height:24px;font-weight:700;color:#4A5A70}
+.ns{background:#f9f9f9!important;gap:6px}
+.ns h3{margin:0;font-size:var(--fs-section);line-height:normal;font-weight:600;color:#52525b}
 .xa-doc{align-items:center}
-.xa-doc.de{flex-direction:column;align-items:stretch;gap:0;padding:4px 12px 12px;border-color:#16B8A6}
-.nt{width:100%;min-height:90px;box-sizing:border-box;border:1px solid #D3DAE5;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;color:#142B4A;resize:vertical}
-.au{display:grid;grid-template-columns:110px 1fr auto;gap:14px;align-items:center;padding:10px 4px;border-top:1px solid #EDF1F5}
+.xa-doc.de{flex-direction:column;align-items:stretch;gap:0;padding:4px 12px 12px;border-color:var(--brand)}
+.nt{width:100%;min-height:90px;box-sizing:border-box;border:1px solid #d4d4d8;border-radius:12px;padding:10px 12px;font:inherit;font-size:var(--fs-body);color:#1e293b;resize:vertical}
+.au{display:grid;grid-template-columns:110px 1fr auto;gap:14px;align-items:center;padding:10px 4px;border-top:1px solid #f2f2f3}
 .au-t{display:flex;flex-direction:column;line-height:1.45;min-width:0}
-.au-t b{font-size:14px}
+.au-t b{font-size:var(--fs-body)}
 .au-t .cap{overflow-wrap:anywhere}
-.err{background:#FBE7E5;color:#A3291D;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}
-.oknote{background:#E2F4EC;color:#136A43;border:1px solid #BFE3CF;border-radius:12px;padding:10px 16px;font-size:13px;font-weight:600}
+.err{background:#fccbda;color:#b91e46;border-radius:10px;padding:10px 14px;font-size:var(--fs-body);font-weight:500}
+.oknote{background:#cbf2dc;color:#0c6d37;border:1px solid #BFE3CF;border-radius:12px;padding:10px 16px;font-size:var(--fs-body);font-weight:500}
 /* عملات الحساب وحذفه (كانا في نافذة «تعديل») */
 .acurs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .addcur{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.addcur select,.addcur input{height:36px;border:1px solid #D3DAE5;border-radius:10px;padding:0 12px;font:inherit;font-size:14px;color:#142B4A;background:#fff}
+.addcur select,.addcur input{height:36px;border:1px solid #d4d4d8;border-radius:10px;padding:0 12px;font:inherit;font-size:var(--fs-body);color:#1e293b;background:#fff}
 .addcur input{width:210px;max-width:100%;direction:ltr;text-align:start}
-.btn.red{background:#A3291D;border-color:#A3291D;color:#fff}
+.btn.red{background:#b91e46;border-color:#b91e46;color:#fff}
 .btn.red:hover{background:#86221A;color:#fff}
 .delsec{border-color:#F1C9C4}
-.delask{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#FBE7E5;border-radius:12px;padding:12px 14px;font-size:14px}
+.delask{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fccbda;border-radius:12px;padding:12px 14px;font-size:var(--fs-body)}
 .delnote{margin:0;padding:0 4px}
 @media (max-width:560px){
  .er{flex-wrap:wrap;gap:4px 14px}
@@ -54,16 +54,16 @@
 }
 /* شريط العملة في الكشف، وملاحظة «للمتابعة فقط» في «البطاقات والربط» (القرار 31) */
 .xa-curbar{display:flex;align-items:center;gap:10px}
-.xa-seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#EEF1F5}
-.xa-seg button{font-family:var(--ds-f-en);font-size:13px;font-weight:600;letter-spacing:.02em;min-height:34px;min-width:56px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#3A4A60;cursor:pointer}
-.xa-seg button.on{background:#fff;color:#142B4A;box-shadow:0 1px 2px rgba(20,43,74,.12)}
-.bsnote.trk{border-radius:12px;border:1px solid #F1DDB0;background:#FFF8E8;color:#7A5200;padding:10px 16px;font-size:13px}
+.xa-seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#f2f2f3}
+.xa-seg button{font-family:var(--ds-f-en);font-size:var(--fs-body);font-weight:500;min-height:34px;min-width:56px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#3f3f46;cursor:pointer}
+.xa-seg button.on{background:#fff;color:#1e293b;box-shadow:0 1px 2px rgba(20,43,74,.12)}
+.bsnote.trk{border-radius:12px;border:1px solid #F1DDB0;background:#FFF8E8;color:#875a1f;padding:10px 16px;font-size:var(--fs-body)}
 /* شريط ملخص الكشف (طلب 09/12/2026): أربع خانات متساوية يفصلها خط رفيع، بلا رموز + − = */
 .sb4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
 .sb4 .s4{padding:12px 20px;gap:1px;min-width:0}
 .sb4 .s4+.s4{border-inline-start:1px solid rgba(255,255,255,.14)!important;border-radius:0}
 .sb4 .s4:last-child{margin-inline-start:8px}
-.sb4 .s4 .v{font-size:22px;line-height:30px}
+.sb4 .s4 .v{font-size:var(--fs-stat);line-height:normal}
 @media (max-width:720px){
  .sb4{grid-template-columns:repeat(2,minmax(0,1fr))}
  .sb4 .s4:nth-child(3){border-inline-start:0!important}
@@ -71,35 +71,35 @@
 }
 /* رأس صفحة الحساب المضغوط (طلب 09/12/2026): الجهة بجانب حساباتها، والعملة برصيدها في سطر التبويبات */
 .xa-ag{display:flex;flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}
-.xa-tabrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;border-bottom:1px solid #E1E6EE}
+.xa-tabrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;border-bottom:1px solid #e4e4e7}
 .xa-tabrow .xa-tabs{border-bottom:0}
-.xa-cur{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:12px;background:#EEF1F5;margin-block:4px}
-.xa-cur button,.xa-cur.one{display:inline-flex;align-items:baseline;gap:8px;font:inherit;min-height:34px;padding:4px 14px;border:0;border-radius:9px;background:transparent;color:#3A4A60;cursor:pointer}
-.xa-cur.one{cursor:default;background:#EEF1F5;align-items:center}
-.xa-cur .en{font-family:var(--ds-f-en);font-size:12px;font-weight:600;letter-spacing:.03em;color:#6A7A90}
-.xa-cur b.amt{font-size:14px;font-weight:600;color:#142B4A}
+.xa-cur{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:12px;background:#f2f2f3;margin-block:4px}
+.xa-cur button,.xa-cur.one{display:inline-flex;align-items:baseline;gap:8px;font:inherit;min-height:34px;padding:4px 14px;border:0;border-radius:9px;background:transparent;color:#3f3f46;cursor:pointer}
+.xa-cur.one{cursor:default;background:#f2f2f3;align-items:center}
+.xa-cur .en{font-family:var(--ds-f-en);font-size:var(--fs-help);font-weight:500;color:#6A7A90}
+.xa-cur b.amt{font-size:var(--fs-body);font-weight:500;color:#1e293b}
 .xa-cur button.on{background:#fff;box-shadow:0 1px 2px rgba(20,43,74,.12)}
 .xa-cur button.on .en{color:#0A5F56}
-.xa-cur button:focus-visible{outline:2px solid #142B4A;outline-offset:1px}
+.xa-cur button:focus-visible{outline:2px solid #273c75;outline-offset:1px}
 /* جدول الكشف (طلب 09/12/2026): يمتد مع الصفحة ورأسه ثابت أعلى الشاشة، والسطر الكهرماني شارة بجانب الوصف */
 .bscard{overflow:clip}
 .bswrap{overflow:visible}
 .bst th{padding:11px 12px}
 .bst td .l1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
-.bst td .l3{display:inline-block;flex:none;width:fit-content;font-size:11px;font-weight:600;line-height:18px;padding:0 8px;border-radius:999px;background:#FDF0D5;color:#7A5200;white-space:nowrap}
+.bst td .l3{display:inline-block;flex:none;width:fit-content;font-size:var(--fs-tiny);font-weight:500;line-height:18px;padding:0 8px;border-radius:999px;background:#fcebcf;color:#875a1f;white-space:nowrap}
 @media (max-width:860px){
  .bswrap{overflow-x:auto}
 }
 /* «البطاقات والربط» (طلب 09/12/2026): اختيار الحساب مثل صفحات الحسابات، وأقسام فرعية داخل كارد البيانات */
 .xa-accs{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-start}
-.xa-agl{font-size:12px;font-weight:600;color:#4A5A70}
+.xa-agl{font-size:var(--fs-help);font-weight:500;color:#52525b}
 .xa-chips{display:flex;flex-wrap:wrap;gap:6px}
-.xa-acc{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #D3DAE5;background:#fff;font:inherit;font-size:14px;font-weight:600;color:#3A4A60;cursor:pointer}
-.xa-acc:hover{border-color:#9FB0C6;color:#142B4A}
-.xa-acc.on{background:#142B4A;border-color:#142B4A;color:#fff}
-.xa-acc .pill{height:20px;font-size:11px;padding:0 8px}
-.sp-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:12px 0 6px;border-top:1px solid #E1E6EE}
-.sp-sub h4{margin:0;font-size:14px;line-height:22px;font-weight:700;color:#4A5A70}
+.xa-acc{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #d4d4d8;background:#fff;font:inherit;font-size:var(--fs-body);font-weight:500;color:#3f3f46;cursor:pointer}
+.xa-acc:hover{border-color:#71717a;color:#1e293b}
+.xa-acc.on{background:#273c75;border-color:#273c75;color:#fff}
+.xa-acc .pill{height:20px;font-size:var(--fs-tiny);padding:0 8px}
+.sp-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:12px 0 6px;border-top:1px solid #e4e4e7}
+.sp-sub h4{margin:0;font-size:var(--fs-body);line-height:22px;font-weight:600;color:#52525b}
 /* تبويب «الحساب» في عمودين متساويين بمسافات موحّدة (طلب 09/12/2026) */
 .acc2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .acc2>.acol{gap:16px;min-width:0}
@@ -107,10 +107,10 @@
 .acc2 .addcur input{width:130px}
 @media (max-width:980px){.acc2{grid-template-columns:minmax(0,1fr)}}
 /* نموذج تعديل البيانات: عنوان وشرح لكل مجموعة حقول (مثل «الحساب الأمريكي لاستلام الدولار») */
-.eg{display:flex;flex-direction:column;gap:2px;margin-top:12px;padding:12px 12px 10px;border-radius:10px;background:#F5F7FA}
-.eg b{font-size:14px;color:#142B4A}
+.eg{display:flex;flex-direction:column;gap:2px;margin-top:12px;padding:12px 12px 10px;border-radius:10px;background:#f9f9f9}
+.eg b{font-size:var(--fs-body);color:#1e293b}
 .eg+.er{border-top:0}
-.er input::placeholder{font-family:var(--ds-f-ar);color:#8795A8;letter-spacing:0}
+.er input::placeholder{font-family:var(--ds-f-ar);color:#71717a;letter-spacing:0}
 .er input.en:placeholder-shown{direction:rtl;text-align:right}
 }
 }

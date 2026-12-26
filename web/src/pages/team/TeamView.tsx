@@ -8,20 +8,20 @@ export function TeamView({ vm }: { vm: any }) {
   return (
     <div className="pg-team" style={{ display: 'contents' }}>
 <main className="main">
-<header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px', justifyContent: 'space-between' }}><div><h1 style={{ margin: '0', fontSize: '28px', lineHeight: '40px', fontWeight: '700' }}>فريق العمل</h1><p className="sub" style={{ margin: '4px 0 0' }}>أعضاء الفريق هم من يدخل النظام، ومنهم يُختار «المسؤول عنه» في الحسابات</p></div><button className="btn acc" type="button" onClick={openAdd}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>إضافة عضو</button></header>
+<header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px', justifyContent: 'space-between' }}><div><h1 style={{ margin: '0', fontSize: 'var(--fs-stat-lg)', lineHeight: 'normal', fontWeight: '600' }}>فريق العمل</h1><p className="sub" style={{ margin: '4px 0 0' }}>أعضاء الفريق هم من يدخل النظام، ومنهم يُختار «المسؤول عنه» في الحسابات</p></div><button className="btn acc" type="button" onClick={openAdd}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>إضافة عضو</button></header>
 
-<div style={{ display: 'flex', alignItems: 'center', gap: '10px', background: '#E6EEF7', color: '#1F3F66', borderRadius: '12px', padding: '12px 16px', fontSize: '14px', flexWrap: 'wrap' }}><span className="pill info">الصلاحيات</span>كل أعضاء الفريق بصلاحيات كاملة.</div>
+<div style={{ display: 'flex', alignItems: 'center', gap: '10px', background: '#d5effe', color: '#135482', borderRadius: '12px', padding: '12px 16px', fontSize: 'var(--fs-body)', flexWrap: 'wrap' }}><span className="pill info">الصلاحيات</span>كل أعضاء الفريق بصلاحيات كاملة.</div>
 
 {flash && (<><div className="flash" role="status">{flash}</div></>)}
 {pageErr && (<div className="err" role="alert">{pageErr}</div>)}
 
 <section className="card" style={{ overflow: 'hidden' }}>
- <div style={{ padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}><h2 style={{ margin: '0', fontSize: '18px', lineHeight: '28px', fontWeight: '700' }}>الأعضاء</h2><span className="cap">{count}</span></div>
+ <div style={{ padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}><h2 style={{ margin: '0', fontSize: 'var(--fs-section)', lineHeight: 'normal', fontWeight: '600' }}>الأعضاء</h2><span className="cap">{count}</span></div>
  <div style={{ overflowX: 'auto' }}><table className="tbl">
   <thead><tr><th>العضو</th><th>اسم الدخول</th><th>الحسابات المسؤول عنها</th><th>آخر دخول</th><th>الحالة</th><th style={{ textAlign: 'left' }}>إجراءات</th></tr></thead>
   <tbody>{rows.map((u: any, u_i: number) => (<Fragment key={u_i}>
    <tr>
-    <td><div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}><span className="av" style={u.avStyle} aria-hidden="true">{u.letter}</span><span style={{ fontWeight: '600' }}>{u.name}</span>{u.me && (<><span className="pill teal">أنت</span></>)}</div></td>
+    <td><div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}><span className="av" style={u.avStyle} aria-hidden="true">{u.letter}</span><span style={{ fontWeight: '500' }}>{u.name}</span>{u.me && (<><span className="pill teal">أنت</span></>)}</div></td>
     <td><span className="code en" dir="ltr">{u.user}</span></td>
     <td><div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2px' }}><span>{u.accTxt}</span>{u.hasAccs && (<><button type="button" className="lnk" aria-expanded={u.isOpen} onClick={u.toggle}>{u.toggleTxt}</button></>)}</div></td>
     <td><span className="cap">{u.last}</span></td>
@@ -55,7 +55,7 @@ export function TeamView({ vm }: { vm: any }) {
 {cOpen && (<>
 <div className="ov" role="dialog" aria-modal="true" aria-labelledby="tc-t"><div className="modal" style={{ maxWidth: '480px' }}>
  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}><h2 id="tc-t" style={{ margin: '0' }}>{cTitle}</h2><button className="x" type="button" aria-label="إغلاق" onClick={close}>×</button></div>
- <p style={{ margin: '0', fontSize: '14px', lineHeight: '22px', color: '#4A5A70' }}>{cText}</p>
+ <p style={{ margin: '0', fontSize: 'var(--fs-body)', lineHeight: '22px', color: '#52525b' }}>{cText}</p>
  <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={close}>تراجع</button><button className={cBtnCls} type="button" onClick={confirm}>{cBtn}</button></div>
 </div></div>
 </>)}

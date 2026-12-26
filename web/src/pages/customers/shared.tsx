@@ -153,7 +153,7 @@ export function CustomerDialog({ customer, today, onClose, onSaved }: {
   const title = editing ? 'تعديل بيانات الزبون' : 'إضافة زبون';
   return (
     <div className="ov" role="dialog" aria-modal="true" aria-label={title}><div className="modal">
-      <div className="mh"><div><h2 style={{ margin: '0', fontSize: '22px', lineHeight: '32px', fontWeight: '700' }}>{title}</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: '13px' }}>الدين الجديد يُسجَّل من نموذج الحوالة، ودين ما قبل النظام يُدخل هنا ديناً افتتاحياً</p></div><button className="x" type="button" aria-label="إغلاق" onClick={onClose}>×</button></div>
+      <div className="mh"><div><h2 style={{ margin: '0', fontSize: 'var(--fs-stat)', lineHeight: 'normal', fontWeight: '600' }}>{title}</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: 'var(--fs-body)' }}>الدين الجديد يُسجَّل من نموذج الحوالة، ودين ما قبل النظام يُدخل هنا ديناً افتتاحياً</p></div><button className="x" type="button" aria-label="إغلاق" onClick={onClose}>×</button></div>
       <label className="f"><label>الاسم الكامل</label><input type="text" value={name} onChange={set(setName)} placeholder="مثال: محمود عيسى" autoFocus /></label>
       <div className="two">
         <label className="f"><label>رقم الجوال / واتساب</label><input type="text" className="en" style={{ textAlign: 'left' }} value={phone} onChange={set(setPhone)} placeholder="+970 5xx xxx xxx" /></label>
@@ -163,7 +163,7 @@ export function CustomerDialog({ customer, today, onClose, onSaved }: {
       <label className="f"><label>ملاحظات</label><textarea value={notes} onChange={set(setNotes)} placeholder="اختياري"></textarea></label>
 
       <fieldset className="od">
-        <legend>دين افتتاحي <span className="hint" style={{ fontWeight: '600' }}>اختياري</span></legend>
+        <legend>دين افتتاحي <span className="hint" style={{ fontWeight: '500' }}>اختياري</span></legend>
         <span className="hint">دين على الزبون من قبل النظام. لكل عملة مبلغها وتاريخه، والعملة الفارغة بلا دين افتتاحي.</span>
         {DEBT_CURRENCIES.map((currency) => {
           const row = openings[currency]!;

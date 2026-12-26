@@ -24,7 +24,7 @@ interface Form { cat: string; type: string; ben: string; acc: string; amount: st
 type Edit = { k: 'cat' | 'type'; id: string; v: string } | null;
 
 const TONE: Record<string, [color: string, pill: string]> = {
-  navy: ['#142B4A', 'tp tr'], teal: ['#16B8A6', 'tp ops'], amber: ['#E0A12B', 'tp dbt'], slate: ['#6E86A8', 'tp in'],
+  navy: ['#273c75', 'tp tr'], teal: ['#16B8A6', 'tp ops'], amber: ['#E0A12B', 'tp dbt'], slate: ['#6E86A8', 'tp in'],
 };
 const m2 = (value: string) => formatAmount(value);
 const dmy = (date: string) => date.split('-').reverse().join('/');

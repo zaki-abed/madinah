@@ -1,8 +1,8 @@
 /* إضافات على لوحة CardsLinks: رسائل الصفحة ونافذة البطاقة (إضافة وتعديل، قرار 03/12/2026). */
 @layer board {
 .pg-cards {
-.flash{background:#E2F4EC;border:1px solid #BFE5D2;color:#136A43;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600}
-.err{background:#FBE7E5;color:#A3291D;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600}
+.flash{background:#cbf2dc;border:1px solid #BFE5D2;color:#0c6d37;border-radius:12px;padding:10px 14px;font-size:var(--fs-body);font-weight:500}
+.err{background:#fccbda;color:#b91e46;border-radius:12px;padding:10px 14px;font-size:var(--fs-body);font-weight:500}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 span.lk2{cursor:default}

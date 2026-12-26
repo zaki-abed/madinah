@@ -27,8 +27,8 @@ interface Editing { mode: 'add' | 'edit' | 'pass'; id?: string; name: string; us
 interface Confirming { kind: 'stop' | 'on' | 'del'; id: string }
 
 const AVATARS = [
-  { background: '#16B8A6', color: '#0B1626' }, { background: '#E6EEF7', color: '#1F3F66' },
-  { background: '#FDF0D5', color: '#7A5200' }, { background: '#EAEAF6', color: '#3B3D7A' },
+  { background: '#16B8A6', color: '#1e293b' }, { background: '#d5effe', color: '#135482' },
+  { background: '#fcebcf', color: '#875a1f' }, { background: '#EAEAF6', color: '#3B3D7A' },
 ];
 const membersText = (n: number) => (n === 1 ? 'عضو واحد' : n === 2 ? 'عضوان' : `${n} أعضاء`);
 const lastLogin = (member: Member) =>
