@@ -7,6 +7,7 @@ import { formatAmount, isNegative } from '../../money';
 import '../../styles/accounts.css';
 import { errorMessage, type ApproxFields, type CurrencyPart } from './data';
 import { DateCell } from '../../components/DateCell';
+import { Cur } from '../../components/Cur';
 
 interface VaultAccount {
   id: string;
@@ -37,8 +38,8 @@ interface VaultDetail extends ApproxFields {
   moves: { id: string; date: string; account: string; description: string | null; amount: string; currency: string; by: string | null }[];
 }
 
-const GREEN = '#136A43';
-const RED = '#A3291D';
+const GREEN = '#0c6d37';
+const RED = '#b91e46';
 const HIDDEN = '••••••';
 
 /**
@@ -88,15 +89,15 @@ export function Vault() {
 
   return (
     <main className="main pg-accounts">
-      <nav aria-label="مسار الصفحة" style={{ fontSize: '14px' }} className="sub">
-        <Link to="/" style={{ textDecoration: 'none', fontWeight: 600 }}>لوحة التحكم</Link>{' '}
+      <nav aria-label="مسار الصفحة" style={{ fontSize: 'var(--fs-body)' }} className="sub">
+        <Link to="/" style={{ textDecoration: 'none', fontWeight: 500 }}>لوحة التحكم</Link>{' '}
         <span aria-hidden="true">‹</span> {vault.name}
       </nav>
 
       <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '16px', justifyContent: 'space-between' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <h1 style={{ margin: 0, fontSize: '32px', lineHeight: '44px', fontWeight: 700 }}>{vault.name}</h1>
+            <h1 style={{ margin: 0, fontSize: 'var(--fs-page)', lineHeight: 'normal', fontWeight: 600 }}>{vault.name}</h1>
             <span className="code">{vault.currency}</span>
           </div>
           <p className="sub" style={{ margin: '4px 0 0' }}>
@@ -116,30 +117,30 @@ export function Vault() {
 
       <section className="card navybar" style={{ padding: '24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '20px' }}>
         <div style={{ flex: '1 1 240px' }}>
-          <div style={{ fontSize: '13px', fontWeight: 600 }} className="sub">إجمالي الخزنة</div>
+          <div style={{ fontSize: 'var(--fs-body)', fontWeight: 500 }} className="sub">إجمالي الخزنة</div>
           {vault.total !== null ? (
-            <div className="amt" style={{ fontSize: '30px', lineHeight: '42px', textAlign: 'end', whiteSpace: 'nowrap' }}>
+            <div className="amt" style={{ fontSize: 'var(--fs-page)', lineHeight: 'normal', textAlign: 'end', whiteSpace: 'nowrap' }}>
               {vault.approx ? '≈ ' : ''}{money(vault.total)} {vault.currency}
             </div>
           ) : (
-            <div className="amt" style={{ fontSize: '22px', lineHeight: '42px', textAlign: 'end' }}>
+            <div className="amt" style={{ fontSize: 'var(--fs-stat)', lineHeight: 'normal', textAlign: 'end' }}>
               {(vault.totals ?? []).map((t) => `${money(t.total)} ${t.currency}`).join(' · ')}
             </div>
           )}
           {vault.approx && vault.ratesAt ? (
-            <div className="cap" style={{ textAlign: 'end', fontSize: '13px' }}>
+            <div className="cap" style={{ textAlign: 'end', fontSize: 'var(--fs-body)' }}>
               سعر تقريبي من الإنترنت · آخر تحديث <span className="amt">{vault.ratesAt}</span>
             </div>
           ) : null}
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', flex: '3 1 560px' }}>
-          <span style={{ fontSize: '24px', color: '#4A5A70' }} aria-hidden="true">=</span>
+          <span style={{ fontSize: 'var(--fs-stat)', color: '#52525b' }} aria-hidden="true">=</span>
           {vault.accounts.map((account, index) => (
             <Fragment key={account.id}>
-              {index > 0 ? <span style={{ fontSize: '24px', color: '#4A5A70' }} aria-hidden="true">+</span> : null}
+              {index > 0 ? <span style={{ fontSize: 'var(--fs-stat)', color: '#52525b' }} aria-hidden="true">+</span> : null}
               <div className="part">
                 <span className="cap">{account.provider} – {account.name}</span>
-                <b className="amt" style={{ fontSize: '18px', textAlign: 'end' }}>{lineAmount(account)}</b>
+                <b className="amt" style={{ fontSize: 'var(--fs-section)', textAlign: 'end' }}><Cur>{lineAmount(account)}</Cur></b>
               </div>
             </Fragment>
           ))}
@@ -148,7 +149,7 @@ export function Vault() {
 
       <section className="card" style={{ overflow: 'hidden' }}>
         <div style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 style={{ margin: 0, fontSize: '22px', lineHeight: '32px', fontWeight: 700 }}>الحسابات التابعة</h2>
+          <h2 style={{ margin: 0, fontSize: 'var(--fs-stat)', lineHeight: 'normal', fontWeight: 600 }}>الحسابات التابعة</h2>
           <span className="pill neutral">{accountsCount(vault.accounts.length)}</span>
         </div>
         <div style={{ overflowX: 'auto', position: 'relative' }}>
@@ -165,7 +166,7 @@ export function Vault() {
                 return (
                   <tr key={account.id}>
                     <td>
-                      <div style={{ fontWeight: 600 }}>
+                      <div style={{ fontWeight: 500 }}>
                         {account.provider} – {account.name}
                         {account.status !== 'ACTIVE' ? ` (${STATUS_LABEL[account.status]})` : ''}
                       </div>
@@ -175,7 +176,7 @@ export function Vault() {
                       <span className={account.type === 'BANK' ? 'pill info' : 'pill neutral'}>{sectionOf(account.type).typeLabel}</span>
                     </td>
                     <td>
-                      <b className="amt" style={{ fontSize: '15px' }}>
+                      <b className="amt" style={{ fontSize: 'var(--fs-body)' }}>
                         {lineAmount(account)}{account.balance !== null ? ` ${vault.currency}` : ''}
                       </b>
                       {account.approx ? <div className="cap amt">{partsText(account.parts)}</div> : null}
@@ -183,7 +184,7 @@ export function Vault() {
                     <td style={{ minWidth: '150px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <div className="bar" style={{ flex: 1 }}>
-                          <span style={{ width: `${account.share}%`, background: '#142B4A', borderRadius: '999px' }} />
+                          <span style={{ width: `${account.share}%`, background: '#273c75', borderRadius: '999px' }} />
                         </div>
                         <span className="amt cap">{account.share}%</span>
                       </div>
@@ -198,12 +199,12 @@ export function Vault() {
                           <div className="cap">{account.lastAt}</div>
                         </>
                       ) : (
-                        <span className="cap" style={{ color: '#9FB0C6' }}>لا توجد حركات</span>
+                        <span className="cap" style={{ color: '#71717a' }}>لا توجد حركات</span>
                       )}
                     </td>
                     <td>
                       {page ? (
-                        <Link to={`${page}#${account.accountId}`} style={{ fontSize: '14px', fontWeight: 600, textDecoration: 'none' }}>
+                        <Link to={`${page}#${account.accountId}`} style={{ fontSize: 'var(--fs-body)', fontWeight: 500, textDecoration: 'none' }}>
                           كشف الحساب
                         </Link>
                       ) : null}
@@ -221,7 +222,7 @@ export function Vault() {
 
       <section className="card" style={{ overflow: 'hidden' }}>
         <div style={{ padding: '20px 24px' }}>
-          <h2 style={{ margin: 0, fontSize: '22px', lineHeight: '32px', fontWeight: 700 }}>آخر الحركات في الخزنة</h2>
+          <h2 style={{ margin: 0, fontSize: 'var(--fs-stat)', lineHeight: 'normal', fontWeight: 600 }}>آخر الحركات في الخزنة</h2>
         </div>
         <div style={{ overflowX: 'auto', position: 'relative' }}>
           <table className="tbl">

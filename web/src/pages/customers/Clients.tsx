@@ -71,7 +71,7 @@ export function Clients() {
 
   const vm: any = {
     stats: [
-      { label: 'كل الزبائن', n: String(list.length), sub: 'المسجّلون في النظام', css: { '--c': '#142B4A' }, go: () => setView('all') },
+      { label: 'كل الزبائن', n: String(list.length), sub: 'المسجّلون في النظام', css: { '--c': '#273c75' }, go: () => setView('all') },
       { label: 'عليهم دين', n: String(withDebt), sub: 'تفاصيل الأرصدة في صفحة الديون', css: { '--c': '#D9826F' }, go: () => setView('debt') },
       { label: 'بدون دين', n: String(noDebt), sub: 'لا يوجد عليهم رصيد مفتوح', css: { '--c': '#16B8A6' }, go: () => setView('clear') },
     ],

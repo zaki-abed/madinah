@@ -2,6 +2,7 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { DateCell } from '../../components/DateCell';
+import { Cur } from '../../components/Cur';
 
 /** العرض منقول من لوحة Expenses.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function ExpensesView({ vm }: { vm: any }) {
@@ -11,7 +12,7 @@ export function ExpensesView({ vm }: { vm: any }) {
 <main className="main">
   <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px', justifyContent: 'space-between' }}>
     <div>
-      <h1 style={{ margin: '0', fontSize: '32px', lineHeight: '44px', fontWeight: '700' }}>المصاريف</h1>
+      <h1 style={{ margin: '0', fontSize: 'var(--fs-page)', lineHeight: 'normal', fontWeight: '600' }}>المصاريف</h1>
       <p className="sub" style={{ margin: '4px 0 0' }}>مصاريف المكتب: البيت، والمصاريف التشغيلية، والمكافآت. كل مصروف يُخصم من حساب، ويظهر في كشفه.</p>
     </div>
     <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -24,7 +25,7 @@ export function ExpensesView({ vm }: { vm: any }) {
   <section className="card sts" aria-label="ملخص مصاريف الفترة">
     {sumCards.map((s: any) => (<Fragment key={s.key}>
       <div className="st" style={s.style}><span className="cap"><i className="dot"></i>{s.name} · {s.period}</span>
-        <div className="tot">{s.tot.map((x: any, x_i: number) => (<Fragment key={x_i}><b className="amt">{x}</b></Fragment>))}{s.none && (<><b className="amt" style={{ color: '#9FB0C6' }}>0.00</b></>)}</div>
+        <div className="tot">{s.tot.map((x: any, x_i: number) => (<Fragment key={x_i}><b className="amt"><Cur>{x}</Cur></b></Fragment>))}{s.none && (<><b className="amt" style={{ color: '#71717a' }}>0.00</b></>)}</div>
         <span className="cap">{s.count}</span>
       </div>
     </Fragment>))}
@@ -47,9 +48,9 @@ export function ExpensesView({ vm }: { vm: any }) {
         <tbody>
           {rows.map((r: any) => (<Fragment key={r.key}>
             <tr className={r.rowCls}>
-              <td><span className="en" style={{ fontWeight: '600' }}>{r.id}</span>{r.cancelled && (<><div style={{ marginTop: '4px' }}><span className="tp cn">ملغى</span></div><div className="cxr">{r.reason}</div></>)}</td>
+              <td><span className="en" style={{ fontWeight: '500' }}>{r.id}</span>{r.cancelled && (<><div style={{ marginTop: '4px' }}><span className="tp cn">ملغى</span></div><div className="cxr">{r.reason}</div></>)}</td>
               <td><DateCell date={r.date} /></td>
-              <td><span className={r.catCls}>{r.cat}</span><div style={{ marginTop: '4px', fontWeight: '600' }}>{r.type}</div></td>
+              <td><span className={r.catCls}>{r.cat}</span><div style={{ marginTop: '4px', fontWeight: '500' }}>{r.type}</div></td>
               <td>{r.ben}</td>
               <td>{r.acc}</td>
               <td className="n"><span className="amt so">{r.amt}</span></td>
@@ -63,14 +64,14 @@ export function ExpensesView({ vm }: { vm: any }) {
       {empty && (<><div className="sub" style={{ padding: '28px', textAlign: 'center' }}>لا توجد مصاريف مطابقة للفلتر</div></>)}
     </div>
     <div className="tfoot">
-      <span className="cap" style={{ fontSize: '13px', fontWeight: '600' }}>{countText}</span>
-      <div className="sumr"><span className="cap" style={{ fontWeight: '600' }}>المجموع</span>{sumAll.map((x: any, x_i: number) => (<Fragment key={x_i}><span className="amt so">−{x}</span></Fragment>))}</div>
+      <span className="cap" style={{ fontSize: 'var(--fs-body)', fontWeight: '500' }}>{countText}</span>
+      <div className="sumr"><span className="cap" style={{ fontWeight: '500' }}>المجموع</span>{sumAll.map((x: any, x_i: number) => (<Fragment key={x_i}><span className="amt so">−{x}</span></Fragment>))}</div>
     </div>
   </section>
 
 {isAdd && (<>
 <div className="ov" role="dialog" aria-modal="true" aria-label="إضافة مصروف"><div className="modal" style={{ maxWidth: '600px' }}>
-  <div className="mh"><div><h2 style={{ margin: '0' }}>إضافة مصروف</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: '13px' }}>يُخصم المبلغ من الحساب المختار، ولا يُعدَّل بعد الحفظ.</p></div><button className="x" type="button" aria-label="إغلاق" onClick={closeAdd}>×</button></div>
+  <div className="mh"><div><h2 style={{ margin: '0' }}>إضافة مصروف</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: 'var(--fs-body)' }}>يُخصم المبلغ من الحساب المختار، ولا يُعدَّل بعد الحفظ.</p></div><button className="x" type="button" aria-label="إغلاق" onClick={closeAdd}>×</button></div>
   <div className="f"><label>البند</label><div className="xa-seg" role="group" aria-label="البند" style={{ alignSelf: 'flex-start' }}>{fCatChips.map((c: any, c_i: number) => (<Fragment key={c_i}><button type="button" className={c.cls} aria-pressed={c.pressed} onClick={c.go}>{c.label}</button></Fragment>))}</div></div>
   <div className="g2">
     <div className="f"><label htmlFor="ex-type">النوع</label><select id="ex-type" value={f.type} onChange={onType}><option value="">اختر النوع</option>{fTypeOpts.map((o: any, o_i: number) => (<Fragment key={o_i}><option value={o.id}>{o.name}</option></Fragment>))}</select></div>
@@ -80,11 +81,11 @@ export function ExpensesView({ vm }: { vm: any }) {
     <div className="f"><label htmlFor="ex-ben">المستفيد</label><select id="ex-ben" value={f.ben} onChange={onBen}><option value="">اختر من فريق العمل</option>{team.map((o: any, o_i: number) => (<Fragment key={o_i}><option value={o.id}>{o.name}</option></Fragment>))}</select><span className="hint">من «فريق العمل». يظهر هذا الحقل لبند «المكافآت» فقط.</span></div>
   </>)}
   <div className="g2">
-    <div className="f"><label htmlFor="ex-acc">الحساب</label><select id="ex-acc" value={f.acc} onChange={onFAcc}><option value="">اختر الحساب والعملة</option>{fAccOpts.map((o: any, o_i: number) => (<Fragment key={o_i}><option value={o.id}>{o.label}</option></Fragment>))}</select>{fHasBal && (<><span className="hint">الرصيد المتاح: <b className="amt">{fBal}</b></span></>)}</div>
+    <div className="f"><label htmlFor="ex-acc">الحساب</label><select id="ex-acc" value={f.acc} onChange={onFAcc}><option value="">اختر الحساب والعملة</option>{fAccOpts.map((o: any, o_i: number) => (<Fragment key={o_i}><option value={o.id}>{o.label}</option></Fragment>))}</select>{fHasBal && (<><span className="hint">الرصيد المتاح: <b className="amt"><Cur>{fBal}</Cur></b></span></>)}</div>
     <div className="f"><label htmlFor="ex-amt">المبلغ {fCurLbl}</label><input id="ex-amt" className="amt" inputMode="decimal" value={f.amount} onChange={onAmt} placeholder="0.00" style={{ textAlign: 'left' }} /></div>
   </div>
   <div className="f"><label htmlFor="ex-note">ملاحظة (اختياري)</label><textarea id="ex-note" value={f.note} onChange={onNote} placeholder="مثال: فاتورة كهرباء شهر 11"></textarea></div>
-  {fPreview && (<><div className="note">سيُخصم <b className="amt">{fPrevAmt}</b> من <b>{fPrevAcc}</b>، ويصبح الرصيد <b className="amt">{fPrevAfter}</b>.</div></>)}
+  {fPreview && (<><div className="note">سيُخصم <b className="amt"><Cur>{fPrevAmt}</Cur></b> من <b>{fPrevAcc}</b>، ويصبح الرصيد <b className="amt"><Cur>{fPrevAfter}</Cur></b>.</div></>)}
   {fErr && (<><div className="err" role="alert">{fErr}</div></>)}
   <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={closeAdd}>تراجع</button><button className="btn acc" type="button" onClick={saveAdd} disabled={vm.saving}>حفظ المصروف</button></div>
 </div></div>
@@ -92,12 +93,12 @@ export function ExpensesView({ vm }: { vm: any }) {
 
 {isCats && (<>
 <div className="ov" role="dialog" aria-modal="true" aria-label="إدارة البنود والأنواع"><div className="modal" style={{ maxWidth: '680px' }}>
-  <div className="mh"><div><h2 style={{ margin: '0' }}>إدارة البنود والأنواع</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: '13px' }}>تعديل الاسم يظهر في كل المصاريف السابقة. ما عليه مصاريف لا يُحذف بل يُوقَف (يختفي من «إضافة مصروف» ويبقى في السجل)، وما لا مصاريف عليه يُحذف.</p></div><button className="x" type="button" aria-label="إغلاق" onClick={closeCats}>×</button></div>
+  <div className="mh"><div><h2 style={{ margin: '0' }}>إدارة البنود والأنواع</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: 'var(--fs-body)' }}>تعديل الاسم يظهر في كل المصاريف السابقة. ما عليه مصاريف لا يُحذف بل يُوقَف (يختفي من «إضافة مصروف» ويبقى في السجل)، وما لا مصاريف عليه يُحذف.</p></div><button className="x" type="button" aria-label="إغلاق" onClick={closeCats}>×</button></div>
   {catBlocks.map((b: any) => (<Fragment key={b.key}>
     <div className="cb">
       <div className="cb-h">
         {b.editing && (<><div className="ed"><input value={edVal} onChange={onEd} aria-label="اسم البند" /><button className="btn sm pri" type="button" onClick={saveEd}>حفظ</button><button className="btn sm" type="button" onClick={cancelEd}>تراجع</button></div></>)}
-        {b.notEditing && (<><b style={{ fontSize: '15px' }}>{b.name}</b><span className={b.pill}>{b.state}</span><span className="cap">{b.uses}</span>
+        {b.notEditing && (<><b style={{ fontSize: 'var(--fs-body)' }}>{b.name}</b><span className={b.pill}>{b.state}</span><span className="cap">{b.uses}</span>
         <div style={{ marginInlineStart: 'auto', display: 'flex', gap: '2px' }}><button className="tb-b" type="button" onClick={b.edit}>تعديل الاسم</button><button className={b.toggleCls} type="button" onClick={b.toggle}>{b.toggleLbl}</button></div></>)}
       </div>
       <div className="cb-t">
@@ -114,11 +115,11 @@ export function ExpensesView({ vm }: { vm: any }) {
 
 {isCancel && (<>
 <div className="ov" role="dialog" aria-modal="true" aria-label="إلغاء مصروف"><div className="modal">
-  <div className="mh"><div><h2 style={{ margin: '0' }}>إلغاء {cId}</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: '13px' }}>{cDesc}</p></div><button className="x" type="button" aria-label="إغلاق" onClick={closeCancel}>×</button></div>
+  <div className="mh"><div><h2 style={{ margin: '0' }}>إلغاء {cId}</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: 'var(--fs-body)' }}>{cDesc}</p></div><button className="x" type="button" aria-label="إغلاق" onClick={closeCancel}>×</button></div>
   <div className="note">لا يُحذف المصروف، بل يبقى في السجل بحالة «ملغى»، ويعود المبلغ إلى رصيد الحساب.</div>
   <div className="f"><label htmlFor="ex-cr">سبب الإلغاء (إلزامي)</label><textarea id="ex-cr" value={cReason} onChange={onReason} placeholder="مثال: سُجّل مرتين بالخطأ"></textarea></div>
   {cErr && (<><div className="err" role="alert">{cErr}</div></>)}
-  <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={closeCancel}>تراجع</button><button className="btn" type="button" style={{ background: '#A3291D', borderColor: '#A3291D', color: '#fff' }} onClick={saveCancel} disabled={vm.saving}>تأكيد الإلغاء</button></div>
+  <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={closeCancel}>تراجع</button><button className="btn" type="button" style={{ background: '#b91e46', borderColor: '#b91e46', color: '#fff' }} onClick={saveCancel} disabled={vm.saving}>تأكيد الإلغاء</button></div>
 </div></div>
 </>)}
 </main>

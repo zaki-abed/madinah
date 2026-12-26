@@ -74,7 +74,7 @@ type Range = 'today' | 'yesterday' | 'week' | 'month' | 'custom';
 type Kind = 'all' | 'tr' | 'int';
 
 const CURRENCIES = ['USD', 'ILS', 'EGP', 'EUR', 'JOD', 'USDT'];
-const STRIKE = { textDecoration: 'line-through', color: '#4A5A70' };
+const STRIKE = { textDecoration: 'line-through', color: '#52525b' };
 const m2 = (value: string) => formatAmount(value);
 const showDate = (iso: string) => iso.split('-').reverse().join('/');
 const isPositive = (value: string | null) => !!value && !value.startsWith('-') && /[1-9]/.test(value);
@@ -169,7 +169,7 @@ export function TransfersList() {
     if (isPositive(r.profit)) {
       pAmt = `+${m2(r.profit!)} ${r.profitCurrency}`;
       pNote = 'ربح صافي · للمعلومة';
-      pStyle = { color: '#136A43', fontWeight: 600 };
+      pStyle = { color: '#0c6d37', fontWeight: 500 };
     } else if (isInt && isPositive(r.discount)) {
       pAmt = `${m2(r.discount!)} ${r.out?.currency ?? ''}`;
       pNote = 'خصم · ليس ربحاً';
@@ -206,7 +206,7 @@ export function TransfersList() {
       outAmt: r.out ? `${m2(r.out.amount)} ${r.out.currency}` : off?.in ? `${m2(off.in.amount)} ${off.currency}` : '—',
       outAcc: r.out?.account ?? (off?.in ? 'رصيد المكتب' : r.debt?.kind === 'pay' ? 'دفعة على دين' : ''),
       reason: x ? `السبب: ${r.cancelReason}` : '',
-      inStyle: x ? STRIKE : { color: '#136A43' }, outStyle: x ? STRIKE : { color: '#A3291D' },
+      inStyle: x ? STRIKE : { color: '#0c6d37' }, outStyle: x ? STRIKE : { color: '#b91e46' },
       pAmt, pNote, pStyle,
       cancelled: x, active: !x, rowCls: x ? 'cx' : '',
       show: () => setViewId(r.id),

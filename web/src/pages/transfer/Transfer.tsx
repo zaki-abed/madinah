@@ -43,10 +43,10 @@ interface RegisteredCustomer {
 
 const CURRENCIES = ['USD', 'USDT', 'ILS', 'JOD', 'EGP', 'EUR'];
 const NAMES: Record<string, string> = { USD: 'دولار أمريكي', USDT: 'تيثر', ILS: 'شيكل', JOD: 'دينار أردني', EGP: 'جنيه مصري', EUR: 'يورو' };
-const GREEN = { color: '#136A43' };
-const RED = { color: '#A3291D' };
+const GREEN = { color: '#0c6d37' };
+const RED = { color: '#b91e46' };
 const TEAL = { color: '#0A5F56' };
-const YELLOW = { color: '#7A5200' };
+const YELLOW = { color: '#875a1f' };
 /** عملات الدين. ما سلّمناه بالجنيه يُسجَّل ديناً بالدولار. */
 const DEBT_CURRENCIES = ['USD', 'ILS', 'JOD', 'EUR'];
 const AMOUNT = /^\d{1,14}(\.\d{1,4})?$/;
@@ -61,14 +61,14 @@ const m2 = (value: string) => formatAmount(value).replace('−', '-');
 const nowLocal = () =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(new Date()).replace(' ', 'T');
 
-const BLUE = { color: '#1F3F66' };
+const BLUE = { color: '#135482' };
 /** إشارة الرصيد: 1 له، −1 عليه، 0 صفر. */
 const sign = (value: string) => (value.startsWith('-') && /[1-9]/.test(value) ? -1 : /[1-9]/.test(value) ? 1 : 0);
 const abs = (value: string) => value.replace(/^-/, '');
 const side = (b: string) => (sign(b) > 0 ? 'له' : sign(b) < 0 ? 'عليه' : 'صفر');
 const sidePill = (b: string) => (sign(b) > 0 ? 'pill ok' : sign(b) < 0 ? 'pill bad' : 'pill neutral');
-const balCol = (b: string) => (sign(b) > 0 ? { color: '#136A43' } : sign(b) < 0 ? { color: '#A3291D' } : {});
-const balLine = (b: string) => ({ '--c': sign(b) > 0 ? '#2FAE73' : sign(b) < 0 ? '#D2493A' : '#9FB0C6' });
+const balCol = (b: string) => (sign(b) > 0 ? { color: '#0c6d37' } : sign(b) < 0 ? { color: '#b91e46' } : {});
+const balLine = (b: string) => ({ '--c': sign(b) > 0 ? '#2FAE73' : sign(b) < 0 ? '#D2493A' : '#71717a' });
 const balText = (b: string) => (sign(b) > 0 ? 'له · مستحق للمكتب' : sign(b) < 0 ? 'عليه · مستحق لنا' : 'لا يوجد رصيد');
 /** العمولة = المبلغ × النسبة ÷ 100، مقرّبة لخانتين (كحساب القاعدة). حساب صحيح بلا كسور عائمة. */
 function commissionOf(amount: string, pct: string): string {
@@ -318,7 +318,7 @@ export function Transfer() {
       [`${p}Hint`]: registered ? `${registered.phone} · من قائمة الزبائن`
         : needName ? 'اسم الزبون إلزامي، حتى لو كان عابراً'
         : 'زبون عابر: الاسم يُحفظ مع الحوالة ويظهر في السجل، ولا يُضاف لقائمة الزبائن',
-      [`${p}HintStyle`]: needName ? { color: '#A3291D', fontWeight: 600 } : {},
+      [`${p}HintStyle`]: needName ? { color: '#b91e46', fontWeight: 500 } : {},
       [`${p}IsWalk`]: !registered,
       [`${p}Phone`]: phone,
       [`${p}OnPhone`]: (e: { target: { value: string } }) => setPhone(e.target.value),
@@ -336,11 +336,11 @@ export function Transfer() {
   if (repay) sumRows.push({ k: `سداد دين ${custName}`, v: `−${m2(fa)} ${fromCur}`, s: GREEN });
   if (!repay && hasProfit) sumRows.push({ k: 'الربح (للمعلومة)', v: `+${m2(pv)} ${hasUsdt ? 'USDT' : 'USD'}`, s: TEAL });
   const moves: any[] = [];
-  if (showRecv) moves.push({ t: 'دخول', where: inAccount?.title ?? '—', amt: `+${m2(fa)} ${fromCur}`, sym: '+', dot: { background: '#E2F4EC', color: '#136A43' } });
-  if (showDeliver) moves.push({ t: 'خروج', where: outAccount?.title ?? '—', amt: `−${m2(ta)} ${toCur}`, sym: '−', dot: { background: '#FBE7E5', color: '#A3291D' } });
-  if (O) moves.push({ t: 'رصيد المكتب', where: `كشف ${O.name}`, amt: `${sign(offDelta) >= 0 ? '+' : '−'}${m2(abs(offDelta))} ${oc}`, sym: 'م', dot: { background: '#E6EEF7', color: '#1F3F66' } });
-  if (hasDebt) moves.push({ t: 'دين', where: `ملف ${custName}`, amt: `+${m2(finalAmt)} ${finalCur}`, sym: 'د', dot: { background: '#FDF0D5', color: '#7A5200' } });
-  if (repay) moves.push({ t: 'سداد', where: `ملف ${custName}`, amt: `−${m2(fa)} ${fromCur}`, sym: 'د', dot: { background: '#E2F4EC', color: '#136A43' } });
+  if (showRecv) moves.push({ t: 'دخول', where: inAccount?.title ?? '—', amt: `+${m2(fa)} ${fromCur}`, sym: '+', dot: { background: '#cbf2dc', color: '#0c6d37' } });
+  if (showDeliver) moves.push({ t: 'خروج', where: outAccount?.title ?? '—', amt: `−${m2(ta)} ${toCur}`, sym: '−', dot: { background: '#fccbda', color: '#b91e46' } });
+  if (O) moves.push({ t: 'رصيد المكتب', where: `كشف ${O.name}`, amt: `${sign(offDelta) >= 0 ? '+' : '−'}${m2(abs(offDelta))} ${oc}`, sym: 'م', dot: { background: '#d5effe', color: '#135482' } });
+  if (hasDebt) moves.push({ t: 'دين', where: `ملف ${custName}`, amt: `+${m2(finalAmt)} ${finalCur}`, sym: 'د', dot: { background: '#fcebcf', color: '#875a1f' } });
+  if (repay) moves.push({ t: 'سداد', where: `ملف ${custName}`, amt: `−${m2(fa)} ${fromCur}`, sym: 'د', dot: { background: '#cbf2dc', color: '#0c6d37' } });
   if (!repay && hasProfit) {
     moves.push({ t: 'ربح', where: 'للمعلومة فقط · لا يغيّر أي رصيد', amt: `+${m2(pv)} ${hasUsdt ? 'USDT' : 'USD'} · خارج رأس المال`, sym: '★', dot: { background: '#DDF5F2', color: '#0A5F56' } });
   }

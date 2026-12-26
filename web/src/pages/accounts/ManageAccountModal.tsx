@@ -10,6 +10,7 @@ import {
 } from '../../accountTypes';
 import { formatAmount } from '../../money';
 import { errorMessage, movementsText, type Account, type Provider } from './data';
+import { Cur } from '../../components/Cur';
 
 /** خصائص الحساب (القرار 27): ما لا يدعمه الحساب لا يظهر في الصفحة الخاصة بالميزة. */
 const PROPS: ['documents' | 'limits' | 'cards', string, string][] = [
@@ -137,10 +138,10 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-              <h2 style={{ margin: 0, fontSize: '22px', lineHeight: '32px', fontWeight: 700 }}>{title}</h2>
+              <h2 style={{ margin: 0, fontSize: 'var(--fs-stat)', lineHeight: 'normal', fontWeight: 600 }}>{title}</h2>
               <span className={STATUS_PILL[account.status]}>{STATUS_LABEL[account.status]}</span>
             </div>
-            <p className="cap" style={{ margin: '2px 0 0', fontSize: '13px' }}>
+            <p className="cap" style={{ margin: '2px 0 0', fontSize: 'var(--fs-body)' }}>
               {sectionOf(current.type).name} ·{' '}
               {account.movementsCount ? `عليه ${movementsText(account.movementsCount)}` : 'لا توجد عليه حركات مالية بعد'}
             </p>
@@ -161,7 +162,7 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
           <>
             <div className="f">
               <span>البنك / المنصة</span>
-              <span style={{ fontSize: '14px', fontWeight: 600, color: '#142B4A' }}>
+              <span style={{ fontSize: 'var(--fs-body)', fontWeight: 500, color: '#1e293b' }}>
                 {current.name} <span className="hint">🔒 الجهة لا تتغير بعد الإضافة</span>
               </span>
             </div>
@@ -185,7 +186,7 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
                   {account.currencies.map((c) => (
                     <span className="tot" key={c.id}>
                       <span className="code">{c.currency}</span>
-                      <b className="amt">{formatAmount(c.balance)}</b>
+                      <b className="amt"><Cur>{formatAmount(c.balance)}</Cur></b>
                     </span>
                   ))}
                 </div>
@@ -269,7 +270,7 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
             <div className="mgbox" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '10px' }}>
               <div className="mgt" style={{ flex: 'none' }}>
                 <b>حالة الحساب</b>
-                <span className="cap" style={{ fontSize: '13px' }}>
+                <span className="cap" style={{ fontSize: 'var(--fs-body)' }}>
                   الحالة الحالية: {STATUS_LABEL[account.status]} {account.statusSince ? `منذ ${account.statusSince}` : ''} ·{' '}
                   {off
                     ? 'لا يظهر هذا الحساب في الحوالات والنقل الداخلي الجديد · رصيده وحركاته ظاهرة في الكشف والتقارير'
@@ -299,7 +300,7 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
             </div>
 
             {nextStatus ? (
-              <div className="mgcf" style={{ background: '#FDF0D5', color: '#7A5200' }}>
+              <div className="mgcf" style={{ background: '#fcebcf', color: '#875a1f' }}>
                 <b>تغيير حالة «{title}» إلى «{STATUS_LABEL[nextStatus]}»؟</b>
                 <span>
                   {nextStatus !== 'ACTIVE'
@@ -317,15 +318,15 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
               <>
                 <div className="mgbox" style={{ borderColor: '#F3D3CF', background: '#FFF8F7' }}>
                   <div className="mgt">
-                    <b style={{ color: '#A3291D' }}>حذف الحساب</b>
-                    <span className="cap" style={{ fontSize: '13px' }}>
+                    <b style={{ color: '#b91e46' }}>حذف الحساب</b>
+                    <span className="cap" style={{ fontSize: 'var(--fs-body)' }}>
                       لم تُسجَّل على هذا الحساب أي حركة مالية، لذلك يمكن حذفه نهائياً.
                     </span>
                   </div>
                   <button
                     className="btn"
                     type="button"
-                    style={{ color: '#A3291D' }}
+                    style={{ color: '#b91e46' }}
                     onClick={() => {
                       setConfirmDelete(true);
                       setNextStatus(null);
@@ -335,7 +336,7 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
                   </button>
                 </div>
                 {confirmDelete ? (
-                  <div className="mgcf" style={{ background: '#FBE7E5', color: '#A3291D' }}>
+                  <div className="mgcf" style={{ background: '#fccbda', color: '#b91e46' }}>
                     <b>حذف «{title}» نهائياً؟</b>
                     <span>يُحذف الحساب من النظام ومن صفحة المنصة، ولا يمكن استرجاعه.</span>
                     <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
@@ -348,7 +349,7 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
             ) : null}
 
             {account.hasMovements ? (
-              <p className="cap" style={{ margin: 0, fontSize: '13px' }}>
+              <p className="cap" style={{ margin: 0, fontSize: 'var(--fs-body)' }}>
                 لا يمكن حذف هذا الحساب لأن عليه {movementsText(account.movementsCount)}. يمكن تغيير حالته إلى «مغلق» بدلاً من الحذف.
               </p>
             ) : null}

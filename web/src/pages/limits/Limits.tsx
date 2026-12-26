@@ -81,7 +81,7 @@ export function Limits() {
       const cl = levelOf(l, a.threshold);
       return {
         has: true, none: false, noneTxt: '',
-        left: m0(Math.max(0, Number(l.max) - Number(l.used))), max: m0(l.max), leftStyle: { color: ['#142B4A', '#7A5200', '#A3291D'][cl] },
+        left: m0(Math.max(0, Number(l.max) - Number(l.used))), max: m0(l.max), leftStyle: { color: ['#273c75', '#875a1f', '#b91e46'][cl] },
         bar: { height: '100%', borderRadius: '999px', width: `${Math.min(100, pc).toFixed(1)}%`, background: ['#16B8A6', '#F2B84B', '#D9534A'][cl] },
         dir: inPeriod.length > 1 ? KN[l.direction] : '',
         approx: l.approximate, unpriced: l.unpriced.length ? `بدون ${l.unpriced.join(' و')}: لا يوجد سعر` : '',

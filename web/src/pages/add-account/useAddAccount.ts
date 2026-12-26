@@ -57,7 +57,7 @@ const SHORT: Partial<Record<SectionId, string>> = { curs: 'عملات', ident: '
 const LEVEL: Record<string, [string, string]> = {
   core: ['أساسي', 'pill info'], opt: ['اختياري', 'pill neutral'], na: ['لا ينطبق', 'pill neutral'], soon: ['قريباً', 'pill neutral'],
 };
-const CUSTOM_AVATAR = { background: '#fff', color: '#142B4A', border: '1px dashed #9FB0C6' };
+const CUSTOM_AVATAR = { background: '#fff', color: '#1e293b', border: '1px dashed #71717a' };
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
 const showDate = (iso: string) => (iso ? iso.split('-').reverse().join('/') : '');

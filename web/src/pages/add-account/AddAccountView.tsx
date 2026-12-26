@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
+import { Cur } from '../../components/Cur';
 
 /**
  * عرض نموذج «إضافة حساب جديد». الهيكل والأصناف والنصوص منقولة من لوحة AddAccount.dc.html،
@@ -12,8 +13,8 @@ export function AddAccountView({ vm }: { vm: any }) {
 <main className="main pg-addacc">
   <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '16px', justifyContent: 'space-between' }}>
     <div>
-      <Link to="/accounts" className="cap" style={{ textDecoration: 'none', fontWeight: '600' }}>الحسابات والخزائن ›</Link>
-      <h1 style={{ margin: '2px 0 0', fontSize: '32px', lineHeight: '44px', fontWeight: '700' }}>إضافة حساب جديد</h1>
+      <Link to="/accounts" className="cap" style={{ textDecoration: 'none', fontWeight: '500' }}>الحسابات والخزائن ›</Link>
+      <h1 style={{ margin: '2px 0 0', fontSize: 'var(--fs-page)', lineHeight: 'normal', fontWeight: '600' }}>إضافة حساب جديد</h1>
       <p className="sub" style={{ margin: '4px 0 0' }}>{headSub}</p>
     </div>
     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -54,22 +55,22 @@ export function AddAccountView({ vm }: { vm: any }) {
     <aside className="cols" aria-label="قالب الجهة المختارة">
       {hasProv && (<>
       <div className="card panel">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}><span className="pav" style={pv.av}>{pv.ini}</span><div style={{ display: 'flex', flexDirection: 'column' }}><b style={{ fontSize: '18px', lineHeight: '26px' }}>{pv.name}</b><span className="cap">{pv.sub}</span></div></div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}><span className="pav" style={pv.av}>{pv.ini}</span><div style={{ display: 'flex', flexDirection: 'column' }}><b style={{ fontSize: 'var(--fs-section)', lineHeight: 'normal' }}>{pv.name}</b><span className="cap">{pv.sub}</span></div></div>
         {isCustom && (<>
           <div className="fw"><div className="flab"><span>اسم الجهة</span><b className="rq" aria-hidden="true">*</b></div><input className="inp" type="text" value={customName} onChange={onCustomName} placeholder="مثال: Payoneer" aria-label="اسم الجهة" /></div>
-          <div className="cap" style={{ fontSize: '13px' }}>تُضاف تحت: <b style={{ color: '#142B4A' }}>{customGroup}</b></div>
+          <div className="cap" style={{ fontSize: 'var(--fs-body)' }}>تُضاف تحت: <b style={{ color: '#1e293b' }}>{customGroup}</b></div>
           <div className="fw"><div className="flab"><span>قالب الحقول</span></div><div className="chips" role="group" aria-label="أقرب نوع">{baseChips.map((c: any, c_i: number) => (<Fragment key={c_i}><button type="button" className={c.cls} aria-pressed={c.pressed} onClick={c.go}>{c.label}</button></Fragment>))}</div><span className="hint">تأخذ الجهة الجديدة أقسام هذا القالب وحقوله، وبعدها تُضاف حساباتها من نفس المكان.</span></div>
         </>)}
         <div className="tdiv" aria-hidden="true"></div>
         <div className="tpk"><h4>رح تعبّي</h4>{tplCore.map((t: any, t_i: number) => (<Fragment key={t_i}><div className="tstep"><i aria-hidden="true">{t.n}</i><span>{t.label}</span></div></Fragment>))}</div>
         {hasTplOpt && (<><div className="tpk"><h4>اختياري</h4><div className="chips">{tplOpt.map((t: any, t_i: number) => (<Fragment key={t_i}><span className="tchip opt">{t.label}</span></Fragment>))}</div></div></>)}
-        {hasTplNa && (<><div className="tpk"><h4>{tplNaTitle}</h4><div className="chips">{tplNa.map((t: any, t_i: number) => (<Fragment key={t_i}><span className="tchip na">{t.label}{t.plus && (<> <b aria-hidden="true">+</b></>)}</span></Fragment>))}</div>{hasTplPlus && (<><span className="cap"><b style={{ color: '#0E7C70' }}>+</b> يمكن تفعيله لحساب واحد عند الحاجة</span></>)}</div></>)}
+        {hasTplNa && (<><div className="tpk"><h4>{tplNaTitle}</h4><div className="chips">{tplNa.map((t: any, t_i: number) => (<Fragment key={t_i}><span className="tchip na">{t.label}{t.plus && (<> <b aria-hidden="true">+</b></>)}</span></Fragment>))}</div>{hasTplPlus && (<><span className="cap"><b style={{ color: '#273c75' }}>+</b> يمكن تفعيله لحساب واحد عند الحاجة</span></>)}</div></>)}
         <div className="tdiv" aria-hidden="true"></div>
         <button type="button" className="btn pri" onClick={toS2}>متابعة إلى البيانات ←</button>
       </div>
       </>)}
       {noProv && (<>
-      <div className="card empty"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9FB0C6" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2M6 6V4h12v2"/></svg><b style={{ color: '#142B4A' }}>اختر الجهة أولاً</b><span>تظهر هنا الأقسام المناسبة لها: الأساسي منها والاختياري وما لا ينطبق.</span></div>
+      <div className="card empty"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#71717a" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2M6 6V4h12v2"/></svg><b style={{ color: '#1e293b' }}>اختر الجهة أولاً</b><span>تظهر هنا الأقسام المناسبة لها: الأساسي منها والاختياري وما لا ينطبق.</span></div>
       </>)}
     </aside>
   </div>
@@ -79,7 +80,7 @@ export function AddAccountView({ vm }: { vm: any }) {
   {isS2 && (<>
   <div className="card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', padding: '12px 16px' }}>
     <span className="pav" style={pv.av}>{pv.ini}</span>
-    <div style={{ display: 'flex', flexDirection: 'column', minWidth: '0' }}><b style={{ fontSize: '16px' }}>{pv.name}</b><span className="cap">{pv.catName}</span></div>
+    <div style={{ display: 'flex', flexDirection: 'column', minWidth: '0' }}><b style={{ fontSize: 'var(--fs-section)' }}>{pv.name}</b><span className="cap">{pv.catName}</span></div>
     <button type="button" className="btn ghost mb" onClick={toS1}>تغيير الجهة</button>
   </div>
 
@@ -92,7 +93,7 @@ export function AddAccountView({ vm }: { vm: any }) {
 
     <section className="card scard" aria-label={S.title}>
       <div className="sh">
-        <div style={{ flex: '1', minWidth: '240px' }}><h2>{S.title}</h2><div className="cap" style={{ fontSize: '13px' }}>{S.desc}</div></div>
+        <div style={{ flex: '1', minWidth: '240px' }}><h2>{S.title}</h2><div className="cap" style={{ fontSize: 'var(--fs-body)' }}>{S.desc}</div></div>
         <span className={S.pill}>{S.lvl}</span>
       </div>
 
@@ -136,7 +137,7 @@ export function AddAccountView({ vm }: { vm: any }) {
         {curFixed && (<><div className="note lockn">{curFixedNote}</div></>)}
         {curRows.map((r: any, r_i: number) => (<Fragment key={r_i}>
           <div className="crow">
-            <div style={{ display: 'flex', flexDirection: 'column' }}><b className="en" style={{ fontSize: '16px' }}>{r.cur}</b><span className="cap">{r.name}</span></div>
+            <div style={{ display: 'flex', flexDirection: 'column' }}><b className="en" style={{ fontSize: 'var(--fs-section)' }}>{r.cur}</b><span className="cap">{r.name}</span></div>
             <div className="fw"><div className="flab"><span>الرصيد الافتتاحي</span></div><input className="inp en" type="text" value={r.val} onChange={r.on} placeholder="0.00" aria-label={r.aria} />{r.hasErr && (<><span className="ferr">{r.err}</span></>)}</div>
             <div className="fw"><div className="flab"><span>بتاريخ</span></div><input className="inp" type="date" value={r.date} onChange={r.onDate} aria-label="تاريخ الرصيد الافتتاحي" /></div>
           </div>
@@ -169,18 +170,18 @@ export function AddAccountView({ vm }: { vm: any }) {
             {unkLimMsg && (<><div className="note sec2">الليميت غير معروف بعد. يُحفظ الحساب، ويظهر في كرت الليميت «غير معرّف»، ويمكن تحديده لاحقاً من «حدود الحسابات».</div></>)}
           </div>
           <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <span className="cap" style={{ fontWeight: '600' }}>هكذا سيظهر كرت الليميت</span>
+            <span className="cap" style={{ fontWeight: '500' }}>هكذا سيظهر كرت الليميت</span>
             <div className="lc" style={lc.border} aria-label="معاينة كرت الليميت">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
-                <div><b style={{ fontSize: '16px', lineHeight: '24px' }}>{lc.name}</b><div style={{ display: 'flex', gap: '6px', marginTop: '4px' }}><span className="pill teal">{lc.type}</span></div></div>
+                <div><b style={{ fontSize: 'var(--fs-section)', lineHeight: 'normal' }}>{lc.name}</b><div style={{ display: 'flex', gap: '6px', marginTop: '4px' }}><span className="pill teal">{lc.type}</span></div></div>
                 <span className={lc.statePill}>{lc.state}</span>
               </div>
-              {lc.none && (<><div style={{ background: '#F5F7FA', borderRadius: '12px', padding: '12px 14px', fontSize: '13px', color: '#3A4A60', textAlign: 'center' }}>{lc.noneText}</div></>)}
+              {lc.none && (<><div style={{ background: '#f9f9f9', borderRadius: '12px', padding: '12px 14px', fontSize: 'var(--fs-body)', color: '#3f3f46', textAlign: 'center' }}>{lc.noneText}</div></>)}
               {lc.lims.map((l: any, l_i: number) => (<Fragment key={l_i}>
                 <div className="lm">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}><span><b>{l.title}</b> <span className="cap">· {l.reset}</span></span><span className="amt" style={{ color: '#136A43', fontWeight: '600' }}>0%</span></div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-body)' }}><span><b>{l.title}</b> <span className="cap">· {l.reset}</span></span><span className="amt" style={{ color: '#0c6d37', fontWeight: '500' }}>0%</span></div>
                   <div className="lbar"><span style={{ width: '0%', background: '#16B8A6' }}></span><i style={l.mark}></i></div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#4A5A70' }}><span className="amt">{l.usedTxt}</span><span>{l.leftTxt}</span></div>{l.hasEff && (<><span className="cap" style={{ color: '#7A5200', fontWeight: '600' }}>{l.eff}</span></>)}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-help)', color: '#52525b' }}><span className="amt">{l.usedTxt}</span><span>{l.leftTxt}</span></div>{l.hasEff && (<><span className="cap" style={{ color: '#875a1f', fontWeight: '500' }}>{l.eff}</span></>)}
                 </div>
               </Fragment>))}
             </div>
@@ -253,7 +254,7 @@ export function AddAccountView({ vm }: { vm: any }) {
   {saved && (<>
     <div className="card svdone">
       <span className="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-      <h2 style={{ margin: '0', fontSize: '22px' }}>أُضيف «{P.title}»</h2>
+      <h2 style={{ margin: '0', fontSize: 'var(--fs-stat)' }}>أُضيف «{P.title}»</h2>
       <p className="sub" style={{ margin: '0', maxWidth: '560px' }}>{savedLine}</p>
       <span className="cap">سجل التدقيق: {auditLine}</span>
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '6px' }}><Link className="btn pri" to={pageHref}>{pageLabel}</Link><button type="button" className="btn" onClick={restart}>إضافة حساب آخر</button></div>
@@ -266,40 +267,40 @@ export function AddAccountView({ vm }: { vm: any }) {
       <article className="card prof" aria-label="معاينة صفحة الحساب">
         <div className="profh">
           <span className="pav" style={pv.av}>{pv.ini}</span>
-          <div style={{ flex: '1', minWidth: '200px', display: 'flex', flexDirection: 'column' }}><b style={{ fontSize: '20px', lineHeight: '30px' }}>{P.title}</b><span style={{ fontSize: '13px', color: '#B8C4D4' }}>{P.sub}</span></div>
+          <div style={{ flex: '1', minWidth: '200px', display: 'flex', flexDirection: 'column' }}><b style={{ fontSize: 'var(--fs-section)', lineHeight: 'normal' }}>{P.title}</b><span style={{ fontSize: 'var(--fs-body)', color: '#52525b' }}>{P.sub}</span></div>
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}><span className={P.stPill}>{P.status}</span>{P.hasDocBadge && (<><span className={P.docPill}>{P.docBadge}</span></>)}</div>
         </div>
         <div className="pblk" style={{ borderTop: '0' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}><h3>بيانات الحساب</h3><button type="button" className={copyAllCls} onClick={copyAll}>{copyAllTxt}</button></div>
           <div className="pfs">{P.fields.map((f: any, f_i: number) => (<Fragment key={f_i}><div className="pf"><span className="pfl">{f.label}</span><div className="pfv"><b className={f.vcls}>{f.val}</b>{f.share && (<><button type="button" className={f.bcls} onClick={f.copy} aria-label={f.aria}>{f.btn}</button></>)}</div></div></Fragment>))}</div>
         </div>
-        <div className="pblk"><h3>الأرصدة</h3><div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>{P.curs.map((c: any, c_i: number) => (<Fragment key={c_i}><div className="ctab"><span className="cap" style={{ fontWeight: '600' }}>رصيد {c.cur}</span><b className="amt" style={{ fontSize: '20px', lineHeight: '28px' }}>{c.bal}</b><span className="cap">افتتاحي بتاريخ <span className="amt">{c.date}</span></span></div></Fragment>))}</div></div>
+        <div className="pblk"><h3>الأرصدة</h3><div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>{P.curs.map((c: any, c_i: number) => (<Fragment key={c_i}><div className="ctab"><span className="cap" style={{ fontWeight: '500' }}>رصيد {c.cur}</span><b className="amt" style={{ fontSize: 'var(--fs-section)', lineHeight: 'normal' }}><Cur>{c.bal}</Cur></b><span className="cap">افتتاحي بتاريخ <span className="amt">{c.date}</span></span></div></Fragment>))}</div></div>
         {P.showLim && (<><div className="pblk"><h3>الليميت</h3><div style={{ maxWidth: '420px' }}>
           <div className="lc" style={lc.border}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}><b style={{ fontSize: '16px', lineHeight: '24px' }}>{lc.name}</b><span className={lc.statePill}>{lc.state}</span></div>
-            {lc.none && (<><div style={{ background: '#F5F7FA', borderRadius: '12px', padding: '12px 14px', fontSize: '13px', color: '#3A4A60', textAlign: 'center' }}>{lc.noneText}</div></>)}
-            {lc.lims.map((l: any, l_i: number) => (<Fragment key={l_i}><div className="lm"><div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}><span><b>{l.title}</b> <span className="cap">· {l.reset}</span></span><span className="amt" style={{ color: '#136A43', fontWeight: '600' }}>0%</span></div><div className="lbar"><span style={{ width: '0%', background: '#16B8A6' }}></span><i style={l.mark}></i></div><div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#4A5A70' }}><span className="amt">{l.usedTxt}</span><span>{l.leftTxt}</span></div>{l.hasEff && (<><span className="cap" style={{ color: '#7A5200', fontWeight: '600' }}>{l.eff}</span></>)}</div></Fragment>))}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}><b style={{ fontSize: 'var(--fs-section)', lineHeight: 'normal' }}>{lc.name}</b><span className={lc.statePill}>{lc.state}</span></div>
+            {lc.none && (<><div style={{ background: '#f9f9f9', borderRadius: '12px', padding: '12px 14px', fontSize: 'var(--fs-body)', color: '#3f3f46', textAlign: 'center' }}>{lc.noneText}</div></>)}
+            {lc.lims.map((l: any, l_i: number) => (<Fragment key={l_i}><div className="lm"><div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-body)' }}><span><b>{l.title}</b> <span className="cap">· {l.reset}</span></span><span className="amt" style={{ color: '#0c6d37', fontWeight: '500' }}>0%</span></div><div className="lbar"><span style={{ width: '0%', background: '#16B8A6' }}></span><i style={l.mark}></i></div><div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-help)', color: '#52525b' }}><span className="amt">{l.usedTxt}</span><span>{l.leftTxt}</span></div>{l.hasEff && (<><span className="cap" style={{ color: '#875a1f', fontWeight: '500' }}>{l.eff}</span></>)}</div></Fragment>))}
           </div></div></div></>)}
         {P.showDocs && (<><div className="pblk"><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}><h3>التوثيق</h3><span className="cap">يظهر كاملاً في تبويب «الوثائق والملاحظات»</span></div><div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>{P.docs.map((d: any, d_i: number) => (<Fragment key={d_i}><div className="li"><span style={{ flex: '1' }}>{d.label}</span><span className={d.stPill}>{d.st}</span></div></Fragment>))}</div></div></>)}
         {P.showCards && (<><div className="pblk"><h3>البطاقات</h3><div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>{P.cards.map((c: any, c_i: number) => (<Fragment key={c_i}><div className="li"><b className="en">{c.title}</b><span className="cap">{c.meta}</span><span className={c.stPill} style={{ marginInlineStart: 'auto' }}>{c.status}</span></div></Fragment>))}</div></div></>)}
         {P.showLinks && (<><div className="pblk"><h3>الحساب مربوط مع</h3><div className="chips">{P.links.map((l: any, l_i: number) => (<Fragment key={l_i}><span className="pill info">{l.name}</span></Fragment>))}</div></div></>)}
-        {P.showOps && (<><div className="pblk"><h3>التشغيل</h3><div className="pfs">{P.ops.map((f: any, f_i: number) => (<Fragment key={f_i}><div className="pf"><span className="pfl">{f.label}</span><b style={{ fontSize: '14px' }}>{f.val}</b></div></Fragment>))}</div></div></>)}
+        {P.showOps && (<><div className="pblk"><h3>التشغيل</h3><div className="pfs">{P.ops.map((f: any, f_i: number) => (<Fragment key={f_i}><div className="pf"><span className="pfl">{f.label}</span><b style={{ fontSize: 'var(--fs-body)' }}>{f.val}</b></div></Fragment>))}</div></div></>)}
       </article>
     </div>
 
     <aside className="cols" aria-label="قبل الحفظ">
       <div className="card panel">
-        <b style={{ fontSize: '16px' }}>قبل الحفظ</b>
+        <b style={{ fontSize: 'var(--fs-section)' }}>قبل الحفظ</b>
         {hasIssues && (<>
-          <span className="cap" style={{ fontSize: '13px' }}>{issuesHead}</span>
+          <span className="cap" style={{ fontSize: 'var(--fs-body)' }}>{issuesHead}</span>
           {issues.map((i: any, i_i: number) => (<Fragment key={i_i}><div className="iss"><span><b>{i.sec}:</b> {i.label}</span><button type="button" className="go" onClick={i.go}>اذهب ←</button></div></Fragment>))}
         </>)}
         {noIssues && (<><div className="note lockn">كل الحقول المطلوبة مكتملة.</div></>)}
         {hasWarns && (<>
-          <span className="cap" style={{ fontSize: '13px', fontWeight: '600' }}>تنبيهات لا تمنع الحفظ</span>
-          {warns.map((w: any, w_i: number) => (<Fragment key={w_i}><div className="li" style={{ fontSize: '13px' }}>{w.t}</div></Fragment>))}
+          <span className="cap" style={{ fontSize: 'var(--fs-body)', fontWeight: '500' }}>تنبيهات لا تمنع الحفظ</span>
+          {warns.map((w: any, w_i: number) => (<Fragment key={w_i}><div className="li" style={{ fontSize: 'var(--fs-body)' }}>{w.t}</div></Fragment>))}
         </>)}
-        <div className="li" style={{ fontSize: '13px', flexDirection: 'column', alignItems: 'flex-start', gap: '2px' }}><b>سيظهر الحساب في</b><span>{appearsIn}</span></div>
+        <div className="li" style={{ fontSize: 'var(--fs-body)', flexDirection: 'column', alignItems: 'flex-start', gap: '2px' }}><b>سيظهر الحساب في</b><span>{appearsIn}</span></div>
         <button type="button" className="btn pri" onClick={save} disabled={busy}>حفظ الحساب</button>
         <button type="button" className="btn" onClick={backEdit}>→ رجوع للتعديل</button>
       </div>
@@ -311,7 +312,7 @@ export function AddAccountView({ vm }: { vm: any }) {
   {isPM && (<>
   <div className="pmov" role="dialog" aria-modal="true" aria-label="إضافة جهة">
     <div className="pmd">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}><div><h2>إضافة جهة</h2><span className="cap" style={{ fontSize: '13px' }}>البيانات المشتركة بين كل حسابات هذه الجهة. تُعبّأ مرة واحدة، وبعدها تُضاف الحسابات تحتها.</span></div><button type="button" className="btn mb" onClick={pmClose} aria-label="إغلاق">×</button></div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}><div><h2>إضافة جهة</h2><span className="cap" style={{ fontSize: 'var(--fs-body)' }}>البيانات المشتركة بين كل حسابات هذه الجهة. تُعبّأ مرة واحدة، وبعدها تُضاف الحسابات تحتها.</span></div><button type="button" className="btn mb" onClick={pmClose} aria-label="إغلاق">×</button></div>
       <div className="fw"><div className="flab"><span>اسم الجهة</span><b className="rq" aria-hidden="true">*</b></div><input className="inp" type="text" value={pm.name} onChange={pmName} placeholder="مثال: بنك القدس" aria-label="اسم الجهة" /></div>
       <div className="fw"><div className="flab"><span>المجموعة</span></div><div className="chips" role="group" aria-label="المجموعة">{pmCats.map((c: any, c_i: number) => (<Fragment key={c_i}><button type="button" className={c.cls} aria-pressed={c.pressed} onClick={c.go}>{c.label}</button></Fragment>))}</div></div>
       {pmNoCurs && (<div className="note">أرصدة تطبيقات البطاقات للمتابعة فقط، ولا تدخل في أي خزنة.</div>)}

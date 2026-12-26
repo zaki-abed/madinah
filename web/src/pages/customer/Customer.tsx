@@ -8,6 +8,8 @@ import { errorMessage } from '../accounts/data';
 import { Statement } from './Statement';
 import { UnifyDialog } from './UnifyDialog';
 import { ageStr, CURRENCY_NAMES, CustomerDialog, daysBetween, DEBT_CURRENCIES, fmtD, sortedDebts, type Customer as CustomerData } from '../customers/shared';
+import { Cur } from '../../components/Cur';
+import { Avatar } from '../../components/Avatar';
 
 // «ملف الزبون» (لوحة Customer.dc.html): العنوان، أرصدة الدين، بطاقة «بيانات الزبون» مع «تعديل»، وكشف الحساب.
 // «إيقاف» و«حذف» بالقاعدة العامة (قرار 01/12/2026). «توحيد بالدولار» يجمع ديون العملات الأخرى في دين واحد بالدولار.
@@ -49,7 +51,7 @@ export function Customer() {
     return (
       <div className="pg-customer" style={{ display: 'contents' }}>
         <main className="main">
-          <nav aria-label="مسار التنقل" className="cap" style={{ fontSize: '13px' }}><Link to="/clients" style={{ textDecoration: 'none', fontWeight: '600' }}>الزبائن</Link></nav>
+          <nav aria-label="مسار التنقل" className="cap" style={{ fontSize: 'var(--fs-body)' }}><Link to="/clients" style={{ textDecoration: 'none', fontWeight: '500' }}>الزبائن</Link></nav>
           {pageErr && (<div className="err" role="alert">{pageErr}</div>)}
         </main>
       </div>
@@ -109,8 +111,8 @@ export function Customer() {
 <main className="main">
 <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '16px', justifyContent: 'space-between' }}>
  <div>
-  <nav aria-label="مسار التنقل" className="cap" style={{ fontSize: '13px', marginBottom: '6px' }}><Link to="/clients" style={{ textDecoration: 'none', fontWeight: '600' }}>الزبائن</Link> <span aria-hidden="true">‹</span> <span>{name}</span></nav>
-  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}><h1 style={{ margin: '0', fontSize: '30px', lineHeight: '42px', fontWeight: '700' }}>{name}</h1>{!customer.active && (<span className="pill neutral">موقوف</span>)}<span className={ageCls}><i className="dot"></i>{ageText}</span></div>
+  <nav aria-label="مسار التنقل" className="cap" style={{ fontSize: 'var(--fs-body)', marginBottom: '6px' }}><Link to="/clients" style={{ textDecoration: 'none', fontWeight: '500' }}>الزبائن</Link> <span aria-hidden="true">‹</span> <span>{name}</span></nav>
+  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}><Avatar name={name} size={44} /><h1 style={{ margin: '0', fontSize: 'var(--fs-page)', lineHeight: 'normal', fontWeight: '600' }}>{name}</h1>{!customer.active && (<span className="pill neutral">موقوف</span>)}<span className={ageCls}><i className="dot"></i>{ageText}</span></div>
  </div>
  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
   {customer.active && (<button className="btn" type="button" disabled={!canUnify} title={canUnify ? undefined : 'لا يوجد دين بالشيكل أو الدينار أو اليورو لتوحيده'} onClick={() => { setUnifying(true); setFlash(''); }}>توحيد بالدولار</button>)}
@@ -126,14 +128,14 @@ export function Customer() {
 {cards.length > 0 && (
 <section className="card sts" aria-label="رصيد الدين بكل عملة">
  {cards.map((b) => (
-    <div className="st" style={{ ['--c' as string]: b.open ? '#D9826F' : '#16B8A6' }} key={b.currency}><span className="cap"><i className="dot"></i>عليه · <span className="en">{b.currency}</span> <span style={{ opacity: '.8' }}>({CURRENCY_NAMES[b.currency]})</span></span><b className="amt" style={b.open ? undefined : { color: '#136A43' }}>{formatAmount(b.amount)}</b><span className="cap">{b.oldest ? `أقدم دين: ${ageStr(b.oldest, today)}` : 'مسدَّد بالكامل'}{b.count && (<> · {b.count}</>)}{b.opening && (<> · دين افتتاحي بتاريخ <span className="amt">{fmtD(b.opening)}</span></>)}</span></div>
+    <div className="st" style={{ ['--c' as string]: b.open ? '#D9826F' : '#16B8A6' }} key={b.currency}><span className="cap"><i className="dot"></i>عليه · <span className="en">{b.currency}</span> <span style={{ opacity: '.8' }}>({CURRENCY_NAMES[b.currency]})</span></span><b className="amt" style={b.open ? undefined : { color: '#0c6d37' }}><Cur>{formatAmount(b.amount)}</Cur></b><span className="cap">{b.oldest ? `أقدم دين: ${ageStr(b.oldest, today)}` : 'مسدَّد بالكامل'}{b.count && (<> · {b.count}</>)}{b.opening && (<> · دين افتتاحي بتاريخ <span className="amt">{fmtD(b.opening)}</span></>)}</span></div>
  ))}
 </section>
 )}
-<p className="cap" style={{ margin: cards.length ? '-12px 0 0' : '0' }}>كل عملة دين مستقل ولا تُجمع العملات. الدين بالجنيه المصري يُسجَّل بالدولار. لجمع الديون في رقم واحد استخدم «توحيد بالدولار». تسديد دفعات الديون يتم من صفحة <Link to="/transfers" style={{ fontWeight: '600', textDecoration: 'none' }}>الحوالات</Link>، باختيار «سداد دين» في نموذج الحوالة.</p>
+<p className="cap" style={{ margin: cards.length ? '-12px 0 0' : '0' }}>كل عملة دين مستقل ولا تُجمع العملات. الدين بالجنيه المصري يُسجَّل بالدولار. لجمع الديون في رقم واحد استخدم «توحيد بالدولار». تسديد دفعات الديون يتم من صفحة <Link to="/transfers" style={{ fontWeight: '500', textDecoration: 'none' }}>الحوالات</Link>، باختيار «سداد دين» في نموذج الحوالة.</p>
 
 <section className="card" style={{ overflow: 'hidden' }} aria-label="بيانات الزبون">
- <div className="tb"><h2 style={{ margin: '0', fontSize: '16px', lineHeight: '26px', fontWeight: '700' }}>بيانات الزبون</h2><div style={{ display: 'flex', gap: '6px' }}><button className="tb-b" type="button" onClick={() => { setEditing(true); setFlash(''); }}>تعديل</button></div></div>
+ <div className="tb"><h2 style={{ margin: '0', fontSize: 'var(--fs-section)', lineHeight: 'normal', fontWeight: '600' }}>بيانات الزبون</h2><div style={{ display: 'flex', gap: '6px' }}><button className="tb-b" type="button" onClick={() => { setEditing(true); setFlash(''); }}>تعديل</button></div></div>
  <dl className="cdata">
   <div><dt>الاسم</dt><dd>{name}</dd></div>
   <div><dt>رقم الجوال / واتساب</dt><dd><span className="en">{customer.phone}</span></dd></div>
@@ -174,8 +176,8 @@ export function Customer() {
 
 {confirmText && (
 <div className="ov" role="dialog" aria-modal="true" aria-label={confirmText[0]}><div className="modal" style={{ maxWidth: '480px' }}>
- <div className="mh"><h2 style={{ margin: '0', fontSize: '22px', lineHeight: '32px', fontWeight: '700' }}>{confirmText[0]}</h2><button className="x" type="button" aria-label="إغلاق" onClick={() => setC(null)}>×</button></div>
- <p style={{ margin: '0', fontSize: '14px' }}>{confirmText[1]}</p>
+ <div className="mh"><h2 style={{ margin: '0', fontSize: 'var(--fs-stat)', lineHeight: 'normal', fontWeight: '600' }}>{confirmText[0]}</h2><button className="x" type="button" aria-label="إغلاق" onClick={() => setC(null)}>×</button></div>
+ <p style={{ margin: '0', fontSize: 'var(--fs-body)' }}>{confirmText[1]}</p>
  <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={() => setC(null)}>تراجع</button><button className={confirmText[3]} type="button" onClick={confirm} disabled={busy}>{confirmText[2]}</button></div>
 </div></div>
 )}

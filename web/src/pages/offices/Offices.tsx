@@ -175,7 +175,7 @@ export function Offices() {
       phoneShown: showPhone, phoneHidden: !showPhone, phoneAria: showPhone ? 'إخفاء الرقم' : 'إظهار الرقم',
       balAbs: `${fmt(O.balance)} ${O.currency}`,
       balHint: sign(O.balance) > 0 ? 'له · مستحق للمكتب' : sign(O.balance) < 0 ? 'عليه · مستحق لنا' : 'لا يوجد رصيد',
-      balCss: sign(O.balance) > 0 ? { '--c': '#16B8A6', '--t': '#136A43' } : sign(O.balance) < 0 ? { '--c': '#D2493A', '--t': '#A3291D' } : { '--c': '#9FB0C6', '--t': '#142B4A' },
+      balCss: sign(O.balance) > 0 ? { '--c': '#16B8A6', '--t': '#0c6d37' } : sign(O.balance) < 0 ? { '--c': '#D2493A', '--t': '#b91e46' } : { '--c': '#71717a', '--t': '#273c75' },
       inM: `${fmt(sumAmounts(ofMonth('in').map((t) => t.amount)))} ${O.currency}`, outM: `${fmt(sumAmounts(ofMonth('out').map((t) => t.amount)))} ${O.currency}`,
       inN: count(ofMonth('in').length), outN: count(ofMonth('out').length),
       pct: `${O.pct}%`, pctSince: fd(rates.filter((r) => r.from <= today).pop()?.from ?? rates[0]?.from ?? ''),

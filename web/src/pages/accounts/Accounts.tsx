@@ -15,6 +15,7 @@ import { formatAmount, sumAmounts } from '../../money';
 import '../../styles/accounts.css';
 import { ManageAccountModal } from './ManageAccountModal';
 import { useAccounts, type Account, type Provider } from './data';
+import { Cur } from '../../components/Cur';
 
 const CURRENCY_ORDER = ['USD', 'ILS', 'JOD', 'EGP', 'EUR', 'USDT'];
 const HIDDEN = '••••••';
@@ -80,7 +81,7 @@ export function Accounts() {
     <main className="main pg-accounts">
       <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px', justifyContent: 'space-between' }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: '32px', lineHeight: '44px', fontWeight: 700 }}>الحسابات والخزائن</h1>
+          <h1 style={{ margin: 0, fontSize: 'var(--fs-page)', lineHeight: 'normal', fontWeight: 600 }}>الحسابات والخزائن</h1>
           <p className="sub" style={{ margin: '4px 0 0' }}>
             المكان الوحيد لإضافة الحسابات وتعديلها وتغيير حالتها · صفحات المنصات (PayPal وغيرها) تعرض نفس الحسابات ونفس الأرصدة · لا يوجد كاش في النظام
           </p>
@@ -163,8 +164,8 @@ export function Accounts() {
                   </svg>
                 </span>
                 <span style={{ flex: 1, minWidth: '200px', display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: '20px', lineHeight: '30px', fontWeight: 700 }}>{section.name}</span>
-                  <span className="cap" style={{ fontSize: '13px' }}>
+                  <span style={{ fontSize: 'var(--fs-section)', lineHeight: 'normal', fontWeight: 600 }}>{section.name}</span>
+                  <span className="cap" style={{ fontSize: 'var(--fs-body)' }}>
                     {section.sub} · {countWord(sectionProviders.length, section.providersWord)} · {accountsCount(list.length)}
                   </span>
                 </span>
@@ -183,7 +184,7 @@ export function Accounts() {
                         <div className="provh">
                           <span className="pav" aria-hidden="true">{providerInitial(provider.name)}</span>
                           <div style={{ flex: 1, minWidth: 0 }}>
-                            <b style={{ fontSize: '17px', lineHeight: '24px' }}>{provider.name}</b>
+                            <b style={{ fontSize: 'var(--fs-section)', lineHeight: 'normal' }}>{provider.name}</b>
                             <div className="cap">
                               {accountsCount(own.length)}
                               {inactive ? ` · ${inactive === 1 ? 'واحد غير نشط' : `${inactive} غير نشطة`}` : ''}
@@ -194,7 +195,7 @@ export function Accounts() {
                           {totalsOf(own).map((t) => (
                             <span className="tot" key={t.currency}>
                               <span className="code">{t.currency}</span>
-                              <b className="amt">{money(t.total)}</b>
+                              <b className="amt"><Cur>{money(t.total)}</Cur></b>
                             </span>
                           ))}
                         </div>
@@ -207,7 +208,7 @@ export function Accounts() {
                           return (
                             <div className={off ? 'acb stp' : 'acb'} key={account.id}>
                               <div className="ach">
-                                <b className="anm" style={{ fontSize: '15px', fontWeight: 600 }}>{account.name}</b>
+                                <b className="anm" style={{ fontSize: 'var(--fs-body)', fontWeight: 500 }}>{account.name}</b>
                                 {off ? (
                                   <span className={STATUS_PILL[account.status]}>
                                     {STATUS_LABEL[account.status]}
@@ -247,7 +248,7 @@ export function Accounts() {
                               {account.currencies.map((c) => (
                                 <div className="cl" key={c.id}>
                                   <span className="code">{c.currency}</span>
-                                  <b className="amt" style={{ fontSize: '16px', fontWeight: 600 }}>{money(c.balance)}</b>
+                                  <b className="amt" style={{ fontSize: 'var(--fs-section)', fontWeight: 500 }}><Cur>{money(c.balance)}</Cur></b>
                                   <span className="cap">
                                     افتتاحي <span className="amt">{money(c.initialBalance)}</span>
                                   </span>
@@ -271,7 +272,7 @@ export function Accounts() {
 
       {view === 'cur' && data ? (
         <>
-          <p className="cap" style={{ margin: 0, fontSize: '13px' }}>
+          <p className="cap" style={{ margin: 0, fontSize: 'var(--fs-body)' }}>
             الخزنة = مجموع أرصدة كل الحسابات بنفس العملة، مهما كان نوعها.
           </p>
           {data.vaults.length === 0 ? (
@@ -281,16 +282,16 @@ export function Accounts() {
             {data.vaults.map((vault) => (
               <Link className="vc" to={`/vaults/${vault.key}`} key={vault.key}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <b style={{ fontSize: '16px' }}>{vault.name}</b>
+                  <b style={{ fontSize: 'var(--fs-section)' }}>{vault.name}</b>
                   <span className="code">{vault.currency}</span>
                 </div>
                 {vault.total !== null ? (
-                  <div className="amt" style={{ fontSize: '26px', lineHeight: '34px', textAlign: 'end', fontWeight: 600 }}>
+                  <div className="amt" style={{ fontSize: 'var(--fs-stat-lg)', lineHeight: 'normal', textAlign: 'end', fontWeight: 500 }}>
                     {vault.approx ? '≈ ' : ''}{money(vault.total)} {vault.currency}
                   </div>
                 ) : (
                   // خزنة PayPal بلا أسعار محفوظة: إجمالي كل عملة كما هو، بدون تحويل
-                  <div className="amt" style={{ fontSize: '20px', lineHeight: '34px', textAlign: 'end', fontWeight: 600 }}>
+                  <div className="amt" style={{ fontSize: 'var(--fs-section)', lineHeight: 'normal', textAlign: 'end', fontWeight: 500 }}>
                     {(vault.totals ?? []).map((t) => `${money(t.total)} ${t.currency}`).join(' · ')}
                   </div>
                 )}
