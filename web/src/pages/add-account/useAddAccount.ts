@@ -290,7 +290,7 @@ export function useAddAccount(initialProviderId: string | null) {
     R.P = {
       title: `${prov.name} – ${text(v.name) || 'الحساب الجديد'}`,
       sub: `${CATEGORY_SINGULAR[category.id]} · المسؤول: ${ownerName}${st.curs.length ? ` · ${st.curs.join(' · ')}` : ''}`,
-      status, stPill: status === 'نشط' ? 'pill ok' : status === 'مجمّد' ? 'pill bad' : status === 'مغلق' ? 'pill neutral' : 'pill warn',
+      status, stPill: status === 'نشط' ? 'pill ok' : status === 'مجمّد' ? 'pill warn' : status === 'مغلق' ? 'pill neutral' : 'pill warn',
       hasDocBadge: false, docBadge: '', docPill: '',
       fields: pFields.map((f, index) => {
         const done = copied === `c:${index}`;

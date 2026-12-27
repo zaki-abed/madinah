@@ -21,7 +21,7 @@ export function TeamView({ vm }: { vm: any }) {
   <thead><tr><th>العضو</th><th>اسم الدخول</th><th>الحسابات المسؤول عنها</th><th>آخر دخول</th><th>الحالة</th><th style={{ textAlign: 'left' }}>إجراءات</th></tr></thead>
   <tbody>{rows.map((u: any, u_i: number) => (<Fragment key={u_i}>
    <tr>
-    <td><div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}><span className="av" style={u.avStyle} aria-hidden="true">{u.letter}</span><span style={{ fontWeight: '500' }}>{u.name}</span>{u.me && (<><span className="pill teal">أنت</span></>)}</div></td>
+    <td><div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}><span className="av" style={u.avStyle} aria-hidden="true">{u.letter}</span><span style={{ fontWeight: '500' }}>{u.name}</span>{u.me && (<><span className="pill neutral">أنت</span></>)}</div></td>
     <td><span className="code en" dir="ltr">{u.user}</span></td>
     <td><div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2px' }}><span>{u.accTxt}</span>{u.hasAccs && (<><button type="button" className="lnk" aria-expanded={u.isOpen} onClick={u.toggle}>{u.toggleTxt}</button></>)}</div></td>
     <td><span className="cap">{u.last}</span></td>

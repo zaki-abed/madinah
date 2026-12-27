@@ -14,7 +14,7 @@ export const STATUS_LABEL: Record<AccountStatus, string> = {
 export const STATUS_PILL: Record<AccountStatus, string> = {
   ACTIVE: 'pill ok',
   RESTRICTED: 'pill warn',
-  FROZEN: 'pill info',
+  FROZEN: 'pill warn',
   CLOSED: 'pill neutral',
 };
 

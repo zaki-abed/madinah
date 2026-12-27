@@ -49,7 +49,7 @@ interface CardAccount {
 interface CardsData { today: string; accounts: CardAccount[]; paypal: Link[] }
 type Form = Record<string, string>;
 
-const XST: Record<string, [string, string]> = { ACTIVE: ['نشط', 'pill ok'], RESTRICTED: ['مقيّد', 'pill warn'], FROZEN: ['مجمّد', 'pill info'], CLOSED: ['مغلق', 'pill neutral'] };
+const XST: Record<string, [string, string]> = { ACTIVE: ['نشط', 'pill ok'], RESTRICTED: ['مقيّد', 'pill warn'], FROZEN: ['مجمّد', 'pill warn'], CLOSED: ['مغلق', 'pill neutral'] };
 const CST: Record<string, [string, string]> = { ACTIVE: ['فعّالة', 'pill ok'], FROZEN: ['مجمّدة', 'pill warn'], CANCELLED: ['ملغاة', 'pill neutral'] };
 const KIND: Record<string, string> = { VIRTUAL: 'افتراضية', PHYSICAL: 'فعلية' };
 // القراران 28 و31: ثلاثة تبويبات، «الكشف» (الافتتاحي، باختيار العملة) و«البطاقات» و«الحساب».
