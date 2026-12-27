@@ -178,39 +178,42 @@ export interface DemoCustomer {
   work?: string;
   address?: string;
   notes?: string;
-  openings?: [currency: string, amount: string, daysAgo: number][];
+  /** الديون القديمة (ما قبل النظام، القاعدة 48): بالدولار أو الشيكل أو الدينار فقط. */
+  legacy?: [currency: string, amount: string, daysAgo: number, note?: string][];
 }
 
 export const DEMO_CUSTOMERS: DemoCustomer[] = [
-  { name: 'علاء منصور', phone: '+970 599 000 101', work: 'تجارة ملابس', address: 'غزة – الرمال', notes: 'زبون تجريبي، يسدّد على دفعات شهرية.', openings: [['USD', '3200', 60], ['ILS', '2000', 40], ['JOD', '1000', 35]] },
-  { name: 'سامر خليل', phone: '+970 597 000 102', work: 'مقاولات', address: 'خانيونس', openings: [['USD', '700', 50]] },
-  { name: 'ياسر أبو شعبان', phone: '+970 592 000 103', work: 'سوبرماركت', address: 'دير البلح', openings: [['ILS', '8000', 20]] },
+  { name: 'علاء منصور', phone: '+970 599 000 101', work: 'تجارة ملابس', address: 'غزة – الرمال', notes: 'زبون تجريبي، يسدّد على دفعات شهرية.', legacy: [['USD', '3200', 60], ['ILS', '2000', 40], ['JOD', '1000', 35]] },
+  { name: 'سامر خليل', phone: '+970 597 000 102', work: 'مقاولات', address: 'خانيونس', legacy: [['USD', '700', 50]] },
+  { name: 'ياسر أبو شعبان', phone: '+970 592 000 103', work: 'سوبرماركت', address: 'دير البلح', legacy: [['ILS', '8000', 20]] },
   { name: 'منى الحلو', phone: '+20 100 000 0104', work: 'تصميم أزياء', address: 'القاهرة – مدينة نصر' },
-  { name: 'أبو محمد السقا', phone: '+970 599 000 105', work: 'مواد بناء', address: 'غزة – الشجاعية', openings: [['USD', '10000', 120], ['EUR', '1000', 45]] },
-  { name: 'خالد درويش', phone: '+970 599 000 106', work: 'محل أدوات منزلية', address: 'غزة – النصر', openings: [['USD', '2500', 400]] },
+  { name: 'أبو محمد السقا', phone: '+970 599 000 105', work: 'مواد بناء', address: 'غزة – الشجاعية', legacy: [['USD', '10000', 120], ['JOD', '1000', 45]] },
+  { name: 'خالد درويش', phone: '+970 599 000 106', work: 'محل أدوات منزلية', address: 'غزة – النصر', legacy: [['USD', '2500', 400]] },
   { name: 'هيثم الأغا', phone: '+970 595 000 107', work: 'نقل وشحن', address: 'خانيونس' },
 ];
 
 /**
  * حوالة بدين أو سداد دين على زبون تجريبي. الدين بعملة ما سلّمناه (قرار 02/12/2026).
  *  - lend:  «لم نستلم شيئاً» (بلا paid) أو «استلمنا جزءاً» (مع paid بنفس العملة). total = المبلغ الكلي.
- *  - repay: سداد بنفس عملة الدين، بلا تسليم.
+ *  - repay: سداد بنفس عملة الدين، بلا تسليم، على الدين القديم (legacy) أو المؤقت (temp، الافتراضي).
  */
 export type DemoDebtOp = { daysAgo: number; hour: number; customer: string; cancel?: string } & (
   | { kind: 'lend'; out: [account: string, amount: string, party: string]; total: string; paid?: [account: string, amount: string]; rate?: string }
-  | { kind: 'repay'; in: [account: string, amount: string] }
+  | { kind: 'repay'; in: [account: string, amount: string]; debt?: 'temp' | 'legacy' }
 );
 
 export const DEMO_DEBT_OPS: DemoDebtOp[] = [
-  { daysAgo: 30, hour: 11, customer: 'خالد درويش', kind: 'repay', in: ['bop.ahmad.USD', '200'] },
-  { daysAgo: 15, hour: 10, customer: 'أبو محمد السقا', kind: 'repay', in: ['bop.office.USD', '1000'] },
+  { daysAgo: 30, hour: 11, customer: 'خالد درويش', kind: 'repay', in: ['bop.ahmad.USD', '200'], debt: 'legacy' },
+  { daysAgo: 15, hour: 10, customer: 'أبو محمد السقا', kind: 'repay', in: ['bop.office.USD', '1000'], debt: 'legacy' },
   { daysAgo: 12, hour: 12, customer: 'علاء منصور', kind: 'lend', out: ['bop.karam.USD', '800', 'مستلم تجريبي 1'], total: '800' },
   { daysAgo: 10, hour: 14, customer: 'سامر خليل', kind: 'lend', out: ['bop.karam.USD', '500', 'مستلم تجريبي 2'], total: '500', paid: ['bop.heba.USD', '400'] },
   { daysAgo: 9, hour: 15, customer: 'منى الحلو', kind: 'lend', out: ['vf.ahmad.EGP', '5000', 'مستلم تجريبي 3'], total: '5000', rate: '50' },
-  { daysAgo: 8, hour: 9, customer: 'علاء منصور', kind: 'repay', in: ['bop.ahmad.USD', '300'] },
-  { daysAgo: 6, hour: 13, customer: 'ياسر أبو شعبان', kind: 'repay', in: ['bop.ahmad.ILS', '500'] },
+  { daysAgo: 8, hour: 9, customer: 'علاء منصور', kind: 'repay', in: ['bop.ahmad.USD', '300'], debt: 'legacy' },
+  { daysAgo: 6, hour: 13, customer: 'ياسر أبو شعبان', kind: 'repay', in: ['bop.ahmad.ILS', '500'], debt: 'legacy' },
   { daysAgo: 5, hour: 16, customer: 'علاء منصور', kind: 'repay', in: ['bop.ahmad.USD', '500'], cancel: 'سُجّلت على الزبون الخطأ' },
   { daysAgo: 4, hour: 10, customer: 'سامر خليل', kind: 'repay', in: ['bop.ahmad.USD', '100'] },
+  { daysAgo: 6, hour: 12, customer: 'خالد درويش', kind: 'lend', out: ['bop.karam.USD', '300', 'مستلم تجريبي 4'], total: '300' },
+  { daysAgo: 2, hour: 11, customer: 'ياسر أبو شعبان', kind: 'lend', out: ['bop.karam.USD', '250', 'مستلم تجريبي 5'], total: '250', paid: ['bop.heba.USD', '50'] },
 ];
 
 // ───────────── المكاتب ─────────────

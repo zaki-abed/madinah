@@ -194,11 +194,11 @@ export async function seedDemo(pool: Pool, options: SeedOptions): Promise<SeedRe
         'INSERT INTO customers (full_name, phone, work, address, notes) VALUES ($1, $2, $3, $4, $5) RETURNING id',
         [customer.name, customer.phone, customer.work ?? null, customer.address ?? null, customer.notes ?? null],
       );
-      for (const [currency, amount, daysAgo] of customer.openings ?? []) {
+      for (const [currency, amount, daysAgo, note] of customer.legacy ?? []) {
         await client.query(
-          `INSERT INTO customer_opening_debts (customer_id, currency, amount, opening_date)
-           VALUES ($1, $2, $3, (now() AT TIME ZONE 'Asia/Jerusalem')::date - $4::int)`,
-          [row.rows[0]!.id, currency, amount, daysAgo],
+          `INSERT INTO customer_legacy_debts (customer_id, currency, amount, debt_date, note)
+           VALUES ($1, $2, $3, (now() AT TIME ZONE 'Asia/Jerusalem')::date - $4::int, $5)`,
+          [row.rows[0]!.id, currency, amount, daysAgo, note ?? 'دين من قبل النظام'],
         );
       }
       newCustomers.set(customer.name, row.rows[0]!.id);
@@ -352,8 +352,8 @@ async function insertDebtOp(
   if (op.kind === 'repay') {
     await move('IN', op.in[0], op.in[1], null, customerId);
     await client.query(
-      `INSERT INTO customer_debt_movements (group_id, customer_id, kind, currency, amount) VALUES ($1, $2, 'PAYMENT', $3, $4)`,
-      [group, customerId, accountOf(op.in[0]).currency, op.in[1]],
+      `INSERT INTO customer_debt_movements (group_id, customer_id, kind, currency, amount, debt_class) VALUES ($1, $2, 'PAYMENT', $3, $4, $5)`,
+      [group, customerId, accountOf(op.in[0]).currency, op.in[1], op.debt === 'legacy' ? 'LEGACY' : 'TEMP'],
     );
   } else {
     if (op.paid) await move('IN', op.paid[0], op.paid[1], null, customerId);

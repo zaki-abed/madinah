@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
 import { SESSION_COOKIE } from '../src/auth.js';
 import { withTransaction } from '../src/db.js';
-import { balanceOf, createAccount, createUser, openTestDb, unique, type TestDb } from './helpers.js';
+import { balanceOf, createAccount, createUser, legacyDebt, openTestDb, tempDebt, unique, type TestDb } from './helpers.js';
 
 // المرحلة 4ب: الدين من الحوالة وسداده (قرار 02/12/2026: الدين بعملة ما سلّمناه).
 
@@ -43,11 +43,14 @@ const jerusalem = (daysAgo: number) =>
     .replace(' ', 'T');
 const day = (daysAgo: number) => jerusalem(daysAgo).slice(0, 10);
 
-async function customer(openings: { currency: string; amount: string; date: string }[] = []) {
+/** زبون جديد، ومعه دين مؤقت سابق (من حوالة) لكل [العملة، المبلغ، قبل كم يوم]. */
+async function customer(temp: [currency: string, amount: string, daysAgo: number][] = []) {
   const name = unique('زبون دين');
-  const response = await app.inject({ method: 'POST', url: '/api/customers', cookies, payload: { name, phone: '0599111222', openings } });
+  const response = await app.inject({ method: 'POST', url: '/api/customers', cookies, payload: { name, phone: '0599111222' } });
   expect(response.statusCode).toBe(201);
-  return { id: response.json().id as string, name };
+  const id = response.json().id as string;
+  for (const [currency, amount, daysAgo] of temp) await tempDebt(db, userId, id, currency, amount, daysAgo);
+  return { id, name };
 }
 
 async function debtOf(customerId: string, currency: string): Promise<string | null> {
@@ -165,7 +168,7 @@ describe('الدين من الحوالة', () => {
   });
 
   it('الزبون الموقوف لا يُسجَّل عليه دين ولا سداد', async () => {
-    const c = await customer([{ currency: 'USD', amount: '300', date: day(5) }]);
+    const c = await customer([['USD', '300', 5]]);
     const usd = await account('USD', '1000');
     await app.inject({ method: 'POST', url: `/api/customers/${c.id}/active`, cookies, payload: { active: false } });
     expect((await lend(c.id, usd.id, '100')).statusCode).toBe(400);
@@ -206,7 +209,7 @@ describe('سداد دين', () => {
     await lend(c.id, usd.id, '800');
     const response = await repay(c.id, usd.id, '800.01');
     expect(response.statusCode).toBe(400);
-    expect(response.json().error.message).toBe('المبلغ أكبر من الدين (800.00 USD).');
+    expect(response.json().error.message).toBe('المبلغ أكبر من الدين المؤقت (800.00 USD).');
     expect((await repay(c.id, usd.id, '800')).statusCode).toBe(201);
     expect(await debtOf(c.id, 'USD')).toBe('0.0000');
     expect((await repay(c.id, usd.id, '1')).json().error.message).toBe('لا يوجد دين مفتوح على الزبون.');
@@ -223,31 +226,38 @@ describe('سداد دين', () => {
     expect(await balanceOf(db, usd.id)).toBe('1200.0000');
   });
 
-  it('الدين الافتتاحي يُسدَّد، وحركة قبل تاريخه مرفوضة', async () => {
-    const c = await customer([{ currency: 'JOD', amount: '450', date: day(10) }]);
+  it('الدين القديم يُسدَّد، وسداد بتاريخ يسبقه مرفوض', async () => {
+    const c = await customer();
+    await legacyDebt(db, userId, c.id, 'JOD', '450', 10);
     const jod = await oldAccount('JOD', '0');
     const early = await repay(c.id, jod.id, '50', { at: jerusalem(20) });
     expect(early.statusCode).toBe(422);
-    expect(early.json().error.message).toContain('قبل تاريخ الدين الافتتاحي للزبون بـ JOD');
+    expect(early.json().error.message).toBe('المبلغ أكبر من الدين القديم في تاريخ السداد. الدين الذي يغطيه مسجّل بتاريخ لاحق.');
     expect((await repay(c.id, jod.id, '50', { at: jerusalem(2) })).statusCode).toBe(201);
-    expect(await debtOf(c.id, 'JOD')).toBe('400.0000');
+    const left = await db.app.query<{ balance: string }>(
+      "SELECT balance::text FROM v_customer_legacy_balances WHERE customer_id = $1 AND currency = 'JOD'",
+      [c.id],
+    );
+    expect(left.rows[0]!.balance).toBe('400.0000');
+    expect(await debtOf(c.id, 'JOD')).toBeNull();
   });
 
-  it('أول حركة على العملة تقفل دينها الافتتاحي', async () => {
-    const c = await customer([{ currency: 'USD', amount: '300', date: day(10) }]);
-    const usd = await account('USD', '0');
-    await repay(c.id, usd.id, '100');
+  it('الدين الافتتاحي صار «ديناً قديماً»: نموذج الزبون لا يسجّله، وجدوله مقفل', async () => {
+    const c = await customer();
     const edit = await app.inject({
       method: 'PATCH', url: `/api/customers/${c.id}`, cookies,
       payload: { name: c.name, phone: '0599111222', openings: [{ currency: 'USD', amount: '900', date: day(10) }] },
     });
-    expect(edit.statusCode).toBe(422);
-    expect(edit.json().error.message).toBe('الدين الافتتاحي مقفل بعد أول حركة على العملة. التصحيح يكون بحركة تسوية مع سبب.');
-    expect(await debtOf(c.id, 'USD')).toBe('200.0000');
+    expect(edit.statusCode).toBe(200);
+    const legacy = await db.app.query('SELECT 1 FROM customer_legacy_debts WHERE customer_id = $1', [c.id]);
+    expect(legacy.rowCount).toBe(0);
+    await expect(
+      db.owner.query("INSERT INTO customer_opening_debts (customer_id, currency, amount, opening_date) VALUES ($1, 'USD', 10, current_date)", [c.id]),
+    ).rejects.toMatchObject({ code: 'MD035' });
   });
 
   it('«أقدم دين»: التسديد يغطي الأقدم أولاً', async () => {
-    const c = await customer([{ currency: 'USD', amount: '300', date: day(40) }]);
+    const c = await customer([['USD', '300', 40]]);
     const usd = await oldAccount('USD', '2000');
     expect((await lend(c.id, usd.id, '500', { at: jerusalem(4) })).statusCode).toBe(201);
     const oldest = async () =>
@@ -257,6 +267,103 @@ describe('سداد دين', () => {
     expect(await oldest()).toBe(day(4));
     await repay(c.id, usd.id, '500');
     expect(await oldest()).toBeNull();
+  });
+});
+
+describe('الدين القديم والمؤقت لا يُجمعان (القاعدة 48)', () => {
+  const legacyLeft = async (customerId: string, currency: string) =>
+    (await db.app.query<{ balance: string }>(
+      'SELECT balance::text FROM v_customer_legacy_balances WHERE customer_id = $1 AND currency = $2',
+      [customerId, currency],
+    )).rows[0]?.balance ?? null;
+
+  it('النوعان بالعملة نفسها: يجب اختيار الدين، وكل سداد على نوعه فقط', async () => {
+    const c = await customer([['USD', '300', 5]]);
+    await legacyDebt(db, userId, c.id, 'USD', '1000', 90);
+    const usd = await account('USD', '0');
+    const unpicked = await repay(c.id, usd.id, '100');
+    expect(unpicked.statusCode).toBe(400);
+    expect(unpicked.json().error.message).toBe('على الزبون دين قديم ودين مؤقت بهذه العملة. اختر أي دين يُسدَّد.');
+
+    expect((await repay(c.id, usd.id, '100', { debtClass: 'temp' })).statusCode).toBe(201);
+    expect(await debtOf(c.id, 'USD')).toBe('200.0000');
+    expect(await legacyLeft(c.id, 'USD')).toBe('1000.0000');
+
+    expect((await repay(c.id, usd.id, '400', { debtClass: 'legacy' })).statusCode).toBe(201);
+    expect(await debtOf(c.id, 'USD')).toBe('200.0000');
+    expect(await legacyLeft(c.id, 'USD')).toBe('600.0000');
+    expect(await balanceOf(db, usd.id)).toBe('500.0000');
+
+    // لا دمج: السداد لا يتجاوز النوع المختار حتى لو كان المجموع يكفي
+    const over = await repay(c.id, usd.id, '250', { debtClass: 'temp' });
+    expect(over.statusCode).toBe(400);
+    expect(over.json().error.message).toBe('المبلغ أكبر من الدين المؤقت (200.00 USD).');
+    const overOld = await repay(c.id, usd.id, '700', { debtClass: 'legacy' });
+    expect(overOld.json().error.message).toBe('المبلغ أكبر من الدين القديم (600.00 USD).');
+  });
+
+  it('نوع واحد بالعملة: يُختار تلقائياً، واختيار النوع الآخر مرفوض', async () => {
+    const c = await customer();
+    await legacyDebt(db, userId, c.id, 'ILS', '500');
+    const ils = await account('ILS', '0');
+    const wrong = await repay(c.id, ils.id, '100', { debtClass: 'temp' });
+    expect(wrong.json().error.message).toBe('لا يوجد على الزبون دين مؤقت بـ ILS.');
+    const paid = await repay(c.id, ils.id, '100');
+    expect(paid.statusCode).toBe(201);
+    const row = await db.app.query<{ debt_class: string }>('SELECT debt_class FROM customer_debt_movements WHERE group_id = $1', [paid.json().id]);
+    expect(row.rows).toEqual([{ debt_class: 'LEGACY' }]);
+    expect(await legacyLeft(c.id, 'ILS')).toBe('400.0000');
+  });
+
+  it('القاعدة نفسها ترفض سداداً قديماً يتجاوز الدين القديم', async () => {
+    const c = await customer([['USD', '1000', 5]]);
+    await legacyDebt(db, userId, c.id, 'USD', '100');
+    const usd = await account('USD', '0');
+    await expect(
+      withTransaction(db.app, userId, async (client) => {
+        const group = await client.query<{ id: string }>("INSERT INTO operation_groups (kind) VALUES ('TRANSFER') RETURNING id");
+        await client.query(
+          `INSERT INTO transfers (group_id, type, amount, currency, party_name, destination_account_currency_id, customer_id) VALUES ($1, 'IN', 150, 'USD', 'x', $2, $3)`,
+          [group.rows[0]!.id, usd.id, c.id],
+        );
+        await client.query(
+          `INSERT INTO customer_debt_movements (group_id, customer_id, kind, currency, amount, debt_class) VALUES ($1, $2, 'PAYMENT', 'USD', 150, 'LEGACY')`,
+          [group.rows[0]!.id, c.id],
+        );
+      }),
+    ).rejects.toMatchObject({ code: 'MD035', message: 'المبلغ أكبر من الدين القديم (100.00 USD).' });
+    // الدين القديم لا يكون إلا سداداً: لا «دين» ولا توحيد بنوع قديم
+    await expect(
+      db.owner.query("UPDATE customer_debt_movements SET debt_class = 'LEGACY' WHERE customer_id = $1 AND kind = 'DEBT'", [c.id]),
+    ).rejects.toThrow();
+  });
+
+  it('إلغاء دين قديم عليه دفعات ممنوع حتى تُلغى الدفعات، وإلغاء الدفعة يعيده', async () => {
+    const c = await customer();
+    const debt = await legacyDebt(db, userId, c.id, 'JOD', '500');
+    const jod = await account('JOD', '0');
+    const paid = await repay(c.id, jod.id, '200');
+    const blocked = await app.inject({ method: 'POST', url: `/api/legacy-debts/${debt}/cancel`, cookies, payload: { reason: 'خطأ' } });
+    expect(blocked.statusCode).toBe(422);
+    expect(blocked.json().error.message).toBe('لا يمكن إلغاء هذا الدين لأن دفعات سُجّلت عليه. ألغِ الدفعات أولاً.');
+    expect((await cancel(paid.json().id)).statusCode).toBe(200);
+    expect(await legacyLeft(c.id, 'JOD')).toBe('500.0000');
+    expect(await balanceOf(db, jod.id)).toBe('0.0000');
+    expect((await app.inject({ method: 'POST', url: `/api/legacy-debts/${debt}/cancel`, cookies, payload: { reason: 'خطأ' } })).statusCode).toBe(200);
+    expect(await legacyLeft(c.id, 'JOD')).toBeNull();
+  });
+
+  it('الدين المؤقت في صفحة الديون: كل دين بما بقي منه، الأقدم أولاً، وعمره بالأيام', async () => {
+    const c = await customer([['USD', '300', 12], ['USD', '200', 4], ['ILS', '100', 0]]);
+    const usd = await account('USD', '0');
+    await repay(c.id, usd.id, '100');
+    const rows = (await app.inject({ method: 'GET', url: '/api/debts', cookies })).json().temporary.filter((d: any) => d.customerId === c.id);
+    expect(rows.map((d: any) => [d.currency, d.amount, d.remaining, d.days])).toEqual([
+      ['USD', '300.0000', '200.0000', 12],
+      ['USD', '200.0000', '200.0000', 4],
+      ['ILS', '100.0000', '100.0000', 0],
+    ]);
+    expect(rows[0].ref).toMatch(/^TR-/);
   });
 });
 
@@ -346,7 +453,7 @@ describe('القواعد مفروضة في القاعدة نفسها', () => {
   });
 
   it('سداد يتجاوز الدين أو بلا مبلغ مستلم مطابق مرفوض', async () => {
-    const c = await customer([{ currency: 'USD', amount: '100', date: day(3) }]);
+    const c = await customer([['USD', '100', 3]]);
     const usd = await account('USD', '0');
     const pay = (received: string, amount: string, withIn = true) =>
       withTransaction(db.app, userId, async (client) => {
@@ -362,7 +469,7 @@ describe('القواعد مفروضة في القاعدة نفسها', () => {
           [group.rows[0]!.id, c.id, amount],
         );
       });
-    await expect(pay('150', '150')).rejects.toMatchObject({ code: 'MD027', message: 'المبلغ أكبر من الدين (100.00 USD).' });
+    await expect(pay('150', '150')).rejects.toMatchObject({ code: 'MD027', message: 'المبلغ أكبر من الدين المؤقت (100.00 USD).' });
     await expect(pay('80', '50')).rejects.toMatchObject({ code: 'MD027' });
     await expect(pay('0', '50', false)).rejects.toMatchObject({ code: 'MD027' });
     expect(await debtOf(c.id, 'USD')).toBe('100.0000');

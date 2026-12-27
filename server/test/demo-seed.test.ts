@@ -136,21 +136,27 @@ describe('البيانات التجريبية', () => {
     expect(cancelled.rows.every((r) => r.cancel_reason.length > 3 && r.entries === 0)).toBe(true);
   });
 
-  it('الزبائن بديونهم: افتتاحي، دين من حوالة، سداد، ودين جنيه بالدولار', async () => {
-    const debt = async (name: string) => {
+  it('الزبائن بديونهم: قديم ومؤقت منفصلان، دين من حوالة، سداد على نوعه، ودين جنيه بالدولار', async () => {
+    const debt = async (name: string, view = 'v_customer_balances') => {
       const rows = await db.owner.query<{ currency: string; balance: string }>(
-        `SELECT b.currency, b.balance::text FROM v_customer_balances b JOIN customers c ON c.id = b.customer_id
+        `SELECT b.currency, b.balance::text FROM ${view} b JOIN customers c ON c.id = b.customer_id
          WHERE c.full_name = $1 AND b.balance > 0`,
         [name],
       );
       return Object.fromEntries(rows.rows.map((r) => [r.currency, r.balance]));
     };
-    // 3200 + 800 − 300 (والسداد الملغى 500 لا يُحتسب)
-    expect(await debt('علاء منصور')).toEqual({ USD: '3700.0000', ILS: '2000.0000', JOD: '1000.0000' });
-    // 700 + (500 − 400) − 100
-    expect(await debt('سامر خليل')).toEqual({ USD: '700.0000' });
+    const legacy = (name: string) => debt(name, 'v_customer_legacy_balances');
+    // المؤقت 800 من حوالة (والسداد الملغى 500 لا يُحتسب)، والقديم 3200 − 300
+    expect(await debt('علاء منصور')).toEqual({ USD: '800.0000' });
+    expect(await legacy('علاء منصور')).toEqual({ USD: '2900.0000', ILS: '2000.0000', JOD: '1000.0000' });
+    // المؤقت (500 − 400) − 100 مسدَّد، والقديم 700 كما هو
+    expect(await debt('سامر خليل')).toEqual({});
+    expect(await legacy('سامر خليل')).toEqual({ USD: '700.0000' });
     // 5000 جنيه ÷ 50
     expect(await debt('منى الحلو')).toEqual({ USD: '100.0000' });
+    expect(await debt('ياسر أبو شعبان')).toEqual({ USD: '200.0000' });
+    expect(await legacy('ياسر أبو شعبان')).toEqual({ ILS: '7500.0000' });
+    expect(await legacy('أبو محمد السقا')).toEqual({ USD: '9000.0000', JOD: '1000.0000' });
     expect(await debt('هيثم الأغا')).toEqual({});
   });
 

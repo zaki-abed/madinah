@@ -62,7 +62,7 @@ describe('إضافة زبون وتعديله', () => {
     const row = list.customers.find((c: any) => c.id === id);
     expect(row).toMatchObject({
       name: `${name} عيسى`, phone: '+970 599 123 456', work: 'تجارة', address: 'غزة – الرمال', notes: 'ملاحظة',
-      active: true, hasMovements: false, debts: [], openings: [], lastDate: null, lastNumber: null,
+      active: true, hasMovements: false, debts: [], legacy: [], hasLegacy: false, lastDate: null, lastNumber: null,
     });
     expect(row.createdAt).toBe(list.today);
   });
@@ -91,68 +91,88 @@ describe('إضافة زبون وتعديله', () => {
   });
 });
 
-describe('الدين الافتتاحي للزبون', () => {
-  it('لكل عملة مبلغها وتاريخها، ويظهر ديناً على الزبون', async () => {
-    const { id } = await add({
-      openings: [
-        { currency: 'USD', amount: '1,250.50', date: daysAgo(40) },
-        { currency: 'ILS', amount: '2000', date: daysAgo(3) },
-        { currency: 'JOD', amount: '', date: '' }, // فارغ = بلا دين افتتاحي
-      ],
-    });
-    const customer = await get(id);
-    expect(customer.openings).toHaveLength(2);
-    expect(customer.openings).toEqual(expect.arrayContaining([
-      { currency: 'USD', amount: '1250.5000', date: daysAgo(40), locked: false },
-      { currency: 'ILS', amount: '2000.0000', date: daysAgo(3), locked: false },
-    ]));
-    expect(customer.debts).toEqual(expect.arrayContaining([
-      { currency: 'USD', amount: '1250.5000', oldest: daysAgo(40) },
-      { currency: 'ILS', amount: '2000.0000', oldest: daysAgo(3) },
-    ]));
-  });
+describe('الدين القديم (القاعدة 48)', () => {
+  const legacy = (payload: Record<string, unknown>) => call('POST', '/api/legacy-debts', payload);
 
-  it('المبلغ موجب، والتاريخ إلزامي وليس في المستقبل، والعملة من عملات الدين', async () => {
-    const base = { name: unique('زبون'), phone: '1' };
-    const bad = (openings: object[]) => call('POST', '/api/customers', { ...base, openings });
-    expect(message(await bad([{ currency: 'USD', amount: '-5', date: daysAgo(1) }]))).toBe('الدين الافتتاحي بـ USD يجب أن يكون رقماً موجباً.');
-    expect(message(await bad([{ currency: 'ILS', amount: 'abc', date: daysAgo(1) }]))).toBe('الدين الافتتاحي بـ ILS يجب أن يكون رقماً موجباً.');
-    expect(message(await bad([{ currency: 'USD', amount: '0', date: daysAgo(1) }]))).toBe('الدين الافتتاحي بـ USD يجب أن يكون رقماً موجباً.');
-    expect(message(await bad([{ currency: 'EUR', amount: '10', date: '' }]))).toBe('أدخل تاريخ الدين الافتتاحي بـ EUR.');
-    expect(message(await bad([{ currency: 'EUR', amount: '10', date: daysAgo(-2) }]))).toBe('تاريخ الدين الافتتاحي لا يكون في المستقبل.');
-    expect((await bad([{ currency: 'EGP', amount: '10', date: daysAgo(1) }])).statusCode).toBe(400);
-    expect((await bad([{ currency: 'USDT', amount: '10', date: daysAgo(1) }])).statusCode).toBe(400);
-    // لم يُحفظ شيء
-    const list = (await call('GET', '/api/customers')).json();
-    expect(list.customers.some((c: any) => c.name === base.name)).toBe(false);
-  });
-
-  it('يُعدَّل ويُحذف ويُضاف من «تعديل» قبل أول حركة', async () => {
-    const { id, name } = await add({ openings: [{ currency: 'USD', amount: '100', date: daysAgo(10) }, { currency: 'ILS', amount: '50', date: daysAgo(10) }] });
-    const edited = await call('PATCH', `/api/customers/${id}`, {
-      name, phone: '1',
-      openings: [{ currency: 'USD', amount: '300', date: daysAgo(20) }, { currency: 'EUR', amount: '70', date: daysAgo(1) }],
-    });
-    expect(edited.statusCode).toBe(200);
-    const customer = await get(id);
-    expect(customer.openings).toHaveLength(2);
-    expect(customer.openings).toEqual(expect.arrayContaining([
-      { currency: 'USD', amount: '300.0000', date: daysAgo(20), locked: false },
-      { currency: 'EUR', amount: '70.0000', date: daysAgo(1), locked: false },
-    ]));
-  });
-
-  it('القاعدة نفسها ترفض المبلغ غير الموجب والتاريخ المستقبلي والعملة الخارجة عن عملات الدين', async () => {
+  it('يُسجَّل لزبون مسجّل بمبلغه وعملته وتاريخه وملاحظته، ويظهر مستقلاً عن الدين المؤقت', async () => {
     const { id } = await add();
-    const insert = (currency: string, amount: string, date: string) =>
-      withTransaction(db.app, userId, (client) =>
-        client.query('INSERT INTO customer_opening_debts (customer_id, currency, amount, opening_date) VALUES ($1, $2, $3, $4)', [id, currency, amount, date]),
-      );
-    await expect(insert('USD', '0', daysAgo(1))).rejects.toMatchObject({ code: '23514' });
-    await expect(insert('EGP', '5', daysAgo(1))).rejects.toMatchObject({ code: '23514' });
-    await expect(insert('USD', '5', daysAgo(-3))).rejects.toMatchObject({ code: 'MD025', message: 'تاريخ الدين الافتتاحي لا يكون في المستقبل.' });
-    await insert('USD', '5', daysAgo(1));
-    await expect(insert('USD', '9', daysAgo(1))).rejects.toMatchObject({ code: '23505' });
+    const first = await legacy({ customerId: id, currency: 'USD', amount: '1,250.50', date: daysAgo(40), note: '  من دفتر المكتب  ' });
+    expect(first.statusCode).toBe(201);
+    expect(first.json().number).toMatch(/^OD-\d{4}$/);
+    // أكثر من دين قديم بالعملة نفسها مسموح
+    expect((await legacy({ customerId: id, currency: 'USD', amount: '100', date: daysAgo(3) })).statusCode).toBe(201);
+    expect((await legacy({ customerId: id, currency: 'ILS', amount: '2000', date: daysAgo(3) })).statusCode).toBe(201);
+    const customer = await get(id);
+    expect(customer.debts).toEqual([]);
+    expect(customer.hasLegacy).toBe(true);
+    expect(customer.legacy).toEqual([
+      { currency: 'USD', amount: '1350.5000', oldest: daysAgo(40) },
+      { currency: 'ILS', amount: '2000.0000', oldest: daysAgo(3) },
+    ]);
+    const page = (await call('GET', '/api/debts')).json();
+    const mine = page.legacy.filter((d: any) => d.customerId === id);
+    expect(mine.map((d: any) => [d.currency, d.amount, d.remaining, d.note])).toEqual([
+      ['USD', '1250.5000', '1250.5000', 'من دفتر المكتب'],
+      ['USD', '100.0000', '100.0000', null],
+      ['ILS', '2000.0000', '2000.0000', null],
+    ]);
+    expect(page.temporary.some((d: any) => d.customerId === id)).toBe(false);
+  });
+
+  it('المبلغ موجب، والتاريخ إلزامي وليس في المستقبل، والعملة دولار أو شيكل أو دينار فقط', async () => {
+    const { id } = await add();
+    const bad = async (payload: Record<string, unknown>) => {
+      const response = await legacy({ customerId: id, currency: 'USD', amount: '10', date: daysAgo(1), ...payload });
+      expect(response.statusCode).toBeGreaterThanOrEqual(400);
+      return message(response);
+    };
+    expect(await bad({ amount: '-5' })).toBe('أدخل مبلغ الدين رقماً موجباً.');
+    expect(await bad({ amount: '0' })).toBe('أدخل مبلغ الدين رقماً موجباً.');
+    expect(await bad({ date: '' })).toBe('أدخل تاريخ الدين.');
+    expect(await bad({ date: daysAgo(-2) })).toBe('تاريخ الدين القديم لا يكون في المستقبل.');
+    for (const currency of ['EUR', 'EGP', 'USDT']) expect(await bad({ currency })).toBe('اختر العملة: الدولار أو الشيكل أو الدينار.');
+    expect(await bad({ customerId: crypto.randomUUID() })).toBe('اختر الزبون من قائمة الزبائن المسجّلين.');
+    const page = (await call('GET', '/api/debts')).json();
+    expect(page.legacy.some((d: any) => d.customerId === id)).toBe(false);
+  });
+
+  it('الزبون الموقوف لا يُسجَّل عليه دين قديم', async () => {
+    const { id } = await add();
+    await call('POST', `/api/customers/${id}/active`, { active: false });
+    const response = await legacy({ customerId: id, currency: 'USD', amount: '10', date: daysAgo(1) });
+    expect(response.statusCode).toBe(422);
+    expect(message(response)).toContain('موقوف');
+  });
+
+  it('لا يُعدَّل ولا يُحذف: يُلغى بسبب إلزامي ويبقى في السجل', async () => {
+    const { id } = await add();
+    const debt = (await legacy({ customerId: id, currency: 'JOD', amount: '300', date: daysAgo(5) })).json();
+    // التطبيق لا يملك تعديل المبلغ أصلاً، والقاعدة ترفضه حتى من صاحب القاعدة
+    await expect(
+      withTransaction(db.app, userId, (client) => client.query('UPDATE customer_legacy_debts SET amount = 400 WHERE id = $1', [debt.id])),
+    ).rejects.toMatchObject({ code: '42501' });
+    await expect(db.owner.query('UPDATE customer_legacy_debts SET amount = 400 WHERE id = $1', [debt.id])).rejects.toMatchObject({ code: 'MD035' });
+    await expect(db.owner.query('DELETE FROM customer_legacy_debts WHERE id = $1', [debt.id])).rejects.toThrow();
+    const noReason = await call('POST', `/api/legacy-debts/${debt.id}/cancel`, { reason: '  ' });
+    expect(noReason.statusCode).toBe(400);
+    expect(message(noReason)).toBe('سبب الإلغاء إلزامي.');
+    expect((await call('POST', `/api/legacy-debts/${debt.id}/cancel`, { reason: 'سُجّل مرتين' })).statusCode).toBe(200);
+    expect(message(await call('POST', `/api/legacy-debts/${debt.id}/cancel`, { reason: 'مرة أخرى' }))).toBe('الدين ملغى من قبل.');
+    const row = (await call('GET', '/api/debts')).json().legacy.find((d: any) => d.id === debt.id);
+    expect(row).toMatchObject({ cancelled: true, reason: 'سُجّل مرتين', remaining: '0.0000' });
+    expect((await get(id)).legacy).toEqual([]);
+    // الزبون الذي عليه دين قديم (ولو ملغى) لا يُحذف بل يُوقَف
+    expect((await call('DELETE', `/api/customers/${id}`)).statusCode).toBe(422);
+  });
+
+  it('لا يدخل في دفتر القيود ولا في أي رصيد', async () => {
+    const { id } = await add();
+    const before = await db.owner.query('SELECT count(*)::int AS n FROM ledger_entries');
+    await legacy({ customerId: id, currency: 'USD', amount: '5000', date: daysAgo(5) });
+    const after = await db.owner.query('SELECT count(*)::int AS n FROM ledger_entries');
+    expect(after.rows[0].n).toBe(before.rows[0].n);
+    const balances = await db.app.query('SELECT 1 FROM v_customer_balances WHERE customer_id = $1', [id]);
+    expect(balances.rowCount).toBe(0);
   });
 });
 
@@ -205,12 +225,10 @@ describe('الزبون المسجّل في الحوالة', () => {
 });
 
 describe('إيقاف الزبون وحذفه', () => {
-  it('زبون بلا حركات يُحذف، ومعه دينه الافتتاحي', async () => {
-    const { id } = await add({ openings: [{ currency: 'USD', amount: '100', date: daysAgo(5) }] });
+  it('زبون بلا حركات يُحذف', async () => {
+    const { id } = await add();
     expect((await call('DELETE', `/api/customers/${id}`)).statusCode).toBe(204);
     expect((await call('GET', `/api/customers/${id}`)).statusCode).toBe(404);
-    const left = await db.owner.query('SELECT 1 FROM customer_opening_debts WHERE customer_id = $1', [id]);
-    expect(left.rowCount).toBe(0);
     expect((await call('DELETE', `/api/customers/${id}`)).statusCode).toBe(404);
   });
 

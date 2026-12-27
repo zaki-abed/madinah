@@ -117,3 +117,65 @@ export async function cancelMovement(
     ]),
   );
 }
+
+/**
+ * دين مؤقت على زبون (القاعدة 48): حوالة «لم نستلم شيئاً» بتاريخ سابق، كما يسجّلها نموذج الحوالة.
+ * يُنشئ حساباً يكفي رصيده للتسليم، ويرجع رقم العملية.
+ */
+export async function tempDebt(
+  db: TestDb,
+  userId: string,
+  customerId: string,
+  currency: string,
+  amount: string,
+  daysAgo = 30,
+): Promise<string> {
+  // اليورو ليس من عملات بنك فلسطين: يُسلَّم من PayPal
+  const account = await createAccount(db, userId, { currency, initialBalance: '0', provider: currency === 'EUR' ? 'PayPal' : undefined });
+  await db.owner.query('UPDATE account_currencies SET initial_balance = $2, opening_date = current_date - 400 WHERE id = $1', [
+    account.id,
+    amount,
+  ]);
+  return withTransaction(db.app, userId, async (client) => {
+    const at = await client.query<{ at: Date }>(
+      `SELECT (date_trunc('day', now() AT TIME ZONE 'Asia/Jerusalem') - make_interval(days => $1::int) + interval '10 hours')
+              AT TIME ZONE 'Asia/Jerusalem' AS at`,
+      [daysAgo],
+    );
+    const group = await client.query<{ id: string }>(
+      "INSERT INTO operation_groups (kind, operation_at) VALUES ('TRANSFER', $1) RETURNING id",
+      [at.rows[0]!.at],
+    );
+    const id = group.rows[0]!.id;
+    await client.query(
+      `INSERT INTO transfers (group_id, type, amount, currency, party_name, source_account_currency_id, transfer_at)
+       VALUES ($1, 'OUT', $2, $3, 'مستلم', $4, $5)`,
+      [id, amount, currency, account.id, at.rows[0]!.at],
+    );
+    await client.query(
+      `INSERT INTO customer_debt_movements (group_id, customer_id, kind, currency, amount, total_amount)
+       VALUES ($1, $2, 'DEBT', $3, $4, $4)`,
+      [id, customerId, currency, amount],
+    );
+    return id;
+  });
+}
+
+/** دين قديم على زبون (القاعدة 48): خارج دفتر القيود ورأس المال. */
+export async function legacyDebt(
+  db: TestDb,
+  userId: string,
+  customerId: string,
+  currency: string,
+  amount: string,
+  daysAgo = 60,
+): Promise<string> {
+  const row = await withTransaction(db.app, userId, (client) =>
+    client.query<{ id: string }>(
+      `INSERT INTO customer_legacy_debts (customer_id, currency, amount, debt_date)
+       VALUES ($1, $2, $3, (now() AT TIME ZONE 'Asia/Jerusalem')::date - $4::int) RETURNING id`,
+      [customerId, currency, amount, daysAgo],
+    ),
+  );
+  return row.rows[0]!.id;
+}

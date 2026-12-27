@@ -62,12 +62,33 @@ export function DashboardView({ vm }: { vm: any }) {
       </div>
       {limMore && (<><button type="button" onClick={toggleLims} className="btn" style={{ minHeight: '38px', fontSize: 'var(--fs-body)', alignSelf: 'flex-start' }}>{limMoreText}</button></>)}
     </aside>
+
+    <aside className="card" style={{ flex: '1 1 100%', padding: '22px', display: 'flex', flexDirection: 'column', gap: '14px' }} aria-label="ديون مؤقتة للمطالبة">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', flexWrap: 'wrap' }}>
+        <div><h2 className="h2">ديون مؤقتة للمطالبة</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: 'var(--fs-body)' }}>كل الديون المؤقتة المفتوحة من الحوالات · الأقدم أولاً</p></div>
+        <Link to="/debts" className="btn" style={{ minHeight: '36px', padding: '0 12px', fontSize: 'var(--fs-body)' }}>كل الديون ←</Link>
+      </div>
+      {!vm.debts.length && (<div className="note" style={{ textAlign: 'center' }}>لا توجد ديون مؤقتة مفتوحة</div>)}
+      {vm.debts.length > 0 && (
+        <div className="dl" role="table" aria-label="ديون مؤقتة للمطالبة">
+          <div className="dl-r dl-h" role="row"><span role="columnheader">الزبون</span><span role="columnheader">الحوالة</span><span role="columnheader">المتبقي</span><span role="columnheader">عمر الدين</span></div>
+          {vm.debts.map((d: any) => (
+            <div className="dl-r" role="row" key={d.id}>
+              <span role="cell"><Link to={d.to} className="dl-n">{d.name}</Link></span>
+              <span role="cell" className="cap en">{d.ref}</span>
+              <span role="cell"><b className="amt"><Cur>{d.amt}</Cur></b></span>
+              <span role="cell"><span className={d.cls}>{d.age}</span></span>
+            </div>
+          ))}
+        </div>
+      )}
+    </aside>
   </div>
 
   <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: '14px', padding: '22px' }} aria-label="صافي رأس المال">
     <div className="secthead">
       <span className="ic" style={{ background: 'var(--c-head-bg)', color: 'var(--c-text)' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></span>
-      <div style={{ flex: '1' }}><h2 className="h2">صافي رأس المال</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: 'var(--fs-body)' }}>ما يملكه المكتب فعلياً: أرصدة الحسابات + أرصدة تطبيقات البطاقات + ما لنا عند الزبائن والمكاتب − ما علينا للمكاتب</p></div>
+      <div style={{ flex: '1' }}><h2 className="h2">صافي رأس المال</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: 'var(--fs-body)' }}>ما يملكه المكتب فعلياً: أرصدة الحسابات + أرصدة تطبيقات البطاقات + ما لنا عند الزبائن (الديون المؤقتة) والمكاتب − ما علينا للمكاتب · الديون القديمة لا تدخل</p></div>
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))', gap: '14px' }}>
       <div className="cap-card">
@@ -83,7 +104,7 @@ export function DashboardView({ vm }: { vm: any }) {
           <div style={{ borderTop: '1px solid var(--c-head-bg)', paddingTop: '8px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <div className="cl"><span>أرصدة الحسابات</span><b>{c.acc}</b></div>
             {c.hasCa && (<div className="cl"><span>+ أرصدة تطبيقات البطاقات</span><b style={c.caC}>{c.ca}</b></div>)}
-            <div className="cl"><span>+ لنا (زبائن ومكاتب)</span><b style={c.plusC}>{c.plus}</b></div>
+            <div className="cl"><span>+ لنا (ديون مؤقتة ومكاتب)</span><b style={c.plusC}>{c.plus}</b></div>
             <div className="cl"><span>− علينا (للمكاتب)</span><b style={c.minusC}>{c.minus}</b></div>
           </div>
         </div>

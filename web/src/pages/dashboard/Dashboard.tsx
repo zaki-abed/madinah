@@ -8,6 +8,7 @@ import '../../styles/dashboard-extra.css';
 import { errorMessage } from '../accounts/data';
 import { KN, levelOf, limitCurrencyOf, m0, PN, type LimitAccount, type LimitsData } from '../limits/shared';
 import { DashboardView } from './DashboardView';
+import { tempAge } from '../customers/shared';
 
 // «لوحة التحكم» (لوحة Main.dc.html). المنطق منقول من منطق اللوحة بنفس الأسماء. قراءة فقط.
 // قرارات 05/12/2026: كارد الخزائن بالشكل الجديد (القرار 12)، وخزنة USDT بالكارد نفسه بلا تكلفة ولا متوسط · صافي رأس المال بلا «التغير مقارنة بأول الشهر»
@@ -27,6 +28,8 @@ interface DashData {
   capital: { currency: string; name: string; acc: string; cards: string; plus: string; minus: string; net: string }[];
   paypalCapital: { total: string | null; converted: boolean; approx: boolean; ratesAt: string | null; totals: { currency: string; total: string }[]; count: number };
   profits: { USDT: string; USD: string };
+  /** تذكير المطالبة: الديون المؤقتة المفتوحة، الأقدم أولاً (القاعدة 48). */
+  tempDebts: { id: string; customerId: string; customer: string; ref: string; kind: string; currency: string; amount: string; remaining: string; days: number }[];
 }
 
 const COLORS = ['var(--c-brand)', '#16B8A6', '#7FA3C9', '#F2B84B', 'var(--c-brand)', '#B9E9E3', 'var(--c-text-2)'];
@@ -173,5 +176,12 @@ export function Dashboard() {
     capital, pp,
     profitUsdt: profit(data?.profits.USDT ?? '0', 'USDT'), profitUsd: profit(data?.profits.USD ?? '0', 'USD'),
   };
+  vm.debts = (data?.tempDebts ?? []).map((d) => {
+    const badge = tempAge(d.days);
+    return {
+      id: d.id, name: d.customer, to: `/clients/${d.customerId}`, ref: `${d.kind === 'UNIFY_IN' ? 'توحيد' : 'حوالة'} ${d.ref}`,
+      amt: `${formatAmount(d.remaining)} ${d.currency}`, cls: badge.cls, age: badge.text,
+    };
+  });
   return <DashboardView vm={vm} />;
 }

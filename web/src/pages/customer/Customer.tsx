@@ -7,12 +7,13 @@ import '../../styles/customers-extra.css';
 import { errorMessage } from '../accounts/data';
 import { Statement } from './Statement';
 import { UnifyDialog } from './UnifyDialog';
-import { ageStr, CURRENCY_NAMES, CustomerDialog, daysBetween, DEBT_CURRENCIES, fmtD, sortedDebts, type Customer as CustomerData } from '../customers/shared';
+import { ageStr, CURRENCY_NAMES, CustomerDialog, daysBetween, DEBT_CURRENCIES, fmtD, sortedDebts, tempAge, type Customer as CustomerData } from '../customers/shared';
 import { Cur } from '../../components/Cur';
 import { Avatar } from '../../components/Avatar';
 
 // «ملف الزبون» (لوحة Customer.dc.html): العنوان، أرصدة الدين، بطاقة «بيانات الزبون» مع «تعديل»، وكشف الحساب.
 // «إيقاف» و«حذف» بالقاعدة العامة (قرار 01/12/2026). «توحيد بالدولار» يجمع ديون العملات الأخرى في دين واحد بالدولار.
+// الدين المؤقت والدين القديم في كروت منفصلة ولا يُجمعان (القاعدة 48)، والتوحيد للمؤقت فقط.
 
 type Confirming = 'stop' | 'on' | 'del';
 
@@ -64,19 +65,20 @@ export function Customer() {
   const countWord = (n: number) => (n === 1 ? 'حركة واحدة' : n === 2 ? 'حركتان' : n <= 10 ? `${n} حركات` : `${n} حركة`);
   const cards = DEBT_CURRENCIES.map((currency) => {
     const debt = debts.find((d) => d.currency === currency);
-    const opening = customer.openings.find((o) => o.currency === currency);
     const n = counts[currency] ?? 0;
-    return { currency, amount: debt?.amount ?? '0', open: !!debt, oldest: debt?.oldest ?? null, count: n ? countWord(n) : '', opening: opening?.date ?? null, any: !!debt || !!opening || n > 0 };
+    return { currency, amount: debt?.amount ?? '0', open: !!debt, oldest: debt?.oldest ?? null, count: n ? countWord(n) : '', any: !!debt || n > 0 };
   }).filter((b) => b.any);
+  const legacyCards = DEBT_CURRENCIES.flatMap((currency) => customer.legacy.filter((d) => d.currency === currency));
   const oldest = debts.reduce<string | null>((min, d) => (min === null || d.oldest < min ? d.oldest : min), null);
-  const oldestDays = oldest === null ? null : daysBetween(oldest, today);
-  const ageText = oldest === null ? 'لا ديون مفتوحة' : `عمر أقدم دين: ${ageStr(oldest, today)}`;
-  const ageCls = `age${oldestDays === null ? ' a-ok' : oldestDays > 60 ? ' a-b' : oldestDays > 30 ? ' a-w' : ' a-n'}`;
+  // شارة عمر أقدم دين مؤقت: 0–3 أيام محايدة، 4–9 تنبيه، ومن 10 «متأخر» (القاعدة 48)
+  const badge = oldest === null ? null : tempAge(daysBetween(oldest, today));
+  const ageText = badge === null ? 'لا ديون مؤقتة مفتوحة' : `أقدم دين مؤقت: ${badge.text}`;
+  const ageCls = badge === null ? 'age a-ok' : badge.cls;
 
   const CONFIRM: Record<Confirming, [string, string, string, string]> = {
     stop: ['إيقاف الزبون', `لن تُسجَّل على «${name}» حوالات جديدة. يبقى ملفه وسجله كما هما، ويمكن إعادة تفعيله في أي وقت.`, 'إيقاف', 'btn pri'],
     on: ['إعادة تفعيل الزبون', `يمكن تسجيل الحوالات على «${name}» من جديد.`, 'إعادة تفعيل', 'btn pri'],
-    del: ['حذف الزبون', `يُحذف «${name}» نهائياً من قائمة الزبائن. لا توجد عليه أي حركة.${customer.openings.length ? ' ويُحذف معه دينه الافتتاحي.' : ''}`, 'حذف', 'btn danger'],
+    del: ['حذف الزبون', `يُحذف «${name}» نهائياً من قائمة الزبائن. لا توجد عليه أي حركة.`, 'حذف', 'btn danger'],
   };
   const confirmText = c ? CONFIRM[c] : null;
   const canUnify = debts.some((d) => d.currency !== 'USD');
@@ -115,7 +117,7 @@ export function Customer() {
   <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}><Avatar name={name} size={44} /><h1 style={{ margin: '0', fontSize: 'var(--fs-page)', lineHeight: 'normal', fontWeight: '600' }}>{name}</h1>{!customer.active && (<span className="pill neutral">موقوف</span>)}<span className={ageCls}>{ageText}</span></div>
  </div>
  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-  {customer.active && (<button className="btn" type="button" disabled={!canUnify} title={canUnify ? undefined : 'لا يوجد دين بالشيكل أو الدينار أو اليورو لتوحيده'} onClick={() => { setUnifying(true); setFlash(''); }}>توحيد بالدولار</button>)}
+  {customer.active && (<button className="btn" type="button" disabled={!canUnify} title={canUnify ? undefined : 'لا يوجد دين مؤقت بالشيكل أو الدينار أو اليورو لتوحيده'} onClick={() => { setUnifying(true); setFlash(''); }}>توحيد بالدولار</button>)}
   {customer.active
     ? (<button className="btn" type="button" onClick={ask('stop')}>إيقاف الزبون</button>)
     : (<button className="btn" type="button" onClick={ask('on')}>إعادة تفعيل</button>)}
@@ -125,14 +127,24 @@ export function Customer() {
 {flash && (<div className="flash" role="status">{flash}</div>)}
 {pageErr && (<div className="err" role="alert">{pageErr}</div>)}
 
-{cards.length > 0 && (
-<section className="card sts" aria-label="رصيد الدين بكل عملة">
+{cards.length > 0 && (<>
+<h2 className="dsec">الدين المؤقت <span className="cap">من الحوالات</span></h2>
+<section className="card sts" aria-label="الدين المؤقت بكل عملة">
  {cards.map((b) => (
-    <div className="st" style={{ ['--c' as string]: b.open ? 'var(--c-out)' : 'var(--c-in)' }} key={b.currency}><span className="cap"><i className="dot"></i>عليه · <span className="en">{b.currency}</span> <span style={{ opacity: '.8' }}>({CURRENCY_NAMES[b.currency]})</span></span><b className="amt" style={b.open ? undefined : { color: 'var(--c-in)' }}><Cur>{formatAmount(b.amount)}</Cur></b><span className="cap">{b.oldest ? `أقدم دين: ${ageStr(b.oldest, today)}` : 'مسدَّد بالكامل'}{b.count && (<> · {b.count}</>)}{b.opening && (<> · دين افتتاحي بتاريخ <span className="amt">{fmtD(b.opening)}</span></>)}</span></div>
+    <div className="st" key={b.currency}><span className="cap">عليه <span style={{ opacity: '.8' }}>({CURRENCY_NAMES[b.currency]})</span></span><b className="amt" style={b.open ? undefined : { color: 'var(--c-in)' }}><Cur>{`${formatAmount(b.amount)} ${b.currency}`}</Cur></b><span className="cap">{b.oldest ? `أقدم دين: ${ageStr(b.oldest, today)}` : 'مسدَّد بالكامل'}{b.count && (<> · {b.count}</>)}</span></div>
  ))}
 </section>
-)}
-<p className="cap" style={{ margin: cards.length ? '-12px 0 0' : '0' }}>كل عملة دين مستقل ولا تُجمع العملات. الدين بالجنيه المصري يُسجَّل بالدولار. لجمع الديون في رقم واحد استخدم «توحيد بالدولار». تسديد دفعات الديون يتم من صفحة <Link to="/transfers" style={{ fontWeight: '500', textDecoration: 'none' }}>الحوالات</Link>، باختيار «سداد دين» في نموذج الحوالة.</p>
+</>)}
+{customer.hasLegacy && (<>
+<h2 className="dsec">الدين القديم <span className="cap">من قبل النظام · لا يدخل في رأس المال</span></h2>
+<section className="card sts" aria-label="الدين القديم بكل عملة">
+ {legacyCards.map((b) => (
+    <div className="st" key={b.currency}><span className="cap">عليه <span style={{ opacity: '.8' }}>({CURRENCY_NAMES[b.currency]})</span></span><b className="amt"><Cur>{`${formatAmount(b.amount)} ${b.currency}`}</Cur></b><span className="cap">من تاريخ <span className="amt">{fmtD(b.oldest)}</span></span></div>
+ ))}
+ {!legacyCards.length && (<div className="st"><span className="cap">الدين القديم</span><b className="amt" style={{ color: 'var(--c-in)' }}>مسدَّد بالكامل</b></div>)}
+</section>
+</>)}
+<p className="cap" style={{ margin: cards.length || customer.hasLegacy ? '-12px 0 0' : '0' }}>كل عملة دين مستقل ولا تُجمع العملات، والدين القديم لا يُجمع مع المؤقت. الدين بالجنيه المصري يُسجَّل بالدولار. «توحيد بالدولار» للدين المؤقت فقط. تسديد الدفعات يتم من صفحة <Link to="/transfers" style={{ fontWeight: '500', textDecoration: 'none' }}>الحوالات</Link>، باختيار «سداد دين» في نموذج الحوالة، والدين القديم يُسجَّل من صفحة <Link to="/debts" style={{ fontWeight: '500', textDecoration: 'none' }}>الديون</Link>.</p>
 
 <section className="card" style={{ overflow: 'hidden' }} aria-label="بيانات الزبون">
  <div className="tb"><h2 style={{ margin: '0', fontSize: 'var(--fs-section)', lineHeight: 'normal', fontWeight: '600' }}>بيانات الزبون</h2><div style={{ display: 'flex', gap: '6px' }}><button className="tb-b" type="button" onClick={() => { setEditing(true); setFlash(''); }}>تعديل</button></div></div>

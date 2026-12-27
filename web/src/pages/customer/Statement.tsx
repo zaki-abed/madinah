@@ -9,6 +9,7 @@ import { Move } from '../../components/Move';
 
 // «كشف حساب» الزبون (لوحة Customer.dc.html): حركات الدين والسداد بكل العملات، والرصيد الجاري لكل صف بعملته.
 // الدين والسداد يُسجَّلان من نموذج الحوالة، فإلغاء الحركة من هنا يلغي حوالتها كلها مع سبب إلزامي.
+// كشفان منفصلان: الدين المؤقت والدين القديم، ولكل منهما رصيده (القاعدة 48: لا يُجمعان).
 
 interface Entry {
   id: string;
@@ -28,9 +29,24 @@ interface Entry {
   account: string | null;
   cancelled: boolean;
   reason: string | null;
+  /** السداد على أي دين. الدين والتوحيد مؤقتان دائماً. */
+  debtClass: 'temp' | 'legacy';
 }
 
-/** صف في الكشف: دين افتتاحي أو حركة. */
+/** دين قديم مسجّل (ما قبل النظام). */
+interface LegacyRow {
+  id: string;
+  number: string;
+  date: string;
+  currency: string;
+  amount: string;
+  note: string | null;
+  imported: boolean;
+  cancelled: boolean;
+  reason: string | null;
+}
+
+/** صف في الكشف: دين قديم أو حركة. */
 interface Line {
   key: string;
   date: string;
@@ -39,6 +55,7 @@ interface Line {
   plus: boolean;
   amount: string;
   entry: Entry | null;
+  legacy: LegacyRow | null;
 }
 
 const m2 = (value: string) => formatAmount(value);
@@ -48,6 +65,8 @@ const KIND = { debt: 'دين على الزبون', pay: 'دفعة من الزب�
 /** `version` يتغير بعد عملية من خارج الكشف (مثل التوحيد) ليُعاد تحميله. */
 export function Statement({ customer, today, version, onChanged, onCounts }: { customer: Customer; today: string; version: number; onChanged: () => Promise<void>; onCounts?: (counts: Record<string, number>) => void }) {
   const [entries, setEntries] = useState<Entry[] | null>(null);
+  const [legacyRows, setLegacyRows] = useState<LegacyRow[]>([]);
+  const [cls, setCls] = useState<'temp' | 'legacy'>('temp');
   const [loadErr, setLoadErr] = useState('');
   const [tab, setTab] = useState('all');
   const [showCancelled, setShowCancelled] = useState(false);
@@ -59,11 +78,15 @@ export function Statement({ customer, today, version, onChanged, onCounts }: { c
 
   const load = useCallback(async () => {
     try {
-      const loaded = (await api<{ entries: Entry[] }>('GET', `/api/customers/${customer.id}/statement`)).entries;
+      const data = await api<{ entries: Entry[]; legacy: LegacyRow[] }>('GET', `/api/customers/${customer.id}/statement`);
+      const loaded = data.entries;
       setEntries(loaded);
-      // عدد الحركات السارية لكل عملة، لكروت الأرصدة في ملف الزبون
+      setLegacyRows(data.legacy);
+      // زبون عليه دين قديم فقط: يفتح الكشف عليه
+      if (!loaded.some((e) => e.debtClass === 'temp') && data.legacy.length) setCls('legacy');
+      // عدد حركات الدين المؤقت السارية لكل عملة، لكروت الأرصدة في ملف الزبون
       const counts: Record<string, number> = {};
-      for (const e of loaded) if (!e.cancelled) counts[e.currency] = (counts[e.currency] ?? 0) + 1;
+      for (const e of loaded) if (!e.cancelled && e.debtClass === 'temp') counts[e.currency] = (counts[e.currency] ?? 0) + 1;
       onCounts?.(counts);
       setLoadErr('');
     } catch (caught) {
@@ -74,44 +97,46 @@ export function Statement({ customer, today, version, onChanged, onCounts }: { c
     void load();
   }, [load, version]);
 
-  const list = entries ?? [];
+  const all = entries ?? [];
+  const list = all.filter((e) => e.debtClass === cls);
+  const legacyList = cls === 'legacy' ? legacyRows : [];
   const allCur = tab === 'all';
-  const opening = (currency: string) => customer.openings.find((o) => o.currency === currency);
-  const curs = DEBT_CURRENCIES.filter((c) => opening(c) || list.some((e) => e.currency === c));
+  const curs = DEBT_CURRENCIES.filter((c) => legacyList.some((d) => d.currency === c) || list.some((e) => e.currency === c));
 
-  // الصفوف بترتيب التاريخ: الدين الافتتاحي أولاً ثم الحركات. الرصيد الجاري لكل عملة على حدة، بدون الملغاة.
+  // الصفوف بترتيب التاريخ: الدين القديم مع الحركات. الرصيد الجاري لكل عملة على حدة، بدون الملغاة.
   const lines: Line[] = [
-    ...customer.openings.map((o) => ({ key: `o-${o.currency}`, date: o.date, currency: o.currency, plus: true, amount: o.amount, entry: null })),
-    ...list.map((e) => ({ key: e.id, date: e.date, currency: e.currency, plus: e.kind === 'debt' || e.kind === 'unify-in', amount: e.amount, entry: e })),
+    ...legacyList.map((d) => ({ key: `od-${d.id}`, date: d.date, currency: d.currency, plus: true, amount: d.amount, entry: null, legacy: d })),
+    ...list.map((e) => ({ key: e.id, date: e.date, currency: e.currency, plus: e.kind === 'debt' || e.kind === 'unify-in', amount: e.amount, entry: e, legacy: null })),
   ];
   lines.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const running = new Map<string, string>();
   const balance: Record<string, string> = {};
+  const lineCancelled = (line: Line) => !!(line.entry?.cancelled || line.legacy?.cancelled);
   for (const line of lines) {
-    if (line.entry?.cancelled) continue;
+    if (lineCancelled(line)) continue;
     balance[line.currency] = sumAmounts([balance[line.currency] ?? '0', line.plus ? line.amount : `-${line.amount}`]);
     running.set(line.key, balance[line.currency]!);
   }
   const positive = (value: string) => !value.startsWith('-') && /[1-9]/.test(value);
 
   const inTab = lines.filter((l) => allCur || l.currency === tab);
-  // في كشف عملة واحدة: الدين الافتتاحي يظهر في صف «رصيد افتتاحي»، لا كحركة
-  const shown = inTab.filter((l) => (l.entry ? showCancelled || !l.entry.cancelled : allCur));
+  const shown = inTab.filter((l) => showCancelled || !lineCancelled(l));
   const ordered = desc ? [...shown].reverse() : shown;
   const cc = (currency: string) => (allCur ? ` ${currency}` : '');
   const rows = ordered.map((l) => {
     const e = l.entry;
-    const x = !!e?.cancelled;
-    let l3 = '';
+    const d = l.legacy;
+    const x = lineCancelled(l);
+    let l3 = d?.note ?? '';
     if (e?.kind === 'debt' && e.rate) l3 = `استلم ${m2(e.sourceAmount!)} ج.م بسعر ${e.rate} — سُجّل بالدولار`;
     if (e?.kind === 'unify-out') l3 = `تحويل إلى دولار بسعر ${e.rate} (${e.ref})`;
     if (e?.kind === 'unify-in') l3 = `توحيد ${e.unified ?? ''} · المتفق عليه ${m2(e.total ?? '0')} USD`;
-    if (x) l3 = `السبب: ${e!.reason}`;
+    if (x) l3 = `السبب: ${(e ?? d)!.reason}`;
     const rb = running.get(l.key) ?? '0';
     return {
       key: l.key, date: fmtD(l.date), cancelled: x, rowCls: x ? 'cx' : '',
-      l1: e ? KIND[e.kind] : 'دين افتتاحي',
-      ref: e?.ref ?? '', account: e?.account ?? '', l2: e ? '' : 'دين من قبل النظام', l3,
+      l1: e ? (e.kind === 'pay' && e.debtClass === 'legacy' ? 'دفعة من الدين القديم' : KIND[e.kind]) : 'دين قديم',
+      ref: e?.ref ?? d?.number ?? '', account: e?.account ?? '', l2: '', l3,
       dr: l.plus ? m2(l.amount) + cc(l.currency) : '', cr: l.plus ? '' : m2(l.amount) + cc(l.currency),
       strike: x ? { textDecoration: 'line-through', color: 'var(--c-text-2)' } : {},
       bal: x ? '—' : m2(rb) + cc(l.currency), side: !x && positive(rb) ? 'عليه' : '',
@@ -123,14 +148,13 @@ export function Statement({ customer, today, version, onChanged, onCounts }: { c
       },
     };
   });
-  const live = shown.filter((l) => !l.entry?.cancelled);
+  const live = shown.filter((l) => !lineCancelled(l));
   const totDr = sumAmounts(live.filter((l) => l.plus).map((l) => l.amount));
   const totCr = sumAmounts(live.filter((l) => !l.plus).map((l) => l.amount));
   // كما في اللوحة: عدد الملغاة المخفية في كل العملات
-  const hidden = list.filter((e) => e.cancelled).length;
+  const hidden = list.filter((e) => e.cancelled).length + legacyList.filter((d) => d.cancelled).length;
   const countText = countWord(rows.length) + (!showCancelled && hidden ? ` · ${hidden} ملغاة مخفية` : '');
-  const tabOpening = allCur ? undefined : opening(tab);
-  const firstDate = tabOpening?.date ?? inTab[0]?.date;
+  const firstDate = inTab[0]?.date;
   const closeBal = allCur ? '0' : balance[tab] ?? '0';
 
   const cE = list.find((e) => e.id === cId);
@@ -154,14 +178,20 @@ export function Statement({ customer, today, version, onChanged, onCounts }: { c
   }
 
   const tabs = [{ k: 'all', label: 'الكل' }, ...curs.map((c) => ({ k: c, label: c }))];
+  const hasTemp = all.some((e) => e.debtClass === 'temp');
+  const pickCls = (next: 'temp' | 'legacy') => () => {
+    setCls(next);
+    setTab('all');
+  };
   return (
     <>
 <section className="card" style={{ overflow: 'hidden' }} aria-label="كشف الحساب">
  <div className="tb">
-  <div><h2 style={{ margin: '0', fontSize: 'var(--fs-section)', lineHeight: 'normal', fontWeight: '600' }}>كشف حساب</h2></div>
+  <div><h2 style={{ margin: '0', fontSize: 'var(--fs-section)', lineHeight: 'normal', fontWeight: '600' }}>كشف حساب · {cls === 'legacy' ? 'الدين القديم' : 'الدين المؤقت'}</h2></div>
   <button className="tb-b" type="button" disabled title="قريباً"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>تصدير الكشف</button>
  </div>
  <div className="tb" style={{ justifyContent: 'flex-start', gap: '12px' }}>
+  {hasTemp && legacyRows.length > 0 && (<div className="xa-seg" role="group" aria-label="نوع الدين"><button type="button" className={cls === 'temp' ? 'on' : ''} aria-pressed={cls === 'temp'} onClick={pickCls('temp')}>الدين المؤقت</button><button type="button" className={cls === 'legacy' ? 'on' : ''} aria-pressed={cls === 'legacy'} onClick={pickCls('legacy')}>الدين القديم</button></div>)}
   <div className="xa-seg" role="group" aria-label="العملة">{tabs.map((t) => (<button key={t.k} type="button" className={tab === t.k ? 'on' : ''} aria-pressed={tab === t.k} onClick={() => setTab(t.k)}>{t.label}</button>))}</div>
   <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--fs-body)', fontWeight: '500', color: 'var(--c-text-2-gray)', cursor: 'pointer' }}><input type="checkbox" checked={showCancelled} onChange={() => setShowCancelled((v) => !v)} style={{ width: '16px', height: '16px', accentColor: 'var(--c-brand)' }} />إظهار الملغاة</label>
   <button type="button" className="tb-b" style={{ marginInlineStart: 'auto' }} onClick={() => setDesc((v) => !v)}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg>{desc ? 'الترتيب: الأحدث أولاً' : 'الترتيب: الأقدم أولاً'}</button>
@@ -171,7 +201,7 @@ export function Statement({ customer, today, version, onChanged, onCounts }: { c
  <div style={{ overflow: 'auto', maxHeight: '560px' }}><table className="bst" dir="rtl">
   <thead><tr><th style={{ width: '96px' }}>التاريخ</th><th className="ar">البيان</th><th className="n" style={{ width: '140px' }}>مدين<small>أخذ</small></th><th className="n" style={{ width: '140px' }}>دائن<small>سدّد</small></th><th className="n" style={{ width: '170px' }}>الرصيد الجاري</th><th style={{ width: '44px' }}><span className="vh">إجراءات</span></th></tr></thead>
   <tbody>
-   {!allCur && !desc && firstDate && (<tr className="ob"><td className="dt"><DateCell date={fmtD(firstDate)} /></td><td className="ar"><b>رصيد افتتاحي</b></td><td className="n"><span className="nil">—</span></td><td className="n"><span className="nil">—</span></td><td className="n"><b>{m2(tabOpening?.amount ?? '0')}</b>{tabOpening && (<span className="bsd">عليه</span>)}</td><td></td></tr>)}
+   {!allCur && !desc && firstDate && (<tr className="ob"><td className="dt"><DateCell date={fmtD(firstDate)} /></td><td className="ar"><b>رصيد افتتاحي</b></td><td className="n"><span className="nil">—</span></td><td className="n"><span className="nil">—</span></td><td className="n"><b>{m2('0')}</b></td><td></td></tr>)}
    {rows.map((r) => (<tr className={r.rowCls} key={r.key}>
     <td className="dt"><DateCell date={r.date} /></td>
     <td className="ar"><b className="l1">{r.l1}{r.cancelled && (<> <span className="tp cn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>ملغاة</span></>)}</b>{r.ref ? (<span className="l2">رقم العملية <span className="en">{r.ref}</span>{r.account && (<> · الحساب المقابل: {r.account}</>)}</span>) : (<span className="l2">{r.l2}</span>)}{r.l3 && (<span className="l3">{r.l3}</span>)}</td>

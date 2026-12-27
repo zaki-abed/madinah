@@ -15,13 +15,6 @@ export interface CustomerDebt {
   /** تاريخ أقدم دين مفتوح بهذه العملة (YYYY-MM-DD). */
   oldest: string;
 }
-export interface CustomerOpening {
-  currency: string;
-  amount: string;
-  date: string;
-  /** مقفل بعد أول حركة دين على العملة. */
-  locked: boolean;
-}
 export interface Customer {
   id: string;
   name: string;
@@ -32,12 +25,16 @@ export interface Customer {
   active: boolean;
   createdAt: string;
   hasMovements: boolean;
+  /** الدين المؤقت (من الحوالات) بكل عملة. */
   debts: CustomerDebt[];
-  openings: CustomerOpening[];
+  /** الدين القديم (ما قبل النظام) بكل عملة: مستقل، لا يُجمع مع المؤقت (القاعدة 48). */
+  legacy: CustomerDebt[];
+  /** عليه دين قديم ساري (ولو مسدَّداً). */
+  hasLegacy: boolean;
   lastDate: string | null;
   lastNumber: string | null;
   /** آخر حركة دين أو سداد سارية. */
-  lastDebt: { date: string; kind: 'debt' | 'pay' | 'unify'; amount: string; currency: string; sourceAmount: string | null } | null;
+  lastDebt: { date: string; kind: 'debt' | 'pay' | 'unify'; amount: string; currency: string; sourceAmount: string | null; debtClass: 'temp' | 'legacy' } | null;
 }
 
 export const fmtD = (date: string) => date.split('-').reverse().join('/');
@@ -46,9 +43,9 @@ export const fmtD = (date: string) => date.split('-').reverse().join('/');
 export function lastWhatOf(c: Customer): string {
   const m2 = (value: string) => formatAmount(value);
   const last = c.lastDebt;
-  if (!last) return c.openings.length ? 'دين افتتاحي' : c.lastNumber ? `حوالة ${c.lastNumber}` : 'زبون جديد';
+  if (!last) return c.hasLegacy ? 'دين قديم' : c.lastNumber ? `حوالة ${c.lastNumber}` : 'زبون جديد';
   if (last.kind === 'unify') return 'توحيد بالدولار';
-  if (last.kind === 'pay') return `سدّد ${m2(last.amount)} ${last.currency}`;
+  if (last.kind === 'pay') return `سدّد ${m2(last.amount)} ${last.currency}${last.debtClass === 'legacy' ? ' من الدين القديم' : ''}`;
   return last.sourceAmount ? `أخذ ${m2(last.sourceAmount)} ج.م (${m2(last.amount)} ${last.currency})` : `أخذ ${m2(last.amount)} ${last.currency}`;
 }
 export const sortedDebts = (customer: Customer) =>
@@ -59,6 +56,17 @@ const utc = (date: string) => {
   return { y, m, d, time: Date.UTC(y, m - 1, d) };
 };
 export const daysBetween = (from: string, to: string) => Math.round((utc(to).time - utc(from).time) / 86_400_000);
+
+/**
+ * شارة عمر الدين المؤقت (قرار 27/12/2026): يوم الدين نفسه يوم 0 والعدّ من اليوم التالي.
+ * 0–3 أيام محايدة، 4–9 «تحتاج متابعة»، ومن اليوم العاشر «متأخر» بالأحمر مهما طال.
+ */
+export function tempAge(days: number): { cls: string; text: string; late: boolean } {
+  const count = days <= 0 ? 'اليوم' : days === 1 ? 'يوم واحد' : days === 2 ? 'يومان' : days <= 10 ? `${days} أيام` : `${days} يوماً`;
+  if (days >= 10) return { cls: 'age a-b', text: `متأخر · ${count}`, late: true };
+  if (days >= 4) return { cls: 'age a-w', text: count, late: false };
+  return { cls: 'age a-n', text: count, late: false };
+}
 
 const plural = (n: number, one: string, two: string, few: string, many: string) =>
   n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`;
@@ -88,11 +96,9 @@ export function ageStr(date: string, today: string): string {
   return parts.length ? parts.slice(0, 3).join(' و') : 'اليوم';
 }
 
-interface OpeningDraft { amount: string; date: string; locked: boolean }
-
 /**
  * نافذة «إضافة زبون» (لوحة Clients.dc.html) وتُستعمل نفسها لـ«تعديل» من ملف الزبون.
- * قسم «دين افتتاحي» مضاف بقرار 01/12/2026: ديون ما قبل النظام، لكل عملة مبلغها وتاريخه.
+ * بلا دين افتتاحي (قرار 27/12/2026): دين ما قبل النظام «دين قديم» يُسجَّل من صفحة الديون.
  */
 export function CustomerDialog({ customer, today, onClose, onSaved }: {
   customer: Customer | null;
@@ -105,16 +111,6 @@ export function CustomerDialog({ customer, today, onClose, onSaved }: {
   const [work, setWork] = useState(customer?.work ?? '');
   const [address, setAddress] = useState(customer?.address ?? '');
   const [notes, setNotes] = useState(customer?.notes ?? '');
-  const [openings, setOpenings] = useState<Record<string, OpeningDraft>>(() =>
-    Object.fromEntries(
-      DEBT_CURRENCIES.map((currency) => {
-        const saved = customer?.openings.find((o) => o.currency === currency);
-        // المبلغ المحفوظ بلا أصفار زائدة: 1250.5000 ← 1250.5
-        const amount = saved ? saved.amount.replace(/\.?0+$/, '') : '';
-        return [currency, { amount, date: saved?.date ?? today, locked: !!saved?.locked }];
-      }),
-    ),
-  );
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const editing = !!customer;
@@ -123,11 +119,6 @@ export function CustomerDialog({ customer, today, onClose, onSaved }: {
     setter(e.target.value);
     setErr('');
   };
-  const setOpening = (currency: string, key: 'amount' | 'date') => (e: { target: { value: string } }) => {
-    setOpenings({ ...openings, [currency]: { ...openings[currency]!, [key]: e.target.value } });
-    setErr('');
-  };
-
   async function save() {
     if (busy) return;
     // رسائل اللوحة بترتيبها. تكرار الاسم وباقي القواعد يفحصها الخادم.
@@ -135,10 +126,7 @@ export function CustomerDialog({ customer, today, onClose, onSaved }: {
     if (!phone.trim()) return setErr('اكتب رقم الجوال أو الواتساب.');
     setBusy(true);
     try {
-      const body = {
-        name, phone, work, address, notes,
-        openings: DEBT_CURRENCIES.map((currency) => ({ currency, amount: openings[currency]!.amount, date: openings[currency]!.date })),
-      };
+      const body = { name, phone, work, address, notes };
       const saved = editing
         ? await api<{ id: string; name: string }>('PATCH', `/api/customers/${customer.id}`, body)
         : await api<{ id: string; name: string }>('POST', '/api/customers', body);
@@ -153,7 +141,7 @@ export function CustomerDialog({ customer, today, onClose, onSaved }: {
   const title = editing ? 'تعديل بيانات الزبون' : 'إضافة زبون';
   return (
     <div className="ov" role="dialog" aria-modal="true" aria-label={title}><div className="modal">
-      <div className="mh"><div><h2 style={{ margin: '0', fontSize: 'var(--fs-stat)', lineHeight: 'normal', fontWeight: '600' }}>{title}</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: 'var(--fs-body)' }}>الدين الجديد يُسجَّل من نموذج الحوالة، ودين ما قبل النظام يُدخل هنا ديناً افتتاحياً</p></div><button className="x" type="button" aria-label="إغلاق" onClick={onClose}>×</button></div>
+      <div className="mh"><div><h2 style={{ margin: '0', fontSize: 'var(--fs-stat)', lineHeight: 'normal', fontWeight: '600' }}>{title}</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: 'var(--fs-body)' }}>الدين المؤقت يُسجَّل من نموذج الحوالة، ودين ما قبل النظام من «تسجيل دين قديم» في صفحة الديون</p></div><button className="x" type="button" aria-label="إغلاق" onClick={onClose}>×</button></div>
       <label className="f"><label>الاسم الكامل</label><input type="text" value={name} onChange={set(setName)} placeholder="مثال: محمود عيسى" autoFocus /></label>
       <div className="two">
         <label className="f"><label>رقم الجوال / واتساب</label><input type="text" className="en" style={{ textAlign: 'left' }} value={phone} onChange={set(setPhone)} placeholder="+970 5xx xxx xxx" /></label>
@@ -161,23 +149,6 @@ export function CustomerDialog({ customer, today, onClose, onSaved }: {
       </div>
       <label className="f"><label>السكن</label><input type="text" value={address} onChange={set(setAddress)} placeholder="المدينة – الحي" /></label>
       <label className="f"><label>ملاحظات</label><textarea value={notes} onChange={set(setNotes)} placeholder="اختياري"></textarea></label>
-
-      <fieldset className="od">
-        <legend>دين افتتاحي <span className="hint" style={{ fontWeight: '500' }}>اختياري</span></legend>
-        <span className="hint">دين على الزبون من قبل النظام. لكل عملة مبلغها وتاريخه، والعملة الفارغة بلا دين افتتاحي.</span>
-        {DEBT_CURRENCIES.map((currency) => {
-          const row = openings[currency]!;
-          return (
-            <div className="odr" key={currency}>
-              <span className="odc"><b className="en">{currency}</b><span className="cap">{CURRENCY_NAMES[currency]}</span></span>
-              <input type="text" className="amt" value={row.amount} onChange={setOpening(currency, 'amount')} placeholder="0.00" disabled={row.locked} aria-label={`الدين الافتتاحي بـ ${currency}`} />
-              <input type="date" className="amt" value={row.date} max={today} onChange={setOpening(currency, 'date')} disabled={row.locked} aria-label={`تاريخ الدين الافتتاحي بـ ${currency}`} />
-              {row.locked && (<span className="cap odl">مقفل بعد أول حركة</span>)}
-            </div>
-          );
-        })}
-        <span className="hint">يُقفل الدين الافتتاحي وتاريخه لكل عملة بعد أول حركة عليها.</span>
-      </fieldset>
 
       {err && (<div className="err" role="alert">{err}</div>)}
       <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={onClose}>إلغاء</button><button className="btn pri" type="button" onClick={save} disabled={busy}>{editing ? 'حفظ التعديل' : 'حفظ الزبون'}</button></div>

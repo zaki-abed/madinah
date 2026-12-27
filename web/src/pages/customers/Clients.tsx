@@ -6,7 +6,7 @@ import '../../styles/clients.css';
 import '../../styles/customers-extra.css';
 import { errorMessage } from '../accounts/data';
 import { ClientsView } from './ClientsView';
-import { CustomerDialog, fmtD, lastWhatOf, sortedDebts, type Customer } from './shared';
+import { CustomerDialog, DEBT_CURRENCIES, fmtD, lastWhatOf, type Customer } from './shared';
 
 // شاشة «الزبائن» (لوحة Clients.dc.html). المنطق منقول من منطق اللوحة بنفس الأسماء.
 
@@ -41,11 +41,13 @@ export function Clients() {
 
   const query = q.trim();
   const digits = query.replace(/\s/g, '');
-  const withDebt = list.filter((c) => c.debts.length > 0).length;
+  // «عليه دين»: مؤقت أو قديم (القاعدة 48)، والعملات من النوعين بلا جمع للمبالغ
+  const owes = (c: Customer) => c.debts.length > 0 || c.legacy.length > 0;
+  const withDebt = list.filter(owes).length;
   const noDebt = list.length - withDebt;
   const rows = list
     .filter((c) => {
-      const has = c.debts.length > 0;
+      const has = owes(c);
       if (view === 'debt' && !has) return false;
       if (view === 'clear' && has) return false;
       if (query && !c.name.includes(query) && !(c.address ?? '').includes(query) && !c.phone.replace(/\s/g, '').includes(digits)) return false;
@@ -53,7 +55,7 @@ export function Clients() {
     })
     .sort((a, b) => a.name.localeCompare(b.name, 'ar'))
     .map((c) => {
-      const currencies = sortedDebts(c).map((d) => d.currency);
+      const currencies = DEBT_CURRENCIES.filter((k) => c.debts.some((d) => d.currency === k) || c.legacy.some((d) => d.currency === k));
       return {
         id: c.id, to: `/clients/${c.id}`, name: c.name, addr: c.address ?? '—', phone: c.phone, work: c.work ?? '—', stopped: !c.active,
         debt: currencies.length ? 'عليه دين' : 'لا يوجد دين', hasCurs: currencies.length > 0, curs: currencies.join(' · '),
