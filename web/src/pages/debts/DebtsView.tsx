@@ -36,7 +36,7 @@ export function DebtsView({ vm }: { vm: any }) {
   <tbody>{rows.map((r: any) => (<Fragment key={r.id}><tr>
    <td><div className="who"><Avatar name={r.name} /><div><Link to={r.to} className="nm">{r.name}</Link>{r.stopped && (<> <span className="pill neutral">موقوف</span></>)}<div className="cap">{r.addr}</div></div></div></td>
    <td><div className="bals">{r.bals.map((b: any, b_i: number) => (<Fragment key={b_i}><span className="bal"><b className="amt"><Cur>{b.amt}</Cur></b><span className="en">{b.cur}</span></span></Fragment>))}{r.paid && (<><span className="tp ok">مسدَّد بالكامل</span></>)}</div></td>
-   <td><span className={r.ageCls}><i className="dot"></i>{r.age}</span></td>
+   <td><span className={r.ageCls}>{r.age}</span></td>
    <td><span className="amt">{r.last}</span><div className="cap">{r.lastWhat}</div></td>
    <td><Link to={r.to} className="open">فتح الملف ←</Link></td>
   </tr></Fragment>))}</tbody></table></div>

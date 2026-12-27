@@ -34,7 +34,7 @@ export function ClientsView({ vm }: { vm: any }) {
    <td><span className="en">{r.phone}</span></td>
    <td>{r.addr}</td>
    <td>{r.work}</td>
-   <td><span className={r.debtCls}><i className="dot"></i>{r.debt}</span>{r.hasCurs && (<> <span className="en cur">{r.curs}</span></>)}</td>
+   <td><span className={r.debtCls}>{r.debt}</span>{r.hasCurs && (<> <span className="en cur">{r.curs}</span></>)}</td>
    <td><span className="amt">{r.last}</span><div className="cap">{r.lastWhat}</div></td>
    <td><Link to={r.to} className="open">فتح الملف ←</Link></td>
   </tr></Fragment>))}</tbody></table></div>

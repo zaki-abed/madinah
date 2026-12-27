@@ -112,7 +112,7 @@ export function Customer() {
 <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '16px', justifyContent: 'space-between' }}>
  <div>
   <nav aria-label="مسار التنقل" className="cap" style={{ fontSize: 'var(--fs-body)', marginBottom: '6px' }}><Link to="/clients" style={{ textDecoration: 'none', fontWeight: '500' }}>الزبائن</Link> <span aria-hidden="true">‹</span> <span>{name}</span></nav>
-  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}><Avatar name={name} size={44} /><h1 style={{ margin: '0', fontSize: 'var(--fs-page)', lineHeight: 'normal', fontWeight: '600' }}>{name}</h1>{!customer.active && (<span className="pill neutral">موقوف</span>)}<span className={ageCls}><i className="dot"></i>{ageText}</span></div>
+  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}><Avatar name={name} size={44} /><h1 style={{ margin: '0', fontSize: 'var(--fs-page)', lineHeight: 'normal', fontWeight: '600' }}>{name}</h1>{!customer.active && (<span className="pill neutral">موقوف</span>)}<span className={ageCls}>{ageText}</span></div>
  </div>
  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
   {customer.active && (<button className="btn" type="button" disabled={!canUnify} title={canUnify ? undefined : 'لا يوجد دين بالشيكل أو الدينار أو اليورو لتوحيده'} onClick={() => { setUnifying(true); setFlash(''); }}>توحيد بالدولار</button>)}
