@@ -1,7 +1,7 @@
 /*DS:start — Madina Design System v1 (layer موحّد، لا تعدّل داخل الصفحة)*/
 :root{--font-ui:'Readex Pro Variable','Readex Pro',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;--font-money:'IBM Plex Sans','Readex Pro Variable','Readex Pro',system-ui,sans-serif;--fs-page:22px;--fs-section:16px;--fs-subsection:14px;--fs-tab:13.5px;--fs-body:13px;--fs-small:12.5px;--fs-help:12px;--fs-tiny:11.5px;--fs-stat:22px;--fs-stat-lg:26px;--fw-regular:400;--fw-medium:500;--fw-semibold:600;--lh-text:1.75;--text-main:#1d1d1d;--text-label:#3f3f46;--text-soft:#71717a;--text-muted:#71717a;--text-danger:#c20e4d;--text-success:#0e793c;--brand:#273c75;--brand-dark:#1f3166;--brand-soft:#eef1f8;--brand-btn:#dfe3ee;--brand-btn-hover:#d2d8e8;--brand-line:#c7cfe3;--line:#e4e4e7;--line-2:#f0f0f1;--surface-2:#f4f4f5;--surface-3:#f4f4f5;--dot-warn:#f19f32;--dot-ok:#0cc15e;--text-strong:#1d1d1d;--ds-navy:var(--brand);--ds-navy-2:var(--brand-dark);--ds-ink:var(--text-main);--ds-teal:#16B8A6;--ds-teal-ink:#0A5F56;--ds-link:var(--brand);--ds-amber:#F2B84B;--ds-bg:#fafafa;--ds-surface:#fff;--ds-subtle:#fafafa;--ds-line:var(--line);--ds-line-2:var(--line-2);--ds-field:#d4d4d8;--ds-text:var(--text-main);--ds-text-2:var(--text-soft);--ds-text-3:var(--text-muted);--ds-ok:#0e793c;--ds-ok-bg:#D8F3E1;--ds-bad:#c20e4d;--ds-bad-bg:color-mix(in srgb,#c20e4d 12%,#fff);--ds-warn:#936316;--ds-warn-bg:#fdedd3;--ds-info:#135482;--ds-info-bg:#d5effe;--ds-r-sm:8px;--ds-r-md:10px;--ds-r-lg:12px;--ds-r-xl:14px;--ds-f-ar:var(--font-ui);--ds-f-en:var(--font-ui);--ds-f-num:var(--font-money)}
 /* قاعدة الألوان (26/12/2026): اللون قليل، ولكل لون معنى واحد. كل الألوان هنا، ولا تُكتب في الصفحات. */
-:root{--c-page:#fafafa;--c-surface:#fff;--c-line:#e4e4e7;--c-line-soft:#f0f0f1;--c-field:#d4d4d8;--c-head-bg:#f4f4f5;--c-head-text:#52525b;--c-text:#1d1d1d;--c-text-2:#71717a;--c-text-2-gray:#52525b;--c-text-label:#3f3f46;--c-in:#0e793c;--c-out:#c20e4d;--c-out-soft:color-mix(in srgb,#c20e4d 8%,#fff);--c-badge-bad-bg:color-mix(in srgb,#c20e4d 12%,#fff);--c-badge-bad:#c20e4d;--c-info:#135482;--c-info-bg:#d5effe;--c-teal:#0A5F56;--c-teal-bg:#DDF5F2;--c-warn:#936316;--c-badge-warn-bg:#fdedd3;--c-badge-warn:#936316;--c-badge-ok-bg:#D8F3E1;--c-badge-ok:#0e793c;--c-badge-neutral-bg:#f4f4f5;--c-badge-neutral:#3f3f46;--c-brand:#273c75;--c-brand-dark:#1f3166;--c-btn2-bg:#dfe3ee;--c-btn2-bg-hover:#d2d8e8;--c-btn2-text:#273c75;--av-0-bg:#E9ECF5;--av-0:#2C3B71;--av-1-bg:#E6F4EC;--av-1:#316A3C;--av-2-bg:#F4E7EE;--av-2:#7F2951;--av-3-bg:#FBF0DE;--av-3:#74511F}
+:root{--c-page:#fafafa;--c-side-bg:#1a2546;--c-side-text:rgba(255,255,255,.74);--c-side-muted:rgba(255,255,255,.46);--c-side-line:rgba(255,255,255,.09);--c-side-hover:rgba(255,255,255,.06);--c-side-on:rgba(255,255,255,.12);--c-surface:#fff;--c-line:#e4e4e7;--c-line-soft:#f0f0f1;--c-field:#d4d4d8;--c-head-bg:#f4f4f5;--c-head-text:#52525b;--c-text:#1d1d1d;--c-text-2:#71717a;--c-text-2-gray:#52525b;--c-text-label:#3f3f46;--c-in:#0e793c;--c-out:#c20e4d;--c-out-soft:color-mix(in srgb,#c20e4d 8%,#fff);--c-badge-bad-bg:color-mix(in srgb,#c20e4d 12%,#fff);--c-badge-bad:#c20e4d;--c-info:#135482;--c-info-bg:#d5effe;--c-teal:#0A5F56;--c-teal-bg:#DDF5F2;--c-warn:#936316;--c-badge-warn-bg:#fdedd3;--c-badge-warn:#936316;--c-badge-ok-bg:#D8F3E1;--c-badge-ok:#0e793c;--c-badge-neutral-bg:#f4f4f5;--c-badge-neutral:#3f3f46;--c-brand:#273c75;--c-brand-dark:#1f3166;--c-btn2-bg:#dfe3ee;--c-btn2-bg-hover:#d2d8e8;--c-btn2-text:#273c75;--av-0-bg:#E9ECF5;--av-0:#2C3B71;--av-1-bg:#E6F4EC;--av-1:#316A3C;--av-2-bg:#F4E7EE;--av-2:#7F2951;--av-3-bg:#FBF0DE;--av-3:#74511F}
 /* الخطوط */
 .app{font-family:var(--ds-f-ar);font-size:var(--fs-body);font-weight:var(--fw-regular);line-height:1.6;color:var(--text-main)}
 .app button,.app input,.app select,.app textarea{font-family:inherit}
@@ -126,6 +126,21 @@
 .xa-acc,.xa-seg button{color:var(--c-text-2-gray)}
 .xa-acc.on,.xa-seg button.on{color:var(--c-text);box-shadow:0 1px 2px rgba(29,29,29,.08)}
 /* ===== نهاية قاعدة الألوان ===== */
+/* ===== تصميم جدول الكشف (27/12/2026): رأس كحلي فاتح بنقطتي المعنى، وفوتر واضح بصف ختامي كحلي ===== */
+.bst thead th{background:var(--brand-soft);color:var(--c-brand);font-weight:var(--fw-medium);padding-top:12px;padding-bottom:12px}
+.bst thead th small{color:color-mix(in srgb,var(--c-brand) 55%,#fff);font-weight:var(--fw-regular)}
+.bst thead th:nth-child(3)::before,.bst thead th:nth-child(4)::before{content:"";display:inline-block;width:7px;height:7px;border-radius:999px;margin-inline-end:6px;vertical-align:1px}
+.bst thead th:nth-child(3)::before{background:var(--c-out)}
+.bst thead th:nth-child(4)::before{background:var(--c-in)}
+.bst tfoot tr:first-child td{background:var(--c-surface);border:0;border-top:1px solid var(--brand-line);padding-top:14px;padding-bottom:14px}
+.bst tfoot tr:first-child td.ar{color:var(--c-text-2-gray);font-weight:var(--fw-medium)}
+.bst tfoot tr.cl td,.bst tfoot tr.bsclose td{background:var(--c-brand);color:#fff;border:0;padding-top:14px;padding-bottom:14px;font-weight:var(--fw-semibold)}
+.bst tfoot tr.cl td,.bst tfoot tr.bsclose td{border-radius:0!important}
+.bst tfoot tr.cl td:first-child,.bst tfoot tr.bsclose td:first-child{border-top-right-radius:10px!important;border-bottom-right-radius:10px!important}
+.bst tfoot tr.cl td:last-child,.bst tfoot tr.bsclose td:last-child{border-top-left-radius:10px!important;border-bottom-left-radius:10px!important}
+.bst tfoot tr.cl td.n,.bst tfoot tr.bsclose td.n{font-size:var(--fs-subsection)}
+.bst tfoot tr.cl td .bsd,.bst tfoot tr.bsclose td .bsd,.bst tfoot tr.cl td [style*="color"],.bst tfoot tr.bsclose td [style*="color"]{color:color-mix(in srgb,#fff 70%,var(--c-brand))!important}
+
 /* الحركة: الداخل أخضر بإشارة +، والخارج أحمر بإشارة − (الإشارة جزء من النص) */
 .mv-in{color:var(--c-in)}
 .mv-out{color:var(--c-out)}

@@ -35,3 +35,27 @@
 .amt{font-family:var(--ds-f-num);font-weight:400;direction:ltr;unicode-bidi:isolate}
 .en{font-family:var(--ds-f-en);direction:ltr;unicode-bidi:isolate}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ===== تجربة الشكل شبه الغامق (27/12/2026): القائمة الجانبية غامقة والمحتوى فاتح ===== */
+.side{background:var(--c-side-bg);color:var(--c-side-text);border-inline-end:0}
+.brand{border-bottom-color:var(--c-side-line)}
+.brand svg{background:rgba(255,255,255,.1)}
+.brand-name{color:#fff}
+.brand-sub{color:var(--c-side-text)}
+.brand-en{color:var(--c-side-muted)}
+.nav{color:var(--c-side-text)}
+.nav svg{color:var(--c-side-muted)}
+.nav:hover{background:var(--c-side-hover);color:#fff}
+.nav:hover svg{color:#fff}
+.nav.on{background:var(--c-side-on);color:#fff}
+.nav.on svg{color:#fff}
+.nav.off,.nav.off:hover{color:var(--c-side-muted);background:transparent}
+.sec{color:var(--c-side-muted)}
+.tag{background:rgba(255,255,255,.08);color:var(--c-side-muted)}
+.side-foot{border-top-color:var(--c-side-line)}
+.side-foot .nav:hover{background:var(--c-side-hover)}
+.side-avatar{background:rgba(255,255,255,.12);color:#fff}
+.side-user-name{color:#fff}
+.side-user-role{color:var(--c-side-muted)}
+.side-logout{color:var(--c-side-text)}
+.side-logout:hover{background:var(--c-side-hover);color:#fff}
