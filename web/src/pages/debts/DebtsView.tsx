@@ -6,7 +6,7 @@ import { Cur } from '../../components/Cur';
 
 /** العرض منقول من لوحة Customers.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function DebtsView({ vm }: { vm: any }) {
-  const { ageChips, countText, curChips, debtors, lateCls, lateText, noRows, onQ, pageErr, q, rows, showPaid, togglePaid, totals } = vm;
+  const { ageChips, countText, curChips, debtors, noRows, onQ, pageErr, q, rows, showPaid, togglePaid, totals } = vm;
   return (
     <div className="pg-debts" style={{ display: 'contents' }}>
 <main className="main">
@@ -18,8 +18,8 @@ export function DebtsView({ vm }: { vm: any }) {
 {pageErr && (<div className="err" role="alert">{pageErr}</div>)}
 
 <section className="card sts" aria-label="مجموع الديون لنا">
- <div className="st" style={{ ['--c' as any]: 'var(--c-brand)' }}><span className="cap"><i className="dot"></i>الزبائن المدينون</span><b className="amt"><Cur>{debtors}</Cur></b><span className={lateCls}>{lateText}</span></div>
- {totals.map((t: any, t_i: number) => (<Fragment key={t_i}><div className="st" style={{ ['--c' as any]: 'var(--c-out)' }}><span className="cap"><i className="dot"></i>لنا عند الزبائن · <span className="en">{t.cur}</span></span><b className="amt"><Cur>{t.amt}</Cur></b><span className="cap">{t.name} · {t.people}</span></div></Fragment>))}
+ <div className="st"><span className="cap">الزبائن المدينون</span><b className="amt"><Cur>{debtors}</Cur></b></div>
+ {totals.map((t: any, t_i: number) => (<Fragment key={t_i}><div className="st" style={{ ['--t' as any]: 'var(--c-out)' }}><span className="cap">لنا عند الزبائن</span><b className="amt"><Cur>{`${t.amt} ${t.cur}`}</Cur></b><span className="cap">{t.people}</span></div></Fragment>))}
 </section>
 <p className="cap" style={{ margin: '-12px 0 0', fontSize: 'var(--fs-body)' }}>تسديد دفعات الديون يتم من صفحة <Link to="/transfers" style={{ fontWeight: '500', textDecoration: 'none' }}>الحوالات</Link>، باختيار «سداد دين» في نموذج الحوالة، وإضافة زبون جديد تتم من صفحة <Link to="/clients" style={{ fontWeight: '500', textDecoration: 'none' }}>الزبائن</Link>.</p>
 
