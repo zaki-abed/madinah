@@ -9,6 +9,7 @@ import { registerAuth } from './auth.js';
 import { registerCards } from './cards.js';
 import { registerCustomers } from './customers.js';
 import { registerDashboard } from './dashboard.js';
+import { registerDebts } from './debts.js';
 import { registerExpenses } from './expenses.js';
 import { registerFunds } from './funds.js';
 import { registerLimits } from './limits.js';
@@ -90,6 +91,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   registerTeam(app, options.pool, options.cookieSecure);
   registerTransfers(app, options.pool);
   registerCustomers(app, options.pool);
+  registerDebts(app, options.pool);
   registerOffices(app, options.pool);
   registerLimits(app, options.pool);
   registerCards(app, options.pool);

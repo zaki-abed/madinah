@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { requireAuth } from './auth.js';
 import type { Pool } from './db.js';
 import { sumAmounts } from './money.js';
+import { OPEN_TEMP_DEBTS } from './debts.js';
 import { loadPaypalVault } from './paypal-vault.js';
 
 // لوحة التحكم (المرحلة A6، لوحة Main.dc.html). قراءة فقط: لا تكتب شيئاً ولا تغيّر أي رصيد.
@@ -36,7 +37,7 @@ const MONTH_START = "date_trunc('month', now() AT TIME ZONE 'Asia/Jerusalem')::d
 
 export function registerDashboard(app: FastifyInstance, pool: Pool): void {
   app.get('/api/dashboard', { preHandler: requireAuth }, async () => {
-    const [today, accounts, flows, capital, profits, paypal] = await Promise.all([
+    const [today, accounts, flows, capital, profits, paypal, tempDebts] = await Promise.all([
       pool.query<{ today: string }>("SELECT (now() AT TIME ZONE 'Asia/Jerusalem')::date::text AS today"),
       // حسابات كل خزنة بأرصدتها (بلا PayPal: خزنته تُحمَّل وحدها بمجموع تقريبي بالدولار،
       // وبلا تطبيقات البطاقات: أرصدتها خارج كل الخزائن، القرار 31)
@@ -73,7 +74,8 @@ export function registerDashboard(app: FastifyInstance, pool: Pool): void {
                 bool_and(v IS NOT NULL) AS converted
          FROM m GROUP BY key`,
       ),
-      // رأس المال لكل عملة: أرصدة الحسابات (بلا PayPal) + أرصدة تطبيقات البطاقات + ديون الزبائن + ما على المكاتب − ما للمكاتب.
+      // رأس المال لكل عملة: أرصدة الحسابات (بلا PayPal) + أرصدة تطبيقات البطاقات + الديون المؤقتة على الزبائن + ما على المكاتب − ما للمكاتب.
+      // الديون القديمة لا تدخل في رأس المال (القاعدة 48): v_customer_balances للمؤقتة فقط.
       // تطبيقات البطاقات خارج الخزائن لكنها من رأس المال بسطر مستقل (القرار 31)، فلا ينقص عند شحنها.
       pool.query<{ currency: string; acc: string; cards: string; plus: string; minus: string; net: string }>(
         `WITH acc AS (
@@ -109,6 +111,8 @@ export function registerDashboard(app: FastifyInstance, pool: Pool): void {
          GROUP BY profit_currency`,
       ),
       loadPaypalVault(pool),
+      // تذكير المطالبة: كل الديون المؤقتة المفتوحة، الأقدم أولاً (القاعدة 48)
+      pool.query(OPEN_TEMP_DEBTS),
     ]);
 
     const flowOf = (key: string) => flows.rows.find((f) => f.key === key);
@@ -148,6 +152,7 @@ export function registerDashboard(app: FastifyInstance, pool: Pool): void {
         USDT: profits.rows.find((p) => p.currency === 'USDT')?.total ?? '0.00',
         USD: profits.rows.find((p) => p.currency === 'USD')?.total ?? '0.00',
       },
+      tempDebts: tempDebts.rows,
     };
   });
 }

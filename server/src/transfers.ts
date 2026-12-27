@@ -38,6 +38,8 @@ const transferBody = z.object({
   to: party,
   /** «حوالة» أو «سداد دين» (للزبون المسجّل الذي عليه دين). */
   kind: z.enum(['normal', 'repay']).default('normal'),
+  /** «سداد دين»: أي دين يُسدَّد، المؤقت (من الحوالات) أو القديم (القاعدة 48). بلا قيمة: الوحيد الموجود بالعملة. */
+  debtClass: z.enum(['temp', 'legacy']).optional(),
   /** هل استلمنا المبلغ؟ كاملاً، أو جزءاً والباقي دين، أو لا شيء والكل دين. */
   received: z.enum(['full', 'part', 'none']).default('full'),
   /** المبلغ الكلي للحوالة: ما يجب أن يدفعه الزبون، بعملة ما سلّمناه. */
@@ -465,19 +467,37 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
           if (outRate === null) errors.push(`أدخل سعر الصرف (${outAccount.currency} لكل 1 ${okOffice.currency}).`);
         }
 
-        // سداد دين: بنفس عملة الدين، ولا يتجاوزه
+        // سداد دين: بنفس عملة الدين، ولا يتجاوزه. الدين القديم والمؤقت لا يُجمعان (القاعدة 48):
+        // كل سداد على نوع واحد، يُختار إذا كان على الزبون النوعان بالعملة نفسها.
+        let debtClass: 'TEMP' | 'LEGACY' = 'TEMP';
         if (repay && debtor && inAccount) {
-          const debts = await client.query<{ currency: string; balance: string }>(
-            `SELECT currency, balance::text AS balance FROM v_customer_balances
-             WHERE customer_id = $1 AND balance > 0 ORDER BY array_position(ARRAY['USD','ILS','JOD','EUR'], currency)`,
+          const debts = await client.query<{ cls: 'temp' | 'legacy'; currency: string; balance: string }>(
+            `SELECT 'temp' AS cls, currency, balance::text AS balance FROM v_customer_balances
+             WHERE customer_id = $1 AND balance > 0
+             UNION ALL
+             SELECT 'legacy', currency, balance::text FROM v_customer_legacy_balances
+             WHERE customer_id = $1 AND balance > 0
+             ORDER BY 1 DESC, 2`,
             [debtor.id],
           );
-          const debt = debts.rows.find((row) => row.currency === inAccount.currency);
+          const inCurrency = debts.rows.filter((row) => row.currency === inAccount.currency);
+          const label = (cls: 'temp' | 'legacy') => (cls === 'legacy' ? 'دين قديم' : 'دين مؤقت');
+          const chosen = body.debtClass
+            ? inCurrency.find((row) => row.cls === body.debtClass)
+            : inCurrency.length === 1 ? inCurrency[0] : undefined;
           if (!debts.rowCount) errors.push('لا يوجد دين مفتوح على الزبون.');
-          else if (!debt) {
-            errors.push(`لا يوجد على الزبون دين بـ ${inAccount.currency}. اختر حساباً بعملة الدين (${debts.rows.map((row) => row.currency).join('، ')}).`);
-          } else if (inAmount !== null && compareAmounts(inAmount, debt.balance) > 0) {
-            errors.push(`المبلغ أكبر من الدين (${formatAmount(debt.balance)} ${inAccount.currency}).`);
+          else if (!inCurrency.length) {
+            const currencies = [...new Set(debts.rows.map((row) => row.currency))];
+            errors.push(`لا يوجد على الزبون دين بـ ${inAccount.currency}. اختر حساباً بعملة الدين (${currencies.join('، ')}).`);
+          } else if (!body.debtClass && inCurrency.length > 1) {
+            errors.push('على الزبون دين قديم ودين مؤقت بهذه العملة. اختر أي دين يُسدَّد.');
+          } else if (!chosen) {
+            errors.push(`لا يوجد على الزبون ${label(body.debtClass!)} بـ ${inAccount.currency}.`);
+          } else {
+            debtClass = chosen.cls === 'legacy' ? 'LEGACY' : 'TEMP';
+            if (inAmount !== null && compareAmounts(inAmount, chosen.balance) > 0) {
+              errors.push(`المبلغ أكبر من ${chosen.cls === 'legacy' ? 'الدين القديم' : 'الدين المؤقت'} (${formatAmount(chosen.balance)} ${inAccount.currency}).`);
+            }
           }
         }
 
@@ -554,8 +574,9 @@ export function registerTransfers(app: FastifyInstance, pool: Pool): void {
         // حركة الدين أو السداد بعد حركتي الحوالة: القاعدة تطابقها معهما (MD027)
         if (repay) {
           await client.query(
-            `INSERT INTO customer_debt_movements (group_id, customer_id, kind, currency, amount) VALUES ($1, $2, 'PAYMENT', $3, $4)`,
-            [group.rows[0]!.id, body.from.customerId, inAccount!.currency, inAmount],
+            `INSERT INTO customer_debt_movements (group_id, customer_id, kind, currency, amount, debt_class)
+             VALUES ($1, $2, 'PAYMENT', $3, $4, $5)`,
+            [group.rows[0]!.id, body.from.customerId, inAccount!.currency, inAmount, debtClass],
           );
         } else if (debt) {
           await client.query(

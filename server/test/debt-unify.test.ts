@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
 import { SESSION_COOKIE } from '../src/auth.js';
 import { withTransaction } from '../src/db.js';
-import { balanceOf, createAccount, createUser, openTestDb, unique, type TestDb } from './helpers.js';
+import { balanceOf, createAccount, createUser, legacyDebt, openTestDb, tempDebt, unique, type TestDb } from './helpers.js';
 
 // المرحلة 4ج: «توحيد الديون بالدولار» من ملف الزبون.
 
@@ -29,13 +29,14 @@ afterAll(async () => {
 const day = (daysAgo: number) =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(new Date(Date.now() - daysAgo * 86_400_000));
 
-/** زبون بديون افتتاحية: { USD: '4000', ILS: '2000' }. */
+/** زبون بديون مؤقتة من حوالات قبل 30 يوماً: { USD: '4000', ILS: '2000' }. التوحيد للمؤقتة فقط (القاعدة 48). */
 async function customer(debts: Record<string, string>) {
   const name = unique('زبون توحيد');
-  const openings = Object.entries(debts).map(([currency, amount]) => ({ currency, amount, date: day(30) }));
-  const response = await app.inject({ method: 'POST', url: '/api/customers', cookies, payload: { name, phone: '0599333444', openings } });
+  const response = await app.inject({ method: 'POST', url: '/api/customers', cookies, payload: { name, phone: '0599333444' } });
   expect(response.statusCode).toBe(201);
-  return { id: response.json().id as string, name };
+  const id = response.json().id as string;
+  for (const [currency, amount] of Object.entries(debts)) await tempDebt(db, userId, id, currency, amount, 30);
+  return { id, name };
 }
 async function debts(customerId: string): Promise<Record<string, string>> {
   const result = await db.app.query<{ currency: string; balance: string }>(
@@ -150,7 +151,8 @@ describe('توحيد الديون بالدولار', () => {
       agreed: '300',
     })).json();
     const statement = await app.inject({ method: 'GET', url: `/api/customers/${c.id}/statement`, cookies });
-    const entries = statement.json().entries as Record<string, unknown>[];
+    // الديون المؤقتة نفسها من حوالات، ثم حركات التوحيد
+    const entries = (statement.json().entries as Record<string, unknown>[]).filter((e) => e.ref === number);
     expect(entries.map((e) => [e.kind, e.currency, e.amount, e.rate, e.ref])).toEqual([
       ['unify-out', 'EUR', '90.0000', '0.9', number],
       ['unify-out', 'ILS', '365.0000', '3.65', number],
@@ -159,6 +161,29 @@ describe('توحيد الديون بالدولار', () => {
     expect(entries[2]).toMatchObject({ total: '300.0000', unified: 'ILS + EUR', account: null });
     const profile = await app.inject({ method: 'GET', url: `/api/customers/${c.id}`, cookies });
     expect(profile.json().customer.lastDebt).toMatchObject({ kind: 'unify' });
+  });
+});
+
+describe('التوحيد للديون المؤقتة فقط (القاعدة 48)', () => {
+  it('الدين القديم يبقى بعملته ولا يدخل في التوحيد', async () => {
+    const c = await customer({ ILS: '365' });
+    await legacyDebt(db, userId, c.id, 'ILS', '1000');
+    await legacyDebt(db, userId, c.id, 'USD', '500');
+    const response = await unify(c.id, { currencies: [{ currency: 'ILS', rate: '3.65' }], agreed: '100' });
+    expect(response.statusCode).toBe(201);
+    expect(await debts(c.id)).toEqual({ ILS: '0.0000', USD: '100.0000' });
+    const legacy = await db.app.query<{ currency: string; balance: string }>(
+      'SELECT currency, balance::text FROM v_customer_legacy_balances WHERE customer_id = $1 ORDER BY currency',
+      [c.id],
+    );
+    expect(legacy.rows).toEqual([{ currency: 'ILS', balance: '1000.0000' }, { currency: 'USD', balance: '500.0000' }]);
+  });
+
+  it('زبون عليه دين قديم فقط لا يُوحَّد', async () => {
+    const c = await customer({});
+    await legacyDebt(db, userId, c.id, 'ILS', '1000');
+    const response = await unify(c.id, { currencies: [{ currency: 'ILS', rate: '3.65' }], agreed: '300' });
+    expect(response.statusCode).toBeGreaterThanOrEqual(400);
   });
 });
 

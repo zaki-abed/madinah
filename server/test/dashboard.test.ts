@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
 import { SESSION_COOKIE } from '../src/auth.js';
-import { createAccount, createUser, openTestDb, unique, type TestDb } from './helpers.js';
+import { createAccount, createUser, legacyDebt, openTestDb, tempDebt, unique, type TestDb } from './helpers.js';
 
 // لوحة التحكم (المرحلة A6): قراءة فقط. الخزائن ودخل وخرج الشهر، صافي رأس المال لكل عملة،
 // PayPal سطر مستقل تقريبي بالدولار، وأرباح الشهر من خانة «الربح» في الحوالات.
@@ -37,6 +37,7 @@ type Dash = {
   today: string; vaults: Vault[]; capital: Capital[];
   paypalCapital: { total: string | null; converted: boolean; approx: boolean; totals: { currency: string; total: string }[]; count: number };
   profits: { USDT: string; USD: string };
+  tempDebts: { customerId: string; currency: string; remaining: string; days: number }[];
 };
 const call = (method: 'GET' | 'POST', url: string, payload?: unknown) =>
   app.inject({ method, url, cookies, ...(payload === undefined ? {} : { payload: payload as object }) });
@@ -120,13 +121,14 @@ describe('لوحة التحكم: صافي رأس المال', () => {
     for (const c of d.capital) expect(n(c.net)).toBeCloseTo(n(c.acc) + n(c.cards) + n(c.plus) - n(c.minus), 2);
   });
 
-  it('دين الزبون «لنا» بعملته، ورصيد المكتب «علينا» أو «لنا» بالدولار', async () => {
+  it('الدين المؤقت «لنا» بعملته والدين القديم خارج رأس المال، ورصيد المكتب «علينا» أو «لنا» بالدولار', async () => {
     const before = await dash();
     await account('ILS', '700');
-    const customer = await call('POST', '/api/customers', {
-      name: unique('زبون اللوحة'), phone: '0599000111', openings: [{ currency: 'ILS', amount: '2000', date: before.today }],
-    });
+    const customer = await call('POST', '/api/customers', { name: unique('زبون اللوحة'), phone: '0599000111' });
     expect(customer.statusCode, customer.body).toBe(201);
+    // حوالة «لم نستلم شيئاً» بـ 2000 شيكل: تخرج من حساب وتصير ديناً مؤقتاً، فرأس المال لا يتغير بها
+    await tempDebt(db, userId, customer.json().id, 'ILS', '2000', 3);
+    await legacyDebt(db, userId, customer.json().id, 'ILS', '9000');
     const office = (extra: object) => call('POST', '/api/offices', { name: unique('مكتب اللوحة'), phone: '+970 599 000 222', currency: 'USD', pct: '0', ...extra });
     expect((await office({ opening: '500', side: 'له' })).statusCode).toBe(201);
     expect((await office({ opening: '200', side: 'عليه' })).statusCode).toBe(201);
@@ -134,6 +136,9 @@ describe('لوحة التحكم: صافي رأس المال', () => {
     expect(diff(cap(after, 'ILS').acc, cap(before, 'ILS').acc)).toBe(700);
     expect(diff(cap(after, 'ILS').plus, cap(before, 'ILS').plus)).toBe(2000);
     expect(diff(cap(after, 'ILS').net, cap(before, 'ILS').net)).toBe(2700);
+    // تذكير المطالبة: الديون المؤقتة فقط، الأقدم أولاً
+    const mine = after.tempDebts.filter((d) => d.customerId === customer.json().id);
+    expect(mine.map((d) => [d.currency, d.remaining, d.days])).toEqual([['ILS', '2000.0000', 3]]);
     expect(diff(cap(after, 'USD').minus, cap(before, 'USD').minus)).toBe(500);
     expect(diff(cap(after, 'USD').plus, cap(before, 'USD').plus)).toBe(200);
     expect(diff(cap(after, 'USD').net, cap(before, 'USD').net)).toBe(-300);
