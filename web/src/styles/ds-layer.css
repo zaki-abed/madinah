@@ -128,7 +128,9 @@
 /* شارات الحالة (27/12/2026): خلفية فاتحة ونص ملوّن بلا نقطة، بدل «نقطة ملوّنة وبجانبها كلمة» */
 .age{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:var(--fs-help);font-weight:var(--fw-medium);white-space:nowrap;background:var(--c-badge-neutral-bg);color:var(--c-badge-neutral)}
 .age .dot{display:none}
-.age.a-n,.age.a-ok{background:var(--c-badge-ok-bg);color:var(--c-badge-ok)}
+/* الأخضر للمسدَّد فقط: الدين الحديث (أقل من 30 يوماً) ما زال ديناً فيأخذ الشارة المحايدة */
+.age.a-ok{background:var(--c-badge-ok-bg);color:var(--c-badge-ok)}
+.age.a-n{background:var(--c-badge-neutral-bg);color:var(--c-badge-neutral)}
 .age.a-w{background:var(--c-badge-warn-bg);color:var(--c-badge-warn)}
 .age.a-b,.age.a-d{background:var(--c-badge-bad-bg);color:var(--c-badge-bad)}
 .age.a-z,.age.a-x{background:var(--c-badge-neutral-bg);color:var(--c-badge-neutral)}
