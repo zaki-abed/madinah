@@ -69,14 +69,17 @@ textarea{font:inherit;font-size:var(--fs-body);border:1px solid var(--c-field);b
 .tbl.bd tbody tr:hover td{background:#FAFBFC}
 .nm{font-weight:500;text-decoration:none;color:var(--c-text)}
 .nm:hover{color:var(--c-brand);text-decoration:underline}
-.bals{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+/* أرصدة العملات جنباً إلى جنب في سطر واحد (الجدول عريض)، وتلتف فقط عند ضيق المساحة */
+.bals{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
 .bal{display:inline-flex;align-items:baseline;gap:6px;direction:ltr}
 .bal b.amt{font-weight:500;color:var(--c-text)}
 .bal .en{font-size:var(--fs-tiny);font-weight:500;color:var(--c-text-2-gray)}
 .tp{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:var(--fs-tiny);font-weight:500;white-space:nowrap}
 .age{display:inline-flex;align-items:center;font-weight:500;color:var(--c-text-label)}
 .age .dot{display:inline-block;width:8px;height:8px;border-radius:999px;background:var(--c-text-2);margin-inline-end:6px}
-.age.a-x .dot{display:none}.age.a-n .dot{background:#16B8A6}.age.a-w .dot{background:#E0A12B}.age.a-b{color:var(--c-out)}.age.a-b .dot{background:#D2493A}
+.age.a-x .dot{display:none}.age.a-n .dot{background:var(--c-in)}.age.a-w .dot{background:var(--dot-warn)}.age.a-b{color:var(--c-out)}.age.a-b .dot{background:var(--c-out)}
+/* الزبون: صورة رمزية بجانب الاسم والعنوان تحته */
+.who{display:flex;align-items:center;gap:10px}
 .open{font-size:var(--fs-body);font-weight:500;text-decoration:none;white-space:nowrap}
 .tb-b{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:var(--fs-body);font-weight:500;color:var(--c-brand);cursor:pointer;white-space:nowrap}
 .tb-b:hover{background:#F2FBFA}

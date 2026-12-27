@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment } from 'react';
+import { Avatar } from '../../components/Avatar';
 import { Link } from 'react-router-dom';
 import { Cur } from '../../components/Cur';
 
 /** العرض منقول من لوحة Customers.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function DebtsView({ vm }: { vm: any }) {
-  const { ageChips, countText, curChips, debtors, lateCls, lateText, noRows, onQ, pageErr, q, rows, showPaid, togglePaid, totals } = vm;
+  const { ageChips, countText, curChips, debtors, noRows, onQ, pageErr, q, rows, showPaid, togglePaid, totals } = vm;
   return (
     <div className="pg-debts" style={{ display: 'contents' }}>
 <main className="main">
@@ -17,8 +18,8 @@ export function DebtsView({ vm }: { vm: any }) {
 {pageErr && (<div className="err" role="alert">{pageErr}</div>)}
 
 <section className="card sts" aria-label="مجموع الديون لنا">
- <div className="st" style={{ ['--c' as any]: 'var(--c-brand)' }}><span className="cap"><i className="dot"></i>الزبائن المدينون</span><b className="amt"><Cur>{debtors}</Cur></b><span className={lateCls}>{lateText}</span></div>
- {totals.map((t: any, t_i: number) => (<Fragment key={t_i}><div className="st" style={{ ['--c' as any]: 'var(--c-out)' }}><span className="cap"><i className="dot"></i>لنا عند الزبائن · <span className="en">{t.cur}</span></span><b className="amt"><Cur>{t.amt}</Cur></b><span className="cap">{t.name} · {t.people}</span></div></Fragment>))}
+ <div className="st"><span className="cap">الزبائن المدينون</span><b className="amt"><Cur>{debtors}</Cur></b></div>
+ {totals.map((t: any, t_i: number) => (<Fragment key={t_i}><div className="st" style={{ ['--t' as any]: 'var(--c-out)' }}><span className="cap">لنا عند الزبائن</span><b className="amt"><Cur>{`${t.amt} ${t.cur}`}</Cur></b><span className="cap">{t.people}</span></div></Fragment>))}
 </section>
 <p className="cap" style={{ margin: '-12px 0 0', fontSize: 'var(--fs-body)' }}>تسديد دفعات الديون يتم من صفحة <Link to="/transfers" style={{ fontWeight: '500', textDecoration: 'none' }}>الحوالات</Link>، باختيار «سداد دين» في نموذج الحوالة، وإضافة زبون جديد تتم من صفحة <Link to="/clients" style={{ fontWeight: '500', textDecoration: 'none' }}>الزبائن</Link>.</p>
 
@@ -31,13 +32,11 @@ export function DebtsView({ vm }: { vm: any }) {
   <button className="tb-b" type="button" disabled title="قريباً"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>تصدير Excel</button>
  </div>
  <div style={{ overflowX: 'auto' }}><table className="tbl bd">
-  <thead><tr><th>الزبون</th><th>الجوال / واتساب</th><th>مجال العمل</th><th>الرصيد بكل عملة</th><th>أقدم دين</th><th>آخر حركة</th><th><span className="vh">إجراءات</span></th></tr></thead>
+  <thead><tr><th>الزبون</th><th>الرصيد بكل عملة</th><th>أقدم دين</th><th>آخر حركة</th><th><span className="vh">إجراءات</span></th></tr></thead>
   <tbody>{rows.map((r: any) => (<Fragment key={r.id}><tr>
-   <td><Link to={r.to} className="nm">{r.name}</Link>{r.stopped && (<> <span className="pill neutral">موقوف</span></>)}<div className="cap">{r.addr}</div></td>
-   <td><span className="en">{r.phone}</span></td>
-   <td>{r.work}</td>
+   <td><div className="who"><Avatar name={r.name} /><div><Link to={r.to} className="nm">{r.name}</Link>{r.stopped && (<> <span className="pill neutral">موقوف</span></>)}<div className="cap">{r.addr}</div></div></div></td>
    <td><div className="bals">{r.bals.map((b: any, b_i: number) => (<Fragment key={b_i}><span className="bal"><b className="amt"><Cur>{b.amt}</Cur></b><span className="en">{b.cur}</span></span></Fragment>))}{r.paid && (<><span className="tp ok">مسدَّد بالكامل</span></>)}</div></td>
-   <td><span className={r.ageCls}><i className="dot"></i>{r.age}</span></td>
+   <td><span className={r.ageCls}>{r.age}</span></td>
    <td><span className="amt">{r.last}</span><div className="cap">{r.lastWhat}</div></td>
    <td><Link to={r.to} className="open">فتح الملف ←</Link></td>
   </tr></Fragment>))}</tbody></table></div>

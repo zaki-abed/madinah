@@ -50,7 +50,6 @@ export function Debts() {
     return { cur: k, name: CURRENCY_NAMES[k], amt: m2(sumAmounts(amounts)), people: `${amounts.length}${amounts.length === 1 ? ' زبون' : ' زبائن'}`, n: amounts.length };
   }).filter((t) => t.n > 0);
   const debtors = list.filter((c) => c.debts.length > 0);
-  const late = debtors.filter((c) => daysOf(c) > 60).length;
   const query = q.trim();
   const digits = query.replace(/\s/g, '');
 
@@ -74,7 +73,7 @@ export function Debts() {
       const lastWhat = lastWhatOf(c);
       const lastDate = last?.date ?? c.openings.reduce<string | null>((max, o) => (max === null || o.date > max ? o.date : max), null) ?? c.lastDate ?? c.createdAt;
       return {
-        id: c.id, to: `/clients/${c.id}`, name: c.name, addr: c.address ?? '—', phone: c.phone, work: c.work ?? '—', stopped: !c.active,
+        id: c.id, to: `/clients/${c.id}`, name: c.name, addr: c.address ?? '—', stopped: !c.active,
         bals: open.map((d) => ({ amt: m2(d.amount), cur: d.currency })), paid: !open.length,
         age: oldest && today ? ageStr(oldest, today) : '—',
         ageCls: `age${!open.length ? ' a-x' : a > 60 ? ' a-b' : a > 30 ? ' a-w' : ' a-n'}`,
@@ -87,7 +86,6 @@ export function Debts() {
   });
   const vm: any = {
     pageErr, totals, debtors: String(debtors.length),
-    lateText: late ? `${late} عليهم دين أقدم من 60 يوماً` : 'لا يوجد دين أقدم من 60 يوماً', lateCls: late ? 'late' : 'cap',
     q, onQ: (e: { target: { value: string } }) => setQ(e.target.value),
     curChips: [chip(cur, 'all', 'الكل', setCur), ...DEBT_CURRENCIES.map((k) => chip(cur, k, k, setCur))],
     ageChips: [chip(age, 'all', 'الكل', setAge), chip(age, '30', 'أكثر من 30 يوماً', setAge), chip(age, '60', 'أكثر من 60 يوماً', setAge)],
