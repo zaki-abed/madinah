@@ -16,10 +16,10 @@ export function LimitsView({ vm }: { vm: any }) {
 {vm.hasFlash && (<div className="flash" role="status">{vm.flash}</div>)}
 
 <section className="card sts" aria-label="ملخص">
- <div className="st" style={{ ['--c' as any]: '#16B8A6', ['--t' as any]: '#0A5F56' }}><span className="cap"><i className="dot"></i>عليها ليميت</span><b className="amt"><Cur>{cntAll}</Cur></b><span className="cap">{cntAllSub}</span></div>
- <div className="st" style={{ ['--c' as any]: '#71717a', ['--t' as any]: '#3f3f46' }}><span className="cap"><i className="dot"></i>بدون ليميت</span><b className="amt"><Cur>{cntNoLim}</Cur></b><span className="cap">غير معرّف أو لا يوجد</span></div>
- <div className="st" style={{ ['--c' as any]: '#F2B84B', ['--t' as any]: '#875a1f' }}><span className="cap"><i className="dot"></i>قريب من الحد</span><b className="amt"><Cur>{cntWarn}</Cur></b><span className="cap">وصل لنسبة التنبيه</span></div>
- <div className="st" style={{ ['--c' as any]: '#D9534A', ['--t' as any]: '#b91e46' }}><span className="cap"><i className="dot"></i>وصل للحد</span><b className="amt"><Cur>{cntBad}</Cur></b><span className="cap">تجاوز الحد · تنبيه فقط</span></div>
+ <div className="st" style={{ ['--c' as any]: 'var(--c-field)' }}><span className="cap"><i className="dot"></i>عليها ليميت</span><b className="amt"><Cur>{cntAll}</Cur></b><span className="cap">{cntAllSub}</span></div>
+ <div className="st" style={{ ['--c' as any]: 'var(--c-text-2)', ['--t' as any]: 'var(--c-text-label)' }}><span className="cap"><i className="dot"></i>بدون ليميت</span><b className="amt"><Cur>{cntNoLim}</Cur></b><span className="cap">غير معرّف أو لا يوجد</span></div>
+ <div className="st" style={{ ['--c' as any]: 'var(--dot-warn)' }}><span className="cap"><i className="dot"></i>قريب من الحد</span><b className="amt"><Cur>{cntWarn}</Cur></b><span className="cap">وصل لنسبة التنبيه</span></div>
+ <div className="st" style={{ ['--c' as any]: 'var(--c-out)' }}><span className="cap"><i className="dot"></i>وصل للحد</span><b className="amt"><Cur>{cntBad}</Cur></b><span className="cap">تجاوز الحد · تنبيه فقط</span></div>
 </section>
 
 {hasAlerts && (<>
@@ -31,7 +31,7 @@ export function LimitsView({ vm }: { vm: any }) {
 
 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'space-between' }}>
  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>{chips.map((c: any, c_i: number) => (<Fragment key={c_i}><button type="button" className={c.cls} onClick={c.go}>{c.label}</button></Fragment>))}</div>
- <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--fs-body)', fontWeight: '500', color: '#52525b', cursor: 'pointer' }}><input type="checkbox" checked={onlyAlerts} onChange={toggleAlerts} style={{ width: '18px', height: '18px', accentColor: '#16B8A6' }} />التنبيهات فقط</label>
+ <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--fs-body)', fontWeight: '500', color: 'var(--c-text-2-gray)', cursor: 'pointer' }}><input type="checkbox" checked={onlyAlerts} onChange={toggleAlerts} style={{ width: '18px', height: '18px', accentColor: 'var(--c-brand)' }} />التنبيهات فقط</label>
 </div>
 
 <section className="card" style={{ padding: '18px 22px', display: 'flex', flexDirection: 'column', gap: '6px' }} aria-label="الحسابات التي عليها ليميت">

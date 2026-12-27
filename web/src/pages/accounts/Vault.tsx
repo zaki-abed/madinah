@@ -38,8 +38,8 @@ interface VaultDetail extends ApproxFields {
   moves: { id: string; date: string; account: string; description: string | null; amount: string; currency: string; by: string | null }[];
 }
 
-const GREEN = '#0c6d37';
-const RED = '#b91e46';
+const GREEN = 'var(--c-in)';
+const RED = 'var(--c-out)';
 const HIDDEN = '••••••';
 
 /**
@@ -134,10 +134,10 @@ export function Vault() {
           ) : null}
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', flex: '3 1 560px' }}>
-          <span style={{ fontSize: 'var(--fs-stat)', color: '#52525b' }} aria-hidden="true">=</span>
+          <span style={{ fontSize: 'var(--fs-stat)', color: 'var(--c-text-2-gray)' }} aria-hidden="true">=</span>
           {vault.accounts.map((account, index) => (
             <Fragment key={account.id}>
-              {index > 0 ? <span style={{ fontSize: 'var(--fs-stat)', color: '#52525b' }} aria-hidden="true">+</span> : null}
+              {index > 0 ? <span style={{ fontSize: 'var(--fs-stat)', color: 'var(--c-text-2-gray)' }} aria-hidden="true">+</span> : null}
               <div className="part">
                 <span className="cap">{account.provider} – {account.name}</span>
                 <b className="amt" style={{ fontSize: 'var(--fs-section)', textAlign: 'end' }}><Cur>{lineAmount(account)}</Cur></b>
@@ -184,7 +184,7 @@ export function Vault() {
                     <td style={{ minWidth: '150px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <div className="bar" style={{ flex: 1 }}>
-                          <span style={{ width: `${account.share}%`, background: '#273c75', borderRadius: '999px' }} />
+                          <span style={{ width: `${account.share}%`, background: 'var(--c-brand)', borderRadius: '999px' }} />
                         </div>
                         <span className="amt cap">{account.share}%</span>
                       </div>
@@ -199,7 +199,7 @@ export function Vault() {
                           <div className="cap">{account.lastAt}</div>
                         </>
                       ) : (
-                        <span className="cap" style={{ color: '#71717a' }}>لا توجد حركات</span>
+                        <span className="cap" style={{ color: 'var(--c-text-2)' }}>لا توجد حركات</span>
                       )}
                     </td>
                     <td>

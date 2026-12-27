@@ -25,7 +25,7 @@ export function ExpensesView({ vm }: { vm: any }) {
   <section className="card sts" aria-label="ملخص مصاريف الفترة">
     {sumCards.map((s: any) => (<Fragment key={s.key}>
       <div className="st" style={s.style}><span className="cap"><i className="dot"></i>{s.name} · {s.period}</span>
-        <div className="tot">{s.tot.map((x: any, x_i: number) => (<Fragment key={x_i}><b className="amt"><Cur>{x}</Cur></b></Fragment>))}{s.none && (<><b className="amt" style={{ color: '#71717a' }}>0.00</b></>)}</div>
+        <div className="tot">{s.tot.map((x: any, x_i: number) => (<Fragment key={x_i}><b className="amt" style={{ color: 'var(--c-out)' }}><Cur>{`−${x}`}</Cur></b></Fragment>))}{s.none && (<><b className="amt nil">—</b></>)}</div>
         <span className="cap">{s.count}</span>
       </div>
     </Fragment>))}
@@ -39,7 +39,7 @@ export function ExpensesView({ vm }: { vm: any }) {
     </div>
     <div className="tb">
       <div className="xa-seg" role="group" aria-label="البند">{catChips.map((c: any, c_i: number) => (<Fragment key={c_i}><button type="button" className={c.cls} aria-pressed={c.pressed} onClick={c.go}>{c.label}</button></Fragment>))}</div>
-      <label className="tsel" style={{ cursor: 'pointer' }}><input type="checkbox" checked={showCancelled} onChange={toggleCancelled} style={{ width: '16px', height: '16px', accentColor: '#16B8A6' }} />إظهار الملغاة</label>
+      <label className="tsel" style={{ cursor: 'pointer' }}><input type="checkbox" checked={showCancelled} onChange={toggleCancelled} style={{ width: '16px', height: '16px', accentColor: 'var(--c-brand)' }} />إظهار الملغاة</label>
       <button className="tb-b" type="button" disabled title="قريباً" style={{ marginInlineStart: 'auto' }}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>تصدير Excel</button>
     </div>
     <div style={{ overflow: 'auto', maxHeight: '600px' }}>
@@ -119,7 +119,7 @@ export function ExpensesView({ vm }: { vm: any }) {
   <div className="note">لا يُحذف المصروف، بل يبقى في السجل بحالة «ملغى»، ويعود المبلغ إلى رصيد الحساب.</div>
   <div className="f"><label htmlFor="ex-cr">سبب الإلغاء (إلزامي)</label><textarea id="ex-cr" value={cReason} onChange={onReason} placeholder="مثال: سُجّل مرتين بالخطأ"></textarea></div>
   {cErr && (<><div className="err" role="alert">{cErr}</div></>)}
-  <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={closeCancel}>تراجع</button><button className="btn" type="button" style={{ background: '#b91e46', borderColor: '#b91e46', color: '#fff' }} onClick={saveCancel} disabled={vm.saving}>تأكيد الإلغاء</button></div>
+  <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={closeCancel}>تراجع</button><button className="btn" type="button" style={{ background: 'var(--c-out)', borderColor: 'var(--c-out)', color: '#fff' }} onClick={saveCancel} disabled={vm.saving}>تأكيد الإلغاء</button></div>
 </div></div>
 </>)}
 </main>

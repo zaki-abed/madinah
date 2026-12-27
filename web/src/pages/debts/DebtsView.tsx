@@ -17,8 +17,8 @@ export function DebtsView({ vm }: { vm: any }) {
 {pageErr && (<div className="err" role="alert">{pageErr}</div>)}
 
 <section className="card sts" aria-label="مجموع الديون لنا">
- <div className="st" style={{ ['--c' as any]: '#273c75' }}><span className="cap"><i className="dot"></i>الزبائن المدينون</span><b className="amt"><Cur>{debtors}</Cur></b><span className={lateCls}>{lateText}</span></div>
- {totals.map((t: any, t_i: number) => (<Fragment key={t_i}><div className="st" style={{ ['--c' as any]: '#D9826F' }}><span className="cap"><i className="dot"></i>لنا عند الزبائن · <span className="en">{t.cur}</span></span><b className="amt"><Cur>{t.amt}</Cur></b><span className="cap">{t.name} · {t.people}</span></div></Fragment>))}
+ <div className="st" style={{ ['--c' as any]: 'var(--c-brand)' }}><span className="cap"><i className="dot"></i>الزبائن المدينون</span><b className="amt"><Cur>{debtors}</Cur></b><span className={lateCls}>{lateText}</span></div>
+ {totals.map((t: any, t_i: number) => (<Fragment key={t_i}><div className="st" style={{ ['--c' as any]: 'var(--c-out)' }}><span className="cap"><i className="dot"></i>لنا عند الزبائن · <span className="en">{t.cur}</span></span><b className="amt"><Cur>{t.amt}</Cur></b><span className="cap">{t.name} · {t.people}</span></div></Fragment>))}
 </section>
 <p className="cap" style={{ margin: '-12px 0 0', fontSize: 'var(--fs-body)' }}>تسديد دفعات الديون يتم من صفحة <Link to="/transfers" style={{ fontWeight: '500', textDecoration: 'none' }}>الحوالات</Link>، باختيار «سداد دين» في نموذج الحوالة، وإضافة زبون جديد تتم من صفحة <Link to="/clients" style={{ fontWeight: '500', textDecoration: 'none' }}>الزبائن</Link>.</p>
 
@@ -27,7 +27,7 @@ export function DebtsView({ vm }: { vm: any }) {
   <label className="tb-q"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span className="vh">بحث</span><input type="search" value={q} onChange={onQ} placeholder="الاسم أو الجوال" /></label>
   <div className="tb-g"><span className="cap" style={{ fontWeight: '500' }}>العملة</span><div className="xa-seg" role="group" aria-label="العملة">{curChips.map((c: any, c_i: number) => (<Fragment key={c_i}><button type="button" className={c.cls} aria-pressed={c.pressed} onClick={c.go}>{c.label}</button></Fragment>))}</div></div>
   <div className="tb-g"><span className="cap" style={{ fontWeight: '500' }}>عمر الدين</span><div className="xa-seg" role="group" aria-label="عمر الدين">{ageChips.map((c: any, c_i: number) => (<Fragment key={c_i}><button type="button" className={c.cls} aria-pressed={c.pressed} onClick={c.go}>{c.label}</button></Fragment>))}</div></div>
-  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--fs-body)', fontWeight: '500', color: '#52525b', cursor: 'pointer', marginInlineStart: 'auto' }}><input type="checkbox" checked={showPaid} onChange={togglePaid} style={{ width: '16px', height: '16px', accentColor: '#16B8A6' }} />إظهار المسدَّدين</label>
+  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--fs-body)', fontWeight: '500', color: 'var(--c-text-2-gray)', cursor: 'pointer', marginInlineStart: 'auto' }}><input type="checkbox" checked={showPaid} onChange={togglePaid} style={{ width: '16px', height: '16px', accentColor: 'var(--c-brand)' }} />إظهار المسدَّدين</label>
   <button className="tb-b" type="button" disabled title="قريباً"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>تصدير Excel</button>
  </div>
  <div style={{ overflowX: 'auto' }}><table className="tbl bd">

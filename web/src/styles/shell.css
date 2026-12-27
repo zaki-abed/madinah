@@ -1,6 +1,6 @@
 /* هيكل الشاشات: القائمة الجانبية والمحتوى. منقول من لوحات التصميم (Main.dc.html / Users.dc.html).
    يُحمَّل قبل ds-layer.css، كما في اللوحات، فتطبَّق طبقة نظام التصميم فوقه. */
-.app{direction:rtl;font-family:var(--ds-f-ar);color:var(--text-main);background:#f9f9f9;display:flex;flex-wrap:wrap;min-height:100vh;font-size:var(--fs-body);line-height:1.6}
+.app{direction:rtl;font-family:var(--ds-f-ar);color:var(--text-main);background:var(--c-page);display:flex;flex-wrap:wrap;min-height:100vh;font-size:var(--fs-body);line-height:1.6}
 /* القائمة الجانبية: بيضاء بإطار رفيع، والعنصر النشط أزرق فاتح */
 .side{flex:1 1 248px;background:#fff;color:var(--text-label);border-inline-end:1px solid var(--line);padding:20px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;margin-bottom:6px;border-bottom:1px solid var(--line-2)}
@@ -30,8 +30,8 @@
 .side-logout:hover{background:var(--surface-3);color:var(--text-main)}
 .main{flex:999 1 560px;min-width:0;padding:32px 40px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px}
-.sub{color:#52525b}
-.cap{font-size:var(--fs-help);line-height:18px;color:#52525b}
+.sub{color:var(--c-text-2-gray)}
+.cap{font-size:var(--fs-help);line-height:18px;color:var(--c-text-2-gray)}
 .amt{font-family:var(--ds-f-num);font-weight:400;direction:ltr;unicode-bidi:isolate}
 .en{font-family:var(--ds-f-en);direction:ltr;unicode-bidi:isolate}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

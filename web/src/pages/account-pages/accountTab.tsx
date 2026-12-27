@@ -426,7 +426,7 @@ export function DeleteSection({ t }: { t: T }) {
   }
   return (
     <section className="card xa-sec delsec" style={{ flex: 'none' }} aria-label="حذف الحساب">
-      <div className="xa-h"><div><h2 style={{ color: '#b91e46' }}>حذف الحساب</h2><span className="cap">لم تُسجَّل على هذا الحساب أي حركة مالية، لذلك يمكن حذفه نهائياً.</span></div>{!t.confirmDelete && (<button className="btn sm" type="button" onClick={t.askDelete}>حذف الحساب</button>)}</div>
+      <div className="xa-h"><div><h2 style={{ color: 'var(--c-out)' }}>حذف الحساب</h2><span className="cap">لم تُسجَّل على هذا الحساب أي حركة مالية، لذلك يمكن حذفه نهائياً.</span></div>{!t.confirmDelete && (<button className="btn sm" type="button" onClick={t.askDelete}>حذف الحساب</button>)}</div>
       {t.confirmDelete && (<div className="delask" role="alertdialog" aria-label="تأكيد الحذف">
         <div><b>حذف «{t.title}» نهائياً؟</b><br /><span className="cap">يُحذف الحساب من النظام ومن صفحته، ولا يمكن استرجاعه.</span></div>
         <div style={{ display: 'flex', gap: '8px' }}><button className="btn sm" type="button" onClick={t.cancelDelete} disabled={t.busy}>تراجع</button><button className="btn sm red" type="button" onClick={t.remove} disabled={t.busy}>تأكيد الحذف</button></div>

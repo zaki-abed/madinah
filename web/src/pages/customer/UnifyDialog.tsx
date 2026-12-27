@@ -68,7 +68,7 @@ export function UnifyDialog({ customer, onClose, onSaved }: { customer: Customer
     const included = on[c] !== false;
     return (
   <div className="urow" key={c}>
-   <input type="checkbox" checked={included} onChange={() => { setOn({ ...on, [c]: !included }); setAgreedText(null); setErr(''); }} aria-label={`تضمين ${CURRENCY_NAMES[c]}`} style={{ width: '20px', height: '20px', accentColor: '#16B8A6' }} />
+   <input type="checkbox" checked={included} onChange={() => { setOn({ ...on, [c]: !included }); setAgreedText(null); setErr(''); }} aria-label={`تضمين ${CURRENCY_NAMES[c]}`} style={{ width: '20px', height: '20px', accentColor: 'var(--c-brand)' }} />
    <span><b className="amt">{m2(debt(c))} {c}</b> <span className="cap">{CURRENCY_NAMES[c]}</span></span>
    <input type="text" inputMode="decimal" value={rates[c] ?? ''} onChange={(e) => { setRates({ ...rates, [c]: e.target.value }); setAgreedText(null); setErr(''); }} aria-label={`سعر الصرف: ${c} لكل 1 دولار`} placeholder="0.00" disabled={!included} />
    <b className="amt" style={{ textAlign: 'end' }}><Cur>{included && num(rates[c] ?? '') > 0 ? m2(usdOf(c)) : '—'}</Cur></b>
@@ -78,11 +78,11 @@ export function UnifyDialog({ customer, onClose, onSaved }: { customer: Customer
  </div>
  <div className="row"><span>المجموع المحسوب</span><b className="amt">{allRated ? m2(calcTotal) : '—'} USD</b></div>
  <label className="f"><label>المجموع المتفق عليه مع الزبون (USD)</label><input type="text" inputMode="decimal" className="amt" style={{ textAlign: 'left', fontSize: 'var(--fs-section)', fontWeight: '500' }} value={agreed} onChange={(e) => { setAgreedText(e.target.value); setErr(''); }} placeholder="0.00" /><span className="hint">يمكن تقريبه حسب الاتفاق</span></label>
- <div className="row note" style={{ fontSize: 'var(--fs-body)' }}><span style={{ fontWeight: '500' }}>فرق التوحيد</span><b className="amt" style={{ fontSize: 'var(--fs-section)', ...(!showDiff || Math.abs(diff) < 0.005 ? {} : { color: diff > 0 ? '#0c6d37' : '#b91e46' }) }}>{showDiff ? `${diff > -0.005 ? '+' : '−'}${m2(Math.abs(diff).toFixed(2))}` : '—'} USD</b></div>
+ <div className="row note" style={{ fontSize: 'var(--fs-body)' }}><span style={{ fontWeight: '500' }}>فرق التوحيد</span><b className="amt" style={{ fontSize: 'var(--fs-section)', ...(!showDiff || Math.abs(diff) < 0.005 ? {} : { color: diff > 0 ? 'var(--c-in)' : 'var(--c-out)' }) }}>{showDiff ? `${diff > -0.005 ? '+' : '−'}${m2(Math.abs(diff).toFixed(2))}` : '—'} USD</b></div>
  {showDiff && Math.abs(diff) >= 0.005 && (<span className="hint" style={{ marginTop: '-8px' }}>{diff > 0 ? 'المتفق عليه أكبر من المحسوب: الفرق لصالح المكتب.' : 'المتفق عليه أقل من المحسوب: الفرق على المكتب.'}</span>)}
  {err && (<div className="err" role="alert">{err}</div>)}
- <div style={{ background: '#F2FBFA', border: '1px solid #BFE3D2', color: '#1e293b', borderRadius: '14px', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-  <span style={{ fontSize: 'var(--fs-body)', fontWeight: '500', color: '#0A5F56' }}>بعد التوحيد</span>
+ <div style={{ background: '#F2FBFA', border: '1px solid #BFE3D2', color: 'var(--c-text)', borderRadius: '14px', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+  <span style={{ fontSize: 'var(--fs-body)', fontWeight: '500', color: 'var(--c-teal)' }}>بعد التوحيد</span>
   <span>{uResult}</span>
  </div>
  <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={onClose}>إلغاء</button><button className="btn pri" type="button" onClick={save} disabled={saving}>تأكيد التوحيد</button></div>

@@ -2,24 +2,24 @@
    (قرار 01/12/2026، غير موجود في اللوحات). بألوان وأحجام نظام التصميم نفسها. */
 @layer board {
 .pg-clients, .pg-customer {
-.flash{background:#cbf2dc;color:#0c6d37;border-radius:12px;padding:12px 16px;font-size:var(--fs-body);font-weight:500}
-.btn.danger{background:#b91e46;border-color:#b91e46;color:#fff}
+.flash{background:var(--c-badge-ok-bg);color:var(--c-in);border-radius:12px;padding:12px 16px;font-size:var(--fs-body);font-weight:500}
+.btn.danger{background:var(--c-out);border-color:var(--c-out);color:#fff}
 .btn.danger:hover{background:#8A2318;color:#fff}
-.btn.del{color:#b91e46}
-.btn.del:hover{background:#fccbda;color:#b91e46}
+.btn.del{color:var(--c-out)}
+.btn.del:hover{background:var(--c-badge-bad-bg);color:var(--c-out)}
 .btn:disabled{opacity:.6;cursor:default}
-.tb-b:disabled{color:#71717a;cursor:default;background:transparent}
+.tb-b:disabled{color:var(--c-text-2);cursor:default;background:transparent}
 .tb-q{min-width:290px;max-width:100%}
 /* النص المخفي (.vh) داخل الجدول يبقى داخل منطقة تمريره، فلا يوسّع الصفحة على الموبايل */
 .tbl th{position:relative}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.od{border:1px solid #e4e4e7;border-radius:14px;padding:14px 16px;margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
-.od legend{padding:0 6px;font-size:var(--fs-body);font-weight:600;color:#1e293b}
+.od{border:1px solid var(--c-line);border-radius:14px;padding:14px 16px;margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.od legend{padding:0 6px;font-size:var(--fs-body);font-weight:600;color:var(--c-text)}
 .odr{display:grid;grid-template-columns:92px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
 .odc{display:flex;flex-direction:column;line-height:18px}
-.odr input{height:40px;border:1px solid #d4d4d8;border-radius:10px;padding:0 12px;font-size:var(--fs-body);color:#1e293b;background:#fff;box-sizing:border-box;width:100%;min-width:0;text-align:left}
+.odr input{height:40px;border:1px solid var(--c-field);border-radius:10px;padding:0 12px;font-size:var(--fs-body);color:var(--c-text);background:#fff;box-sizing:border-box;width:100%;min-width:0;text-align:left}
 .odr input:focus{outline:2px solid var(--brand-line);outline-offset:1px;border-color:var(--brand)}
-.odr input:disabled{background:#f9f9f9;color:#52525b}
+.odr input:disabled{background:var(--c-page);color:var(--c-text-2-gray)}
 .odl{grid-column:2/-1;margin-top:-6px}
 /* النافذة في وسط الشاشة كما في اللوحة، والطويلة تبدأ من الأعلى وتتمرّر */
 .ov{align-items:flex-start;overflow:auto}
@@ -41,7 +41,7 @@
 /* شاشة «الديون» (لوحة Customers): النص المخفي يبقى داخل عنصره، وزر التصدير المعطّل. */
 @layer board {
 .pg-debts {
-.tb-b:disabled{color:#71717a;cursor:default;background:transparent}
+.tb-b:disabled{color:var(--c-text-2);cursor:default;background:transparent}
 .tbl th, .tb-q{position:relative}
 .tb-g{flex-wrap:wrap;min-width:0}
 .xa-seg{flex-wrap:wrap}

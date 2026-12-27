@@ -25,7 +25,7 @@ export function TransfersListView({ vm }: { vm: any }) {
 
   <section className="hero" aria-label="ملخص اليوم">
     <div className="hs"><span className="hl">حركات اليوم</span><b className="amt"><Cur>{tCount}</Cur></b><span className="hn">{tSplit} · {tCountNote}</span></div>
-    <div className="hs"><span className="hl">الربح الصافي اليوم · <span className="en">USDT</span></span><b className="amt hp"><Cur>{tProfit}</Cur></b><span className="hn">{tProfitN}{tProfitMore && (<> · <span className="amt">{tProfitMore}</span></>)}</span></div>
+    <div className="hs"><span className="hl">الربح الصافي اليوم · <span className="en">USDT</span></span><b className={tProfit === '—' ? 'amt nil' : 'amt hp'}><Cur>{tProfit}</Cur></b><span className="hn">{tProfitN}{tProfitMore && (<> · <span className="amt">{tProfitMore}</span></>)}</span></div>
     <span className="hero-x" aria-hidden="true"></span>
   </section>
 
@@ -40,7 +40,7 @@ export function TransfersListView({ vm }: { vm: any }) {
       <div className="xa-seg" role="group" aria-label="التاريخ">{dateChips.map((d: any, d_i: number) => (<Fragment key={d_i}><button type="button" className={d.cls} aria-pressed={d.pressed} onClick={d.go}>{d.label}</button></Fragment>))}</div>
       {isCustom && (<><label className="tsel"><span>من</span><input type="date" value={from} max={to || vm.todayIso} onChange={onFrom} className="amt" /></label><label className="tsel"><span>إلى</span><input type="date" value={to} min={from} max={vm.todayIso} onChange={onTo} className="amt" /></label></>)}
       <div className="xa-seg" role="group" aria-label="النوع">{types.map((ty: any, ty_i: number) => (<Fragment key={ty_i}><button type="button" className={ty.cls} aria-pressed={ty.pressed} onClick={ty.pick}>{ty.label}</button></Fragment>))}</div>
-      <label className="tsel" style={{ cursor: 'pointer' }}><input type="checkbox" checked={showCancelled} onChange={toggleCancelled} style={{ width: '16px', height: '16px', accentColor: '#16B8A6' }} />إظهار الملغاة</label>
+      <label className="tsel" style={{ cursor: 'pointer' }}><input type="checkbox" checked={showCancelled} onChange={toggleCancelled} style={{ width: '16px', height: '16px', accentColor: 'var(--c-brand)' }} />إظهار الملغاة</label>
       <button className="tb-b" type="button" style={{ marginInlineStart: 'auto' }} disabled={!canExport} title={exportTitle}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>تصدير Excel</button>
     </div>
     <div style={{ overflow: 'auto', maxHeight: '640px' }}>
@@ -77,9 +77,9 @@ export function TransfersListView({ vm }: { vm: any }) {
 <div className="ov" role="dialog" aria-modal="true" aria-label={`إلغاء ${cId}`}><div className="modal">
  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}><div><h2 style={{ margin: '0', fontSize: 'var(--fs-stat)', lineHeight: 'normal', fontWeight: '600' }}>إلغاء {cId}</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: 'var(--fs-body)' }}>{cDesc}</p></div><button className="x" type="button" aria-label="إغلاق" onClick={closeCancel}>×</button></div>
  <div className="note">لا تُحذف الحركة، بل تبقى في السجل بحالة «ملغاة» ويُعكس أثرها على أرصدة الحسابات.</div>
- <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: 'var(--fs-body)', fontWeight: '500', color: '#1e293b' }}>سبب الإلغاء (إلزامي)<textarea value={cReason} onChange={onReason} placeholder="مثال: سُجّلت مرتين بالخطأ"></textarea></label>
+ <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: 'var(--fs-body)', fontWeight: '500', color: 'var(--c-text)' }}>سبب الإلغاء (إلزامي)<textarea value={cReason} onChange={onReason} placeholder="مثال: سُجّلت مرتين بالخطأ"></textarea></label>
  {hasErr && (<><div className="err" role="alert">{err}</div></>)}
- <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={closeCancel}>تراجع</button><button className="btn" type="button" style={{ background: '#b91e46', borderColor: '#b91e46', color: '#fff' }} onClick={saveCancel} disabled={saving}>تأكيد الإلغاء</button></div>
+ <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={closeCancel}>تراجع</button><button className="btn" type="button" style={{ background: 'var(--c-out)', borderColor: 'var(--c-out)', color: '#fff' }} onClick={saveCancel} disabled={saving}>تأكيد الإلغاء</button></div>
 </div></div>
 </>)}
 {view && (<>
@@ -99,11 +99,11 @@ export function TransfersListView({ vm }: { vm: any }) {
   {view.hasDebt && (<div><dt>الدين</dt><dd><span className="tp dbt">{view.debt}</span></dd></div>)}
   {view.office.map((line: string, line_i: number) => (<div key={line_i}><dt>رصيد المكتب</dt><dd>{line}</dd></div>))}
   {view.notes && (<div><dt>ملاحظات</dt><dd>{view.notes}</dd></div>)}
-  {view.cancelled && (<div><dt>سبب الإلغاء</dt><dd style={{ color: '#b91e46' }}>{view.reasonTxt}</dd></div>)}
+  {view.cancelled && (<div><dt>سبب الإلغاء</dt><dd style={{ color: 'var(--c-out)' }}>{view.reasonTxt}</dd></div>)}
  </dl>
  <div className="note">الحوالة لا تُعدَّل بعد حفظها. للتصحيح: إلغاء بسبب، ثم إدخال حوالة جديدة.</div>
  <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-  {view.active && (<button className="btn" type="button" style={{ color: '#b91e46', borderColor: '#F0C9C4' }} onClick={view.cancelFromView}>إلغاء الحركة</button>)}
+  {view.active && (<button className="btn" type="button" style={{ color: 'var(--c-out)', borderColor: '#F0C9C4' }} onClick={view.cancelFromView}>إلغاء الحركة</button>)}
   <button className="btn pri" type="button" onClick={view.close}>إغلاق</button>
  </div>
 </div></div>

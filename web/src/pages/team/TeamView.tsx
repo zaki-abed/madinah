@@ -10,7 +10,7 @@ export function TeamView({ vm }: { vm: any }) {
 <main className="main">
 <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px', justifyContent: 'space-between' }}><div><h1 style={{ margin: '0', fontSize: 'var(--fs-stat-lg)', lineHeight: 'normal', fontWeight: '600' }}>فريق العمل</h1><p className="sub" style={{ margin: '4px 0 0' }}>أعضاء الفريق هم من يدخل النظام، ومنهم يُختار «المسؤول عنه» في الحسابات</p></div><button className="btn acc" type="button" onClick={openAdd}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>إضافة عضو</button></header>
 
-<div style={{ display: 'flex', alignItems: 'center', gap: '10px', background: '#d5effe', color: '#135482', borderRadius: '12px', padding: '12px 16px', fontSize: 'var(--fs-body)', flexWrap: 'wrap' }}><span className="pill info">الصلاحيات</span>كل أعضاء الفريق بصلاحيات كاملة.</div>
+<div style={{ display: 'flex', alignItems: 'center', gap: '10px', background: 'var(--c-info-bg)', color: 'var(--c-info)', borderRadius: '12px', padding: '12px 16px', fontSize: 'var(--fs-body)', flexWrap: 'wrap' }}><span className="pill info">الصلاحيات</span>كل أعضاء الفريق بصلاحيات كاملة.</div>
 
 {flash && (<><div className="flash" role="status">{flash}</div></>)}
 {pageErr && (<div className="err" role="alert">{pageErr}</div>)}
@@ -55,7 +55,7 @@ export function TeamView({ vm }: { vm: any }) {
 {cOpen && (<>
 <div className="ov" role="dialog" aria-modal="true" aria-labelledby="tc-t"><div className="modal" style={{ maxWidth: '480px' }}>
  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}><h2 id="tc-t" style={{ margin: '0' }}>{cTitle}</h2><button className="x" type="button" aria-label="إغلاق" onClick={close}>×</button></div>
- <p style={{ margin: '0', fontSize: 'var(--fs-body)', lineHeight: '22px', color: '#52525b' }}>{cText}</p>
+ <p style={{ margin: '0', fontSize: 'var(--fs-body)', lineHeight: '22px', color: 'var(--c-text-2-gray)' }}>{cText}</p>
  <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={close}>تراجع</button><button className={cBtnCls} type="button" onClick={confirm}>{cBtn}</button></div>
 </div></div>
 </>)}

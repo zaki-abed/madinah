@@ -1,5 +1,7 @@
 /*DS:start — Madina Design System v1 (layer موحّد، لا تعدّل داخل الصفحة)*/
-:root{--font-ui:'Readex Pro Variable','Readex Pro',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;--font-money:'IBM Plex Sans','Readex Pro Variable','Readex Pro',system-ui,sans-serif;--fs-page:22px;--fs-section:16px;--fs-subsection:14px;--fs-tab:13.5px;--fs-body:13px;--fs-small:12.5px;--fs-help:12px;--fs-tiny:11.5px;--fs-stat:22px;--fs-stat-lg:26px;--fw-regular:400;--fw-medium:500;--fw-semibold:600;--lh-text:1.75;--text-main:#1e293b;--text-label:#3f3f46;--text-soft:#52525b;--text-muted:#71717a;--text-danger:#b91e46;--text-success:#0c6d37;--brand:#273c75;--brand-dark:#1f3166;--brand-soft:#eef1f8;--brand-btn:#dfe3ee;--brand-btn-hover:#d2d8e8;--brand-line:#c7cfe3;--line:#e4e4e7;--line-2:#f2f2f3;--surface-2:#f2f2f3;--surface-3:#f2f2f3;--dot-warn:#f19f32;--dot-ok:#0cc15e;--text-strong:#1d1d1d;--ds-navy:var(--brand);--ds-navy-2:var(--brand-dark);--ds-ink:var(--text-main);--ds-teal:#16B8A6;--ds-teal-ink:#0A5F56;--ds-link:var(--brand);--ds-amber:#F2B84B;--ds-bg:#f9f9f9;--ds-surface:#fff;--ds-subtle:#f9f9f9;--ds-line:var(--line);--ds-line-2:var(--line-2);--ds-field:#d4d4d8;--ds-text:var(--text-main);--ds-text-2:var(--text-soft);--ds-text-3:var(--text-muted);--ds-ok:#0c6d37;--ds-ok-bg:#cbf2dc;--ds-bad:#b91e46;--ds-bad-bg:#fccbda;--ds-warn:#875a1f;--ds-warn-bg:#fcebcf;--ds-info:#135482;--ds-info-bg:#d5effe;--ds-r-sm:8px;--ds-r-md:10px;--ds-r-lg:12px;--ds-r-xl:14px;--ds-f-ar:var(--font-ui);--ds-f-en:var(--font-ui);--ds-f-num:var(--font-money)}
+:root{--font-ui:'Readex Pro Variable','Readex Pro',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;--font-money:'IBM Plex Sans','Readex Pro Variable','Readex Pro',system-ui,sans-serif;--fs-page:22px;--fs-section:16px;--fs-subsection:14px;--fs-tab:13.5px;--fs-body:13px;--fs-small:12.5px;--fs-help:12px;--fs-tiny:11.5px;--fs-stat:22px;--fs-stat-lg:26px;--fw-regular:400;--fw-medium:500;--fw-semibold:600;--lh-text:1.75;--text-main:#1d1d1d;--text-label:#3f3f46;--text-soft:#71717a;--text-muted:#71717a;--text-danger:#c20e4d;--text-success:#0e793c;--brand:#273c75;--brand-dark:#1f3166;--brand-soft:#eef1f8;--brand-btn:#dfe3ee;--brand-btn-hover:#d2d8e8;--brand-line:#c7cfe3;--line:#e4e4e7;--line-2:#f0f0f1;--surface-2:#f4f4f5;--surface-3:#f4f4f5;--dot-warn:#f19f32;--dot-ok:#0cc15e;--text-strong:#1d1d1d;--ds-navy:var(--brand);--ds-navy-2:var(--brand-dark);--ds-ink:var(--text-main);--ds-teal:#16B8A6;--ds-teal-ink:#0A5F56;--ds-link:var(--brand);--ds-amber:#F2B84B;--ds-bg:#fafafa;--ds-surface:#fff;--ds-subtle:#fafafa;--ds-line:var(--line);--ds-line-2:var(--line-2);--ds-field:#d4d4d8;--ds-text:var(--text-main);--ds-text-2:var(--text-soft);--ds-text-3:var(--text-muted);--ds-ok:#0e793c;--ds-ok-bg:#D8F3E1;--ds-bad:#c20e4d;--ds-bad-bg:color-mix(in srgb,#c20e4d 12%,#fff);--ds-warn:#936316;--ds-warn-bg:#fdedd3;--ds-info:#135482;--ds-info-bg:#d5effe;--ds-r-sm:8px;--ds-r-md:10px;--ds-r-lg:12px;--ds-r-xl:14px;--ds-f-ar:var(--font-ui);--ds-f-en:var(--font-ui);--ds-f-num:var(--font-money)}
+/* قاعدة الألوان (26/12/2026): اللون قليل، ولكل لون معنى واحد. كل الألوان هنا، ولا تُكتب في الصفحات. */
+:root{--c-page:#fafafa;--c-surface:#fff;--c-line:#e4e4e7;--c-line-soft:#f0f0f1;--c-field:#d4d4d8;--c-head-bg:#f4f4f5;--c-head-text:#52525b;--c-text:#1d1d1d;--c-text-2:#71717a;--c-text-2-gray:#52525b;--c-text-label:#3f3f46;--c-in:#0e793c;--c-out:#c20e4d;--c-out-soft:color-mix(in srgb,#c20e4d 8%,#fff);--c-badge-bad-bg:color-mix(in srgb,#c20e4d 12%,#fff);--c-badge-bad:#c20e4d;--c-info:#135482;--c-info-bg:#d5effe;--c-teal:#0A5F56;--c-teal-bg:#DDF5F2;--c-warn:#936316;--c-badge-warn-bg:#fdedd3;--c-badge-warn:#936316;--c-badge-ok-bg:#D8F3E1;--c-badge-ok:#0e793c;--c-badge-neutral-bg:#f4f4f5;--c-badge-neutral:#3f3f46;--c-brand:#273c75;--c-brand-dark:#1f3166;--c-btn2-bg:#dfe3ee;--c-btn2-bg-hover:#d2d8e8;--c-btn2-text:#273c75;--av-0-bg:#E9ECF5;--av-0:#2C3B71;--av-1-bg:#E6F4EC;--av-1:#316A3C;--av-2-bg:#F4E7EE;--av-2:#7F2951;--av-3-bg:#FBF0DE;--av-3:#74511F}
 /* الخطوط */
 .app{font-family:var(--ds-f-ar);font-size:var(--fs-body);font-weight:var(--fw-regular);line-height:1.6;color:var(--text-main)}
 .app button,.app input,.app select,.app textarea{font-family:inherit}
@@ -27,11 +29,11 @@
 .btn.sm,.btn.mb,.mb{min-height:32px;padding:0 12px;font-size:var(--fs-small);border-radius:var(--ds-r-sm)}
 .btn.pri,.btn.acc{background:var(--brand);border-color:var(--brand);color:#fff}
 .btn.pri:hover:not(:disabled),.btn.acc:hover:not(:disabled){background:var(--brand-dark);border-color:var(--brand-dark);color:#fff}
-.btn.danger,.btn.red{background:#b91e46;border-color:#b91e46;color:#fff}
+.btn.danger,.btn.red{background:var(--c-out);border-color:var(--c-out);color:#fff}
 .btn.danger:hover:not(:disabled),.btn.red:hover:not(:disabled){background:#86221A;border-color:#86221A;color:#fff}
-.btn.del{background:#fccbda;border-color:#fccbda;color:#b91e46}
-.btn.del:hover:not(:disabled){background:#fadcd5;border-color:#fadcd5;color:#b91e46}
-.btn.ghost{background:transparent;border-color:transparent;color:#3f3f46}
+.btn.del{background:var(--c-badge-bad-bg);border-color:var(--c-badge-bad-bg);color:var(--c-out)}
+.btn.del:hover:not(:disabled){background:#fadcd5;border-color:#fadcd5;color:var(--c-out)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--c-text-label)}
 .btn.ghost:hover:not(:disabled){background:var(--surface-3);border-color:var(--surface-3);color:var(--text-main)}
 .btn:focus-visible,.chipf:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .btn[disabled],.btn.dis,button[disabled]{opacity:.45;cursor:not-allowed}
@@ -92,9 +94,48 @@
 .amt-cur{font-family:var(--font-ui);font-size:.6em;font-weight:var(--fw-regular);color:var(--text-muted);margin-left:.35em}
 /* الصورة الرمزية: دائرة بلون فاتح والحرف بدرجة أغمق (المكوّن Avatar) */
 .avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;flex:none;font-size:var(--fs-body);font-weight:var(--fw-semibold);line-height:1}
+/* ===== قاعدة الألوان (27/12/2026) على كل الصفحات: الحركة ومجموع الحركة ملوّن بإشارة، والرصيد أو الصافي غامق ===== */
+.main{background:var(--c-page)}
+.card{border-color:var(--c-line);box-shadow:none}
+.bst th,.tbl th{background:var(--c-head-bg);color:var(--c-head-text)}
+.bst th small{color:var(--c-head-text)}
+/* أوزان أرقام الجداول: الحركة والأرقام العادية 500، والرصيد الجاري والمجاميع والصافي 600 */
+.bst td.n,.tbl td .amt,.tbl td.n{font-weight:var(--fw-medium)}
+.bst td.n b,.bst tfoot td,.bst tfoot td.n{font-weight:var(--fw-semibold)}
+.bst td,.bst tfoot tr.cl td,.bst tfoot tr.bsclose td{color:var(--c-text)}
+.bst td.dr,.bst td.cr{color:var(--c-text)}
+.bst tr.ob td{background:var(--c-surface)}
+.bst tfoot td,.bst tfoot tr.cl td,.bst tfoot tr.bsclose td{background:var(--c-head-bg)}
+.bst tfoot td .bsd,.bst tfoot td [style*="color"]{color:var(--c-text-2-gray)!important}
+.bst .l2,.bst .bsd{color:var(--c-text-2)}
+.bst .l3{color:var(--c-text-2)}
+.pill.ok{background:var(--c-badge-ok-bg);color:var(--c-badge-ok)}
+.pill.warn{background:var(--c-badge-warn-bg);color:var(--c-badge-warn)}
+.pill.neutral{background:var(--c-badge-neutral-bg);color:var(--c-badge-neutral)}
+.pill.bad,.tp.cn{background:var(--c-badge-bad-bg);color:var(--c-badge-bad)}
+.pill.info{background:var(--c-info-bg);color:var(--c-info)}
+.btn.del{background:var(--c-head-bg);border-color:var(--c-head-bg);color:var(--c-out)}
+.btn.del:hover:not(:disabled){background:var(--c-out-soft);border-color:var(--c-out-soft);color:var(--c-out)}
+.btn.danger,.btn.red{background:var(--c-out);border-color:var(--c-out)}
+.err{background:var(--c-out-soft);color:var(--c-out)}
+.flash{background:var(--c-badge-ok-bg);color:var(--c-badge-ok)}
+.olink{background:var(--c-surface)}
+.bsnote{background:transparent;color:var(--c-warn);border-bottom-color:var(--c-line)}
+.modal{box-shadow:0 12px 32px rgba(29,29,29,.12)}
+.xa-accs,.xa-seg{background:var(--c-head-bg)}
+.xa-acc,.xa-seg button{color:var(--c-text-2-gray)}
+.xa-acc.on,.xa-seg button.on{color:var(--c-text);box-shadow:0 1px 2px rgba(29,29,29,.08)}
+/* ===== نهاية قاعدة الألوان ===== */
+/* الحركة: الداخل أخضر بإشارة +، والخارج أحمر بإشارة − (الإشارة جزء من النص) */
+.mv-in{color:var(--c-in)}
+.mv-out{color:var(--c-out)}
+/* القيمة الفارغة أو الصفر: شَرطة رمادية */
+.nil{color:var(--c-text-2)}
+/* سبب تعطيل الزر بجانبه */
+.soon{font-size:var(--fs-tiny);font-weight:var(--fw-regular);color:var(--c-text-2);background:var(--c-head-bg);border-radius:999px;padding:0 7px;margin-inline-start:6px;line-height:18px}
 /* النوافذ */
 .ov{background:rgba(11,22,38,.45)}
-.modal{border-radius:var(--ds-r-xl);padding:24px;box-shadow:0 16px 40px rgba(30,41,59,.18)}
+.modal{border-radius:var(--ds-r-xl);padding:24px;box-shadow:0 12px 32px rgba(29,29,29,.12)}
 .x{width:36px;height:36px;border-radius:var(--ds-r-md)}
 /* الاستجابة */
 @media (max-width:1100px){.main{padding:24px 20px 36px}}

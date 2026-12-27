@@ -56,6 +56,8 @@ const fd = (d: string) => (d ? d.split('-').reverse().join('/') : '');
 /** المبلغ بلا إشارة: الجهة تُكتب بجانبه (له / عليه). */
 const fmt = (value: string) => formatAmount(value.replace('-', ''));
 const sign = (value: string) => (!/[1-9]/.test(value) ? 0 : value.startsWith('-') ? -1 : 1);
+/** مبلغ حركة للعرض: بإشارته، والصفر «—». */
+const movement = (value: string, mark: '+' | '−', currency: string) => (sign(value) === 0 ? '—' : `${mark}${fmt(value)} ${currency}`);
 const side = (value: string) => (sign(value) > 0 ? 'له' : sign(value) < 0 ? 'عليه' : '');
 
 export function Offices() {
@@ -175,14 +177,16 @@ export function Offices() {
       phoneShown: showPhone, phoneHidden: !showPhone, phoneAria: showPhone ? 'إخفاء الرقم' : 'إظهار الرقم',
       balAbs: `${fmt(O.balance)} ${O.currency}`,
       balHint: sign(O.balance) > 0 ? 'له · مستحق للمكتب' : sign(O.balance) < 0 ? 'عليه · مستحق لنا' : 'لا يوجد رصيد',
-      balCss: sign(O.balance) > 0 ? { '--c': '#16B8A6', '--t': '#0c6d37' } : sign(O.balance) < 0 ? { '--c': '#D2493A', '--t': '#b91e46' } : { '--c': '#71717a', '--t': '#273c75' },
-      inM: `${fmt(sumAmounts(ofMonth('in').map((t) => t.amount)))} ${O.currency}`, outM: `${fmt(sumAmounts(ofMonth('out').map((t) => t.amount)))} ${O.currency}`,
+      // الرصيد بالنص الأساسي الغامق، وجهته بالكلمة (له / عليه) لا باللون (قاعدة الألوان)
+      balCss: { '--c': 'var(--c-field)', '--t': 'var(--c-text)' },
+      // حركة الشهر: الداخل بإشارة + والخارج بإشارة −، والصفر شَرطة
+      inM: movement(sumAmounts(ofMonth('in').map((t) => t.amount)), '+', O.currency), outM: movement(sumAmounts(ofMonth('out').map((t) => t.amount)), '−', O.currency),
       inN: count(ofMonth('in').length), outN: count(ofMonth('out').length),
       pct: `${O.pct}%`, pctSince: fd(rates.filter((r) => r.from <= today).pop()?.from ?? rates[0]?.from ?? ''),
       pctHist: [...rates].reverse().map((x, i, arr) => {
         const next = i > 0 ? arr[i - 1]!.from : null;
         const current = x.from <= today && (!next || next > today);
-        return { range: `من ${fd(x.from)}${next ? ` حتى ${fd(next)}` : x.from > today ? ' (لم تبدأ بعد)' : ' حتى الآن'}`, pct: `${x.pct}%`, pill: current ? 'pill teal amt' : 'pill neutral amt' };
+        return { range: `من ${fd(x.from)}${next ? ` حتى ${fd(next)}` : x.from > today ? ' (لم تبدأ بعد)' : ' حتى الآن'}`, pct: `${x.pct}%`, pill: current ? 'pill ok amt' : 'pill neutral amt' };
       }),
       status: O.active ? 'نشط' : 'موقوف', statusPill: O.active ? 'pill ok' : 'pill neutral',
       stopLabel: O.active ? 'إيقاف المكتب' : 'تفعيل المكتب', canDelete: !O.hasMovements,
@@ -196,7 +200,6 @@ export function Offices() {
     },
     togglePhone: () => setShowPhone((v) => !v),
     // كشف الحساب
-    bsName: O?.name ?? '', bsCur: O?.currency ?? '', bsRange: `${bsFrom ? fd(bsFrom) : 'بداية الحساب'} – ${bsTo ? fd(bsTo) : 'اليوم'}`,
     bsFrom, bsTo, bsQ,
     bsOnFrom: (e: { target: { value: string } }) => setBsFrom(e.target.value),
     bsOnTo: (e: { target: { value: string } }) => setBsTo(e.target.value),

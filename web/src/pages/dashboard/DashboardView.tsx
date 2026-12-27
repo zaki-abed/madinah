@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment } from 'react';
+import { mvColor } from '../../components/Move';
 import { Link } from 'react-router-dom';
 import { Cur } from '../../components/Cur';
 
@@ -20,7 +21,7 @@ export function DashboardView({ vm }: { vm: any }) {
 
 
   <div className="secthead" style={{ marginBottom: '-8px' }}>
-    <span className="ic" style={{ background: '#f2f2f3', color: '#1e293b' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2M6 6V4h12v2"/></svg></span>
+    <span className="ic" style={{ background: 'var(--c-head-bg)', color: 'var(--c-text)' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2M6 6V4h12v2"/></svg></span>
     <div style={{ flex: '1' }}><h2 className="h2">الخزائن</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: 'var(--fs-body)' }}>الأرصدة الموجودة في الحسابات الآن: مجموع أرصدة حسابات كل عملة كما هي في البنوك والمحافظ والمنصات · لا تشمل الديون ولا الأمانات</p></div>
   </div>
   <section aria-label="الخزائن" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))', gap: '16px' }}>
@@ -65,21 +66,21 @@ export function DashboardView({ vm }: { vm: any }) {
 
   <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: '14px', padding: '22px' }} aria-label="صافي رأس المال">
     <div className="secthead">
-      <span className="ic" style={{ background: '#f2f2f3', color: '#1e293b' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></span>
+      <span className="ic" style={{ background: 'var(--c-head-bg)', color: 'var(--c-text)' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></span>
       <div style={{ flex: '1' }}><h2 className="h2">صافي رأس المال</h2><p className="cap" style={{ margin: '2px 0 0', fontSize: 'var(--fs-body)' }}>ما يملكه المكتب فعلياً: أرصدة الحسابات + أرصدة تطبيقات البطاقات + ما لنا عند الزبائن والمكاتب − ما علينا للمكاتب</p></div>
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))', gap: '14px' }}>
-      <div className="cap-card" style={{ borderTop: '3px solid #16B8A6' }}>
+      <div className="cap-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><b style={{ fontSize: 'var(--fs-body)' }}>أرباح الشهر</b><span className="cap">تُسجَّل يدوياً</span></div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}><span className="cap">ربح USDT</span><span className="amt" style={{ fontSize: 'var(--fs-section)', lineHeight: 'normal', fontWeight: '500', color: '#0c6d37', textAlign: 'end' }}>{vm.profitUsdt}</span></div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', borderTop: '1px solid #f2f2f3', paddingTop: '8px' }}><span className="cap">الأرباح العادية</span><span className="amt" style={{ fontSize: 'var(--fs-section)', lineHeight: 'normal', fontWeight: '500', color: '#0c6d37', textAlign: 'end' }}>{vm.profitUsd}</span></div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}><span className="cap">ربح USDT</span><span className="amt" style={{ fontSize: 'var(--fs-section)', lineHeight: 'normal', fontWeight: '500', color: mvColor(vm.profitUsdt, 'in'), textAlign: 'end' }}>{vm.profitUsdt}</span></div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', borderTop: '1px solid var(--c-head-bg)', paddingTop: '8px' }}><span className="cap">الأرباح العادية</span><span className="amt" style={{ fontSize: 'var(--fs-section)', lineHeight: 'normal', fontWeight: '500', color: mvColor(vm.profitUsd, 'in'), textAlign: 'end' }}>{vm.profitUsd}</span></div>
         <span className="cap">من خانة الربح في الحوالات · للمعلومة</span>
       </div>
       {capital.map((c: any) => (<Fragment key={c.cur}>
         <div className="cap-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><b style={{ fontSize: 'var(--fs-body)' }}>{c.name}</b><span className="code">{c.cur}</span></div>
-          <span className="amt" style={{ fontSize: 'var(--fs-stat)', lineHeight: 'normal', textAlign: 'end', fontWeight: '500' }}>{c.net}</span>
-          <div style={{ borderTop: '1px solid #f2f2f3', paddingTop: '8px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          <span className="amt" style={{ fontSize: 'var(--fs-stat)', lineHeight: 'normal', textAlign: 'end', fontWeight: '600' }}>{c.net}</span>
+          <div style={{ borderTop: '1px solid var(--c-head-bg)', paddingTop: '8px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <div className="cl"><span>أرصدة الحسابات</span><b>{c.acc}</b></div>
             {c.hasCa && (<div className="cl"><span>+ أرصدة تطبيقات البطاقات</span><b style={c.caC}>{c.ca}</b></div>)}
             <div className="cl"><span>+ لنا (زبائن ومكاتب)</span><b style={c.plusC}>{c.plus}</b></div>
@@ -92,7 +93,7 @@ export function DashboardView({ vm }: { vm: any }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><b style={{ fontSize: 'var(--fs-body)' }}>PayPal</b><span className="code">USD</span></div>
           {vm.pp.converted && (<span className="amt" style={{ fontSize: 'var(--fs-stat)', lineHeight: 'normal', textAlign: 'end', fontWeight: '500' }}>{vm.pp.net}</span>)}
           {!vm.pp.converted && (<span className="cap" style={{ textAlign: 'end' }}>لا توجد أسعار تحويل: الأرصدة بعملاتها</span>)}
-          <div style={{ borderTop: '1px solid #f2f2f3', paddingTop: '8px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          <div style={{ borderTop: '1px solid var(--c-head-bg)', paddingTop: '8px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
             {vm.pp.parts.map((p: any) => (<div className="cl" key={p.cur}><span>{p.label}</span><b>{p.total}</b></div>))}
           </div>
           <span className="cap">{vm.pp.note}</span>

@@ -37,7 +37,7 @@ export function ProvidersView({ vm }: { vm: any }) {
  </table></div>
 </section>
 </Fragment>))}
-{empty && (<><section className="card" style={{ padding: '32px', textAlign: 'center', color: '#52525b' }}>لا توجد جهات بهذا البحث</section></>)}
+{empty && (<><section className="card" style={{ padding: '32px', textAlign: 'center', color: 'var(--c-text-2-gray)' }}>لا توجد جهات بهذا البحث</section></>)}
 <p className="hint" style={{ margin: '0' }}>الجهة التي عليها حسابات لا تُحذف، بل تُوقَف: لا تظهر في «إضافة حساب» وتبقى حساباتها كما هي. كل تعديل يُسجَّل في سجل التدقيق.</p>
 </main>
 {mOpen && (<>
@@ -59,7 +59,7 @@ export function ProvidersView({ vm }: { vm: any }) {
 {cOpen && (<>
 <div className="ov" role="dialog" aria-modal="true" aria-labelledby="pc-t"><div className="modal" style={{ maxWidth: '480px' }}>
  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}><h2 id="pc-t" style={{ margin: '0' }}>{cTitle}</h2><button className="x" type="button" aria-label="إغلاق" onClick={close}>×</button></div>
- <p style={{ margin: '0', fontSize: 'var(--fs-body)', lineHeight: '22px', color: '#52525b' }}>{cText}</p>
+ <p style={{ margin: '0', fontSize: 'var(--fs-body)', lineHeight: '22px', color: 'var(--c-text-2-gray)' }}>{cText}</p>
  <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={close}>تراجع</button><button className={cBtnCls} type="button" onClick={confirm}>{cBtn}</button></div>
 </div></div>
 </>)}

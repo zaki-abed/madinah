@@ -5,6 +5,7 @@ import { formatAmount, sumAmounts } from '../../money';
 import { errorMessage } from '../accounts/data';
 import { DEBT_CURRENCIES, fmtD, type Customer } from '../customers/shared';
 import { DateCell } from '../../components/DateCell';
+import { Move } from '../../components/Move';
 
 // «كشف حساب» الزبون (لوحة Customer.dc.html): حركات الدين والسداد بكل العملات، والرصيد الجاري لكل صف بعملته.
 // الدين والسداد يُسجَّلان من نموذج الحوالة، فإلغاء الحركة من هنا يلغي حوالتها كلها مع سبب إلزامي.
@@ -112,7 +113,7 @@ export function Statement({ customer, today, version, onChanged, onCounts }: { c
       l1: e ? KIND[e.kind] : 'دين افتتاحي',
       ref: e?.ref ?? '', account: e?.account ?? '', l2: e ? '' : 'دين من قبل النظام', l3,
       dr: l.plus ? m2(l.amount) + cc(l.currency) : '', cr: l.plus ? '' : m2(l.amount) + cc(l.currency),
-      strike: x ? { textDecoration: 'line-through', color: '#71717a' } : {},
+      strike: x ? { textDecoration: 'line-through', color: 'var(--c-text-2)' } : {},
       bal: x ? '—' : m2(rb) + cc(l.currency), side: !x && positive(rb) ? 'عليه' : '',
       canCancel: !!e && !x,
       cancel: () => {
@@ -157,32 +158,32 @@ export function Statement({ customer, today, version, onChanged, onCounts }: { c
     <>
 <section className="card" style={{ overflow: 'hidden' }} aria-label="كشف الحساب">
  <div className="tb">
-  <div><h2 style={{ margin: '0', fontSize: 'var(--fs-section)', lineHeight: 'normal', fontWeight: '600' }}>كشف حساب <span className="en" style={{ fontSize: 'var(--fs-help)', fontWeight: '500', color: '#52525b' }}>Account Statement</span></h2><div className="cap">{customer.name} · العملة <b className="en">{allCur ? 'كل العملات' : tab}</b> · الفترة بداية الحساب – اليوم</div></div>
+  <div><h2 style={{ margin: '0', fontSize: 'var(--fs-section)', lineHeight: 'normal', fontWeight: '600' }}>كشف حساب</h2></div>
   <button className="tb-b" type="button" disabled title="قريباً"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>تصدير الكشف</button>
  </div>
  <div className="tb" style={{ justifyContent: 'flex-start', gap: '12px' }}>
   <div className="xa-seg" role="group" aria-label="العملة">{tabs.map((t) => (<button key={t.k} type="button" className={tab === t.k ? 'on' : ''} aria-pressed={tab === t.k} onClick={() => setTab(t.k)}>{t.label}</button>))}</div>
-  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--fs-body)', fontWeight: '500', color: '#52525b', cursor: 'pointer' }}><input type="checkbox" checked={showCancelled} onChange={() => setShowCancelled((v) => !v)} style={{ width: '16px', height: '16px', accentColor: '#16B8A6' }} />إظهار الملغاة</label>
+  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--fs-body)', fontWeight: '500', color: 'var(--c-text-2-gray)', cursor: 'pointer' }}><input type="checkbox" checked={showCancelled} onChange={() => setShowCancelled((v) => !v)} style={{ width: '16px', height: '16px', accentColor: 'var(--c-brand)' }} />إظهار الملغاة</label>
   <button type="button" className="tb-b" style={{ marginInlineStart: 'auto' }} onClick={() => setDesc((v) => !v)}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg>{desc ? 'الترتيب: الأحدث أولاً' : 'الترتيب: الأقدم أولاً'}</button>
  </div>
  {loadErr && (<div className="err" role="alert" style={{ margin: '12px 20px' }}>{loadErr}</div>)}
  {allCur && (<div className="bsnote">الكشف يعرض كل العملات معاً، والرصيد الجاري لكل صف بعملته · اختر عملة لعرض الإجمالي والرصيد الختامي</div>)}
  <div style={{ overflow: 'auto', maxHeight: '560px' }}><table className="bst" dir="rtl">
-  <thead><tr><th style={{ width: '96px' }}>التاريخ<small>Date</small></th><th className="ar">البيان<small>Description</small></th><th className="n" style={{ width: '140px' }}>مدين<small>Debit · أخذ</small></th><th className="n" style={{ width: '140px' }}>دائن<small>Credit · سدّد</small></th><th className="n" style={{ width: '170px' }}>الرصيد الجاري<small>Current Balance</small></th><th style={{ width: '44px' }}><span className="vh">إجراءات</span></th></tr></thead>
+  <thead><tr><th style={{ width: '96px' }}>التاريخ</th><th className="ar">البيان</th><th className="n" style={{ width: '140px' }}>مدين<small>أخذ</small></th><th className="n" style={{ width: '140px' }}>دائن<small>سدّد</small></th><th className="n" style={{ width: '170px' }}>الرصيد الجاري</th><th style={{ width: '44px' }}><span className="vh">إجراءات</span></th></tr></thead>
   <tbody>
-   {!allCur && !desc && firstDate && (<tr className="ob"><td className="dt"><DateCell date={fmtD(firstDate)} /></td><td className="ar"><b>رصيد افتتاحي</b> <span className="en" style={{ color: '#52525b', fontSize: 'var(--fs-help)' }}>Opening Balance</span></td><td className="n"></td><td className="n"></td><td className="n"><b>{m2(tabOpening?.amount ?? '0')}</b>{tabOpening && (<span className="bsd">عليه</span>)}</td><td></td></tr>)}
+   {!allCur && !desc && firstDate && (<tr className="ob"><td className="dt"><DateCell date={fmtD(firstDate)} /></td><td className="ar"><b>رصيد افتتاحي</b></td><td className="n"><span className="nil">—</span></td><td className="n"><span className="nil">—</span></td><td className="n"><b>{m2(tabOpening?.amount ?? '0')}</b>{tabOpening && (<span className="bsd">عليه</span>)}</td><td></td></tr>)}
    {rows.map((r) => (<tr className={r.rowCls} key={r.key}>
     <td className="dt"><DateCell date={r.date} /></td>
     <td className="ar"><b className="l1">{r.l1}{r.cancelled && (<> <span className="tp cn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>ملغاة</span></>)}</b>{r.ref ? (<span className="l2">رقم العملية <span className="en">{r.ref}</span>{r.account && (<> · الحساب المقابل: {r.account}</>)}</span>) : (<span className="l2">{r.l2}</span>)}{r.l3 && (<span className="l3">{r.l3}</span>)}</td>
-    <td className="n dr"><span style={r.strike}>{r.dr}</span></td><td className="n cr"><span style={r.strike}>{r.cr}</span></td>
+    <td className="n dr">{r.cancelled ? <span style={r.strike}>{r.dr || '—'}</span> : <Move value={r.dr} dir="out" />}</td><td className="n cr">{r.cancelled ? <span style={r.strike}>{r.cr || '—'}</span> : <Move value={r.cr} dir="in" />}</td>
     <td className="n"><b>{r.bal}</b><span className="bsd">{r.side}</span></td>
     <td>{r.canCancel && (<button className="ib" type="button" aria-label="إلغاء الحركة" title="إلغاء مع سبب" onClick={r.cancel}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></button>)}</td>
    </tr>))}
-   {entries !== null && !rows.length && (<tr><td colSpan={6} className="ar" style={{ textAlign: 'center', color: '#52525b', padding: '20px' }}>لا توجد حركات</td></tr>)}
+   {entries !== null && !rows.length && (<tr><td colSpan={6} className="ar" style={{ textAlign: 'center', color: 'var(--c-text-2-gray)', padding: '20px' }}>لا توجد حركات</td></tr>)}
   </tbody>
   <tfoot>{!allCur && (<>
-   <tr><td colSpan={2} className="ar">الإجمالي <span className="en" style={{ fontSize: 'var(--fs-help)', opacity: '.8' }}>Totals</span> · {countText}</td><td className="n">{m2(totDr)}</td><td className="n">{m2(totCr)}</td><td className="n"></td><td></td></tr>
-   <tr className="cl"><td colSpan={4} className="ar">الرصيد الختامي <span className="en" style={{ fontSize: 'var(--fs-help)', opacity: '.8' }}>Closing Balance</span> · <span className="amt">{fmtD(today)}</span></td><td className="n">{m2(closeBal)}<span className="bsd" style={{ color: '#52525b' }}>{positive(closeBal) ? 'عليه' : ''}</span></td><td></td></tr>
+   <tr><td colSpan={2} className="ar">الإجمالي · {countText}</td><td className="n"><Move value={m2(totDr)} dir="out" /></td><td className="n"><Move value={m2(totCr)} dir="in" /></td><td className="n"></td><td></td></tr>
+   <tr className="cl"><td colSpan={4} className="ar">الرصيد الختامي · <span className="amt">{fmtD(today)}</span></td><td className="n">{m2(closeBal)}<span className="bsd" style={{ color: 'var(--c-text-2-gray)' }}>{positive(closeBal) ? 'عليه' : ''}</span></td><td></td></tr>
   </>)}</tfoot>
  </table></div>
  {allCur && (<div className="cap" style={{ padding: '12px 20px', fontSize: 'var(--fs-body)' }}>{countText} · الدين والسداد يُسجَّلان من <Link to="/transfers/new" style={{ fontWeight: '500' }}>حوالة جديدة</Link></div>)}
@@ -194,7 +195,7 @@ export function Statement({ customer, today, version, onChanged, onCounts }: { c
  <p style={{ margin: '0', fontSize: 'var(--fs-body)' }}>لا تُحذف الحركة، بل تبقى في الكشف بحالة «ملغاة» ولا تدخل في الرصيد.{!cUnify && (<> تُلغى الحوالة <span className="en">{cE.ref}</span> كلها، فينعكس أثرها على الحسابات أيضاً.</>)}</p>
  <label className="f"><label>سبب الإلغاء (إلزامي)</label><textarea value={cReason} onChange={(e) => setCReason(e.target.value)} placeholder="مثال: سُجّلت مرتين بالخطأ"></textarea></label>
  {err && (<div className="err" role="alert">{err}</div>)}
- <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={() => setCId(null)}>تراجع</button><button className="btn" type="button" style={{ background: '#b91e46', borderColor: '#b91e46', color: '#fff' }} onClick={saveCancel} disabled={saving}>تأكيد الإلغاء</button></div>
+ <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}><button className="btn" type="button" onClick={() => setCId(null)}>تراجع</button><button className="btn" type="button" style={{ background: 'var(--c-out)', borderColor: 'var(--c-out)', color: '#fff' }} onClick={saveCancel} disabled={saving}>تأكيد الإلغاء</button></div>
 </div></div>
 )}
     </>

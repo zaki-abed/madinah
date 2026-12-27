@@ -162,7 +162,7 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
           <>
             <div className="f">
               <span>البنك / المنصة</span>
-              <span style={{ fontSize: 'var(--fs-body)', fontWeight: 500, color: '#1e293b' }}>
+              <span style={{ fontSize: 'var(--fs-body)', fontWeight: 500, color: 'var(--c-text)' }}>
                 {current.name} <span className="hint">🔒 الجهة لا تتغير بعد الإضافة</span>
               </span>
             </div>
@@ -300,7 +300,7 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
             </div>
 
             {nextStatus ? (
-              <div className="mgcf" style={{ background: '#fcebcf', color: '#875a1f' }}>
+              <div className="mgcf" style={{ background: 'var(--c-badge-warn-bg)', color: 'var(--c-warn)' }}>
                 <b>تغيير حالة «{title}» إلى «{STATUS_LABEL[nextStatus]}»؟</b>
                 <span>
                   {nextStatus !== 'ACTIVE'
@@ -318,7 +318,7 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
               <>
                 <div className="mgbox" style={{ borderColor: '#F3D3CF', background: '#FFF8F7' }}>
                   <div className="mgt">
-                    <b style={{ color: '#b91e46' }}>حذف الحساب</b>
+                    <b style={{ color: 'var(--c-out)' }}>حذف الحساب</b>
                     <span className="cap" style={{ fontSize: 'var(--fs-body)' }}>
                       لم تُسجَّل على هذا الحساب أي حركة مالية، لذلك يمكن حذفه نهائياً.
                     </span>
@@ -326,7 +326,7 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
                   <button
                     className="btn"
                     type="button"
-                    style={{ color: '#b91e46' }}
+                    style={{ color: 'var(--c-out)' }}
                     onClick={() => {
                       setConfirmDelete(true);
                       setNextStatus(null);
@@ -336,7 +336,7 @@ export function ManageAccountModal({ account, providers, onClose, onDone }: Prop
                   </button>
                 </div>
                 {confirmDelete ? (
-                  <div className="mgcf" style={{ background: '#fccbda', color: '#b91e46' }}>
+                  <div className="mgcf" style={{ background: 'var(--c-badge-bad-bg)', color: 'var(--c-out)' }}>
                     <b>حذف «{title}» نهائياً؟</b>
                     <span>يُحذف الحساب من النظام ومن صفحة المنصة، ولا يمكن استرجاعه.</span>
                     <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect, useState } from 'react';
+import { mvColor } from '../../components/Move';
 import { api } from '../../api';
 import { dayLabel } from '../../components/DateCell';
 import { formatAmount, sumAmounts } from '../../money';
@@ -74,7 +75,7 @@ type Range = 'today' | 'yesterday' | 'week' | 'month' | 'custom';
 type Kind = 'all' | 'tr' | 'int';
 
 const CURRENCIES = ['USD', 'ILS', 'EGP', 'EUR', 'JOD', 'USDT'];
-const STRIKE = { textDecoration: 'line-through', color: '#52525b' };
+const STRIKE = { textDecoration: 'line-through', color: 'var(--c-text-2-gray)' };
 const m2 = (value: string) => formatAmount(value);
 const showDate = (iso: string) => iso.split('-').reverse().join('/');
 const isPositive = (value: string | null) => !!value && !value.startsWith('-') && /[1-9]/.test(value);
@@ -169,7 +170,7 @@ export function TransfersList() {
     if (isPositive(r.profit)) {
       pAmt = `+${m2(r.profit!)} ${r.profitCurrency}`;
       pNote = 'ربح صافي · للمعلومة';
-      pStyle = { color: '#0c6d37', fontWeight: 500 };
+      pStyle = { color: 'var(--c-in)', fontWeight: 500 };
     } else if (isInt && isPositive(r.discount)) {
       pAmt = `${m2(r.discount!)} ${r.out?.currency ?? ''}`;
       pNote = 'خصم · ليس ربحاً';
@@ -201,12 +202,13 @@ export function TransfersList() {
       tLink: !isInt && (toLinked || !!pay), tNoLink: isInt || !(toLinked || !!pay), tHref: pay ? `/clients/${pay.customerId}` : toOff ? offHref : `/clients/${r.out?.customerId ?? ''}`,
       hasDebt: (!!r.debt || isPositive(off?.in?.commission ?? null)) && !x,
       debt: off?.in && isPositive(off.in.commission) ? `عمولة ${off.in.pct}% · ${m2(off.in.commission)} ${off.in.grossCurrency} · الصافي للمكتب ${m2(off.in.amount)} ${off.currency}` : debtText,
-      inAmt: r.in ? `${m2(r.in.amount)} ${r.in.currency}` : off?.out && fromOff ? `${m2(off.out.amount)} ${off.currency}` : '—',
+      inAmt: r.in ? `+${m2(r.in.amount)} ${r.in.currency}` : off?.out && fromOff ? `+${m2(off.out.amount)} ${off.currency}` : '—',
       inAcc: r.in?.account ?? (off?.out && fromOff ? 'رصيد المكتب' : r.debt?.kind === 'debt' ? 'لم نستلم · سُجّل ديناً' : ''),
-      outAmt: r.out ? `${m2(r.out.amount)} ${r.out.currency}` : off?.in ? `${m2(off.in.amount)} ${off.currency}` : '—',
+      outAmt: r.out ? `−${m2(r.out.amount)} ${r.out.currency}` : off?.in ? `−${m2(off.in.amount)} ${off.currency}` : '—',
       outAcc: r.out?.account ?? (off?.in ? 'رصيد المكتب' : r.debt?.kind === 'pay' ? 'دفعة على دين' : ''),
       reason: x ? `السبب: ${r.cancelReason}` : '',
-      inStyle: x ? STRIKE : { color: '#0c6d37' }, outStyle: x ? STRIKE : { color: '#b91e46' },
+      // قاعدة الألوان: الحركة ملوّنة بإشارتها، والشَرطة (لا حركة) رمادية
+      inStyle: x ? STRIKE : { color: mvColor(r.in || (off?.out && fromOff) ? '+' : '—', 'in') }, outStyle: x ? STRIKE : { color: mvColor(r.out || off?.in ? '−' : '—', 'out') },
       pAmt, pNote, pStyle,
       cancelled: x, active: !x, rowCls: x ? 'cx' : '',
       show: () => setViewId(r.id),
@@ -285,7 +287,7 @@ export function TransfersList() {
     tCount: String(todayLive.length),
     tCountNote: cancelledToday ? `${cancelledToday} ملغاة` : 'بدون ملغاة',
     tSplit: `${todayLive.filter((r) => r.kind === 'tr').length} حوالات · ${todayLive.filter((r) => r.kind === 'int').length} نقل داخلي`,
-    tProfit: `+${m2(sumAmounts(usdtProfits.map((r) => r.profit!)))} USDT`,
+    tProfit: isPositive(sumAmounts(usdtProfits.map((r) => r.profit!))) ? `+${m2(sumAmounts(usdtProfits.map((r) => r.profit!)))} USDT` : '—',
     tProfitN: nUsdt === 0 ? '0 حوالات USDT' : nUsdt === 1 ? 'حوالة USDT واحدة' : nUsdt === 2 ? 'حوالتان USDT' : `${nUsdt} حوالات USDT`,
     // الربح بالدولار (حوالات بلا USDT) لا يُجمع مع ربح USDT: يُذكر بجانبه
     tProfitMore: usdProfits.length ? `+${m2(sumAmounts(usdProfits.map((r) => r.profit!)))} USD` : '',

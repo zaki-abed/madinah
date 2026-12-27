@@ -128,7 +128,7 @@ export function Customer() {
 {cards.length > 0 && (
 <section className="card sts" aria-label="رصيد الدين بكل عملة">
  {cards.map((b) => (
-    <div className="st" style={{ ['--c' as string]: b.open ? '#D9826F' : '#16B8A6' }} key={b.currency}><span className="cap"><i className="dot"></i>عليه · <span className="en">{b.currency}</span> <span style={{ opacity: '.8' }}>({CURRENCY_NAMES[b.currency]})</span></span><b className="amt" style={b.open ? undefined : { color: '#0c6d37' }}><Cur>{formatAmount(b.amount)}</Cur></b><span className="cap">{b.oldest ? `أقدم دين: ${ageStr(b.oldest, today)}` : 'مسدَّد بالكامل'}{b.count && (<> · {b.count}</>)}{b.opening && (<> · دين افتتاحي بتاريخ <span className="amt">{fmtD(b.opening)}</span></>)}</span></div>
+    <div className="st" style={{ ['--c' as string]: b.open ? 'var(--c-out)' : 'var(--c-in)' }} key={b.currency}><span className="cap"><i className="dot"></i>عليه · <span className="en">{b.currency}</span> <span style={{ opacity: '.8' }}>({CURRENCY_NAMES[b.currency]})</span></span><b className="amt" style={b.open ? undefined : { color: 'var(--c-in)' }}><Cur>{formatAmount(b.amount)}</Cur></b><span className="cap">{b.oldest ? `أقدم دين: ${ageStr(b.oldest, today)}` : 'مسدَّد بالكامل'}{b.count && (<> · {b.count}</>)}{b.opening && (<> · دين افتتاحي بتاريخ <span className="amt">{fmtD(b.opening)}</span></>)}</span></div>
  ))}
 </section>
 )}

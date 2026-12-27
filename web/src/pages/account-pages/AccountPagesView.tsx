@@ -19,7 +19,7 @@ export function AccountPagesView({ vm }: { vm: any }) {
     </div>
   </header>
 
-  {pageErr && (<div className="flash" role="alert" style={{ background: '#fccbda', color: '#b91e46' }}>{pageErr}</div>)}
+  {pageErr && (<div className="flash" role="alert" style={{ background: 'var(--c-badge-bad-bg)', color: 'var(--c-out)' }}>{pageErr}</div>)}
 
   {isEmpty && (
   <div className="card" style={{ padding: '28px', textAlign: 'center' }}>

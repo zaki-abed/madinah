@@ -49,8 +49,8 @@ export function useLimitsCard(accountId: string, supports: boolean) {
         label: PN[p], has: true, none: false, noneTxt: '',
         left: `${l.approximate ? '≈ ' : ''}${m0(Math.max(0, Number(l.max) - Number(l.used)))}`, max: m0(l.max),
         reset: [RESET[L.mode]![p], inPeriod.length > 1 ? KN[l.direction] : ''].filter(Boolean).join(' · '),
-        leftStyle: { color: ['#273c75', '#875a1f', '#b91e46'][cl] },
-        bar: { width: `${Math.min(100, pc).toFixed(1)}%`, background: ['#16B8A6', '#F2B84B', '#D9534A'][cl] },
+        leftStyle: { color: ['var(--c-brand)', 'var(--c-warn)', 'var(--c-out)'][cl] },
+        bar: { width: `${Math.min(100, pc).toFixed(1)}%`, background: ['var(--c-in)', 'var(--dot-warn)', 'var(--c-out)'][cl] },
       };
     });
     const calc = L.mode === 'roll' ? 'متحرك' : `تقويمي${rows.some((x) => x.period === 'w') ? ` · الأسبوع يبدأ ${WSN[L.weekStart]}` : ''}`;
@@ -72,7 +72,7 @@ export function LimitsCard({ lc, supports }: { lc: any | null; supports: boolean
   return (<div className="card sp" aria-label="حدود الحساب">
   <div className="sp-h"><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><h3>حدود الحساب</h3><span className={lc.statePill}>{lc.state}</span></div><Link className="cl2" to={lc.href}>تعديل</Link></div>
   <span className="cap" style={{ paddingBottom: '10px' }}>{lc.sub}</span>
-  {lc.none && (<div className="cap" style={{ padding: '12px 0', borderTop: '1px solid #f2f2f3' }}>{lc.noneText}</div>)}
+  {lc.none && (<div className="cap" style={{ padding: '12px 0', borderTop: '1px solid var(--c-head-bg)' }}>{lc.noneText}</div>)}
   {lc.some && (<div className="lg">
    {lc.cols.map((x: any, x_i: number) => (<div className="lg-c" key={x_i}>
     <span className="cap" style={{ fontWeight: '500' }}>{x.label}</span>

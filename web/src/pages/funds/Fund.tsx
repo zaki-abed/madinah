@@ -53,7 +53,7 @@ function previewUsd(amount: string, rate: string): string {
   return formatAmount(`${cents / 100n}.${(cents % 100n).toString().padStart(2, '0')}`);
 }
 
-const STRIKE = { textDecoration: 'line-through', color: '#52525b' };
+const STRIKE = { textDecoration: 'line-through', color: 'var(--c-text-2-gray)' };
 
 function Fund({ fund }: { fund: FundKey }) {
   const isUsdt = fund === 'usdt';
@@ -129,8 +129,8 @@ function Fund({ fund }: { fund: FundKey }) {
       key: r.id, cls: `tx${r.cancelled ? ' cancel' : ''}`, editable: false, readOnly: true,
       date: dmy(r.date), typeLabel: buy ? 'شراء' : 'بيع', typePill: buy ? 'pill info' : 'pill bad',
       party: r.party || '—', active: !r.cancelled, isCancelled: r.cancelled,
-      dateStyle: r.cancelled ? { color: '#52525b' } : {}, strike,
-      amtStyle: r.cancelled ? strike : { color: buy ? '#0c6d37' : '#b91e46' },
+      dateStyle: r.cancelled ? { color: 'var(--c-text-2-gray)' } : {}, strike,
+      amtStyle: r.cancelled ? strike : { color: buy ? 'var(--c-in)' : 'var(--c-out)' },
       cancel: () => { setError(''); setCxId(r.id); setCxReason(''); setCxErr(''); },
     };
     if (isUsdt) {
@@ -141,7 +141,7 @@ function Fund({ fund }: { fund: FundKey }) {
         o.note = `متوسط التكلفة عند البيع: ${pct(r.avg)}`;
         const loss = negative(r.pnl);
         o.pnl = `${loss ? 'خسارة: −' : 'ربح: +'}${m2(abs(r.pnl ?? '0'))} USDT`;
-        o.pnlStyle = { color: loss ? '#b91e46' : '#0c6d37' };
+        o.pnlStyle = { color: loss ? 'var(--c-out)' : 'var(--c-in)' };
       }
     } else {
       o.qtyLabel = buy ? 'كمية الجنيه' : 'الكمية المباعة';
@@ -161,7 +161,7 @@ function Fund({ fund }: { fund: FundKey }) {
         const loss = negative(r.pnl);
         o.hasPnl = true;
         o.pnl = `${loss ? 'خسارة: −$' : 'ربح: +$'}${m2(abs(r.pnl ?? '0'))}`;
-        o.pnlStyle = loss ? { background: '#fccbda', color: '#b91e46' } : { background: '#cbf2dc', color: '#0c6d37' };
+        o.pnlStyle = loss ? { background: 'var(--c-badge-bad-bg)', color: 'var(--c-out)' } : { background: 'var(--c-badge-ok-bg)', color: 'var(--c-in)' };
       }
     }
     return o;
