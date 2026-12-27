@@ -56,7 +56,9 @@ export function LegacyDebtDialog({ customers, today, onClose, onSaved }: {
       <div className="f" style={{ position: 'relative' }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false); }}>
         <label htmlFor="ld-q">الزبون</label>
         <input id="ld-q" type="text" value={q} autoFocus autoComplete="off" placeholder="ابحث بالاسم أو الجوال"
-          onFocus={() => setOpen(true)}
+          // تفتح القائمة بالنقر أو الكتابة، لا بالتركيز التلقائي عند فتح النافذة
+          onClick={() => setOpen(true)}
+          onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); else if (e.key === 'ArrowDown') setOpen(true); }}
           onChange={(e) => { setQ(e.target.value); setCustomerId(null); setOpen(true); setErr(''); }} />
         {open && (
           <div className="ldl" role="listbox" aria-label="الزبائن">
