@@ -83,5 +83,16 @@ textarea{font:inherit;font-size:var(--fs-body);border:1px solid var(--c-field);b
 .open{font-size:var(--fs-body);font-weight:500;text-decoration:none;white-space:nowrap}
 .tb-b{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:var(--fs-body);font-weight:500;color:var(--c-brand);cursor:pointer;white-space:nowrap}
 .tb-b:hover{background:#F2FBFA}
+/* الديون المؤقتة والقديمة (القاعدة 48): تبويبان، وإجراءات السطر، وقائمة الزبائن في «تسجيل دين قديم» */
+.dtabs{display:flex;gap:8px;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acts{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.btn.sm{min-height:32px;padding:0 12px;text-decoration:none}
+.dref{display:flex;flex-direction:column;gap:2px}
+.dnote{white-space:normal;min-width:160px;max-width:280px;color:var(--c-text-label)}
+.tbl tr.cx td{background:var(--c-page)}
+.ldl{position:absolute;top:72px;inset-inline:0;z-index:5;background:#fff;border:1px solid var(--c-line);border-radius:12px;box-shadow:0 10px 30px rgba(11,22,38,.12);padding:4px;display:flex;flex-direction:column;max-height:240px;overflow:auto}
+.ldl button{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:var(--fs-body);color:var(--c-text);cursor:pointer;text-align:start}
+.ldl button:hover,.ldl button[aria-selected=true]{background:var(--c-page)}
 }
 }

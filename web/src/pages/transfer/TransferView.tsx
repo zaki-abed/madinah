@@ -59,8 +59,9 @@ export function TransferView({ vm }: { vm: any }) {
         {fromWalk && (<><div className="hint" style={{ background: 'var(--c-page)', borderRadius: '10px', padding: '10px 12px' }}>الزبون العابر يدفع كامل المبلغ. لتسجيل دين على شخص، أضفه كزبون أولاً.</div></>)}
 
         {showKind && (<>
-          <div className="ost">{custDebtCells.map((d: any, d_i: number) => (<Fragment key={d_i}><div className="oc dc" style={{ ['--c' as any]: '#E0A12B' }}><span className="cap"><i className="dot"></i>عليه دين · <span className="en">{d.cur}</span></span><b className="amt"><Cur>{d.amt}</Cur></b></div></Fragment>))}</div>
+          <div className="ost">{custDebtCells.map((d: any, d_i: number) => (<Fragment key={d_i}><div className="oc dc" style={{ ['--c' as any]: 'var(--c-warn)' }}><span className="cap">{d.label} · <span className="en">{d.cur}</span></span><b className="amt"><Cur>{d.amt}</Cur></b></div></Fragment>))}</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}><span style={{ fontSize: 'var(--fs-body)', fontWeight: '500', color: 'var(--c-text-2-gray)' }}>نوع العملية</span><div className="seg" role="group" aria-label="نوع العملية"><button type="button" className={kNormal} onClick={setKNormal}>حوالة</button><button type="button" className={kRepay} onClick={setKRepay}>سداد دين</button></div></div>
+          {vm.showClass && (<><div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}><span style={{ fontSize: 'var(--fs-body)', fontWeight: '500', color: 'var(--c-text-2-gray)' }}>أي دين يُسدَّد؟</span><div className="seg" role="group" aria-label="أي دين يُسدَّد"><button type="button" className={vm.cTemp} onClick={vm.setCTemp}>الدين المؤقت</button><button type="button" className={vm.cLegacy} onClick={vm.setCLegacy}>الدين القديم</button></div><span className="hint">الدين القديم والمؤقت لا يُجمعان: الدفعة تُخصم من الدين المختار فقط.</span></div></>)}
         </>)}
 
         {showRecvQ && (<>
@@ -187,10 +188,10 @@ export function TransferView({ vm }: { vm: any }) {
       {isRepay && (<>
       <section className="rb" style={{ ['--c' as any]: '#16B8A6' }} aria-labelledby="rep-t">
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-          <h2 id="rep-t" className="rbh">سداد دين</h2>
+          <h2 id="rep-t" className="rbh">سداد {vm.clsName}</h2>
           <Link to={vm.custHref} target="_blank" style={{ fontSize: 'var(--fs-body)', fontWeight: '500' }}>ملف {cust} ←</Link>
         </div>
-        <div className="row" style={{ fontSize: 'var(--fs-body)' }}><span>دين {cust} بـ {fromCur}</span><span><b className="amt"><Cur>{repBefore}</Cur></b> ← <b className="amt"><Cur>{repAfter}</Cur></b></span></div>
+        <div className="row" style={{ fontSize: 'var(--fs-body)' }}><span>{vm.clsName} على {cust} بـ {fromCur}</span><span><b className="amt"><Cur>{repBefore}</Cur></b> ← <b className="amt"><Cur>{repAfter}</Cur></b></span></div>
         {repError && (<><div className="err" role="alert">{repError}</div></>)}
         <span className="hint">التسديد بنفس عملة الدين. تظهر الدفعة في ملف الزبون وفي سجل الحوالات بشارة «سداد دين».</span>
       </section>

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../../api';
 import { formatAmount, sumAmounts } from '../../money';
 import '../../styles/transfer.css';
@@ -38,7 +39,10 @@ interface RegisteredCustomer {
   name: string;
   phone: string;
   active: boolean;
+  /** الدين المؤقت (من الحوالات) بكل عملة. */
   debts: { currency: string; amount: string }[];
+  /** الدين القديم (ما قبل النظام) بكل عملة: لا يُجمع مع المؤقت (القاعدة 48). */
+  legacy: { currency: string; amount: string }[];
 }
 
 const CURRENCIES = ['USD', 'USDT', 'ILS', 'JOD', 'EGP', 'EUR'];
@@ -115,6 +119,11 @@ export function Transfer() {
   const [toAmt, setToAmt] = useState('');
   // 4ب: نوع العملية (حوالة أو سداد دين)، وهل استلمنا المبلغ، والمبلغ الكلي، وسعر صرف دين الجنيه
   const [kind, setKind] = useState<'normal' | 'repay'>('normal');
+  /** «سداد دين»: أي دين يُسدَّد إذا كان على الزبون النوعان. */
+  const [debtClass, setDebtClass] = useState<'temp' | 'legacy' | ''>('');
+  // «سداد دين» من صفحة الديون: ?repay=الزبون&class=temp|legacy يفتح النموذج على السداد مختاراً
+  const [params] = useSearchParams();
+  const preset = useRef(params.get('repay'));
   const [recvState, setRecvState] = useState<'full' | 'part' | 'none'>('full');
   const [total, setTotal] = useState('');
   const [debtRate, setDebtRate] = useState('');
@@ -135,11 +144,21 @@ export function Transfer() {
       setOffices(data.offices);
       api<LimitsData>('GET', '/api/limits').then(setLimits).catch(() => undefined);
       setNumber(data.nextNumbers.transfer);
-      setCustomers(people.customers.filter((c) => c.active));
+      const active = people.customers.filter((c) => c.active);
+      setCustomers(active);
+      const wanted = preset.current ? active.find((c) => c.id === preset.current) : undefined;
+      if (wanted) {
+        preset.current = null;
+        const cls = params.get('class');
+        setFromCust(wanted.id);
+        setFromName(wanted.name);
+        setKind('repay');
+        setDebtClass(cls === 'legacy' || cls === 'temp' ? cls : '');
+      }
     } catch (caught) {
       setErrors([errorMessage(caught)]);
     }
-  }, []);
+  }, [params]);
 
   useEffect(() => {
     document.title = 'حوالة جديدة · مكتب المدينة';
@@ -172,10 +191,20 @@ export function Transfer() {
   const FO = fromOffice ? offices.find((o) => o.id === fromOff) ?? offices[0] : undefined;
   const TO = toOffice ? offices.find((o) => o.id === toOff) ?? offices[0] : undefined;
   const debtor = fromOffice ? undefined : customers.find((c) => c.id === fromCust);
-  const D = [...(debtor?.debts ?? [])].sort((a, b) => DEBT_CURRENCIES.indexOf(a.currency) - DEBT_CURRENCIES.indexOf(b.currency));
+  const byCurrency = (list: { currency: string; amount: string }[]) =>
+    [...list].sort((a, b) => DEBT_CURRENCIES.indexOf(a.currency) - DEBT_CURRENCIES.indexOf(b.currency));
+  // الدين المؤقت والقديم منفصلان: لا يُجمعان، والسداد على واحد منهما (القاعدة 48)
+  const DT = byCurrency(debtor?.debts ?? []);
+  const DL = byCurrency(debtor?.legacy ?? []);
+  const bothClasses = DT.length > 0 && DL.length > 0;
+  const cls: 'temp' | 'legacy' | '' = bothClasses ? debtClass : DL.length ? 'legacy' : DT.length ? 'temp' : '';
+  /** ديون النوع المختار للسداد (الدين المؤقت ما دام لم يُختر نوع). */
+  const D = cls === 'legacy' ? DL : DT;
   const debtIn = (currency: string) => D.find((d) => d.currency === currency)?.amount ?? '0';
   const isCust = !!debtor;
-  const repay = isCust && D.length > 0 && kind === 'repay';
+  const hasAnyDebt = DT.length > 0 || DL.length > 0;
+  const repay = isCust && hasAnyDebt && kind === 'repay';
+  const clsName = cls === 'legacy' ? 'الدين القديم' : 'الدين المؤقت';
   const recv = isCust && !repay ? recvState : 'full';
   const isPart = recv === 'part';
   const isNone = recv === 'none';
@@ -260,10 +289,11 @@ export function Transfer() {
   const repBefore = debtIn(fromCur);
   let repError = '';
   if (repay) {
-    if (!inAccount) repError = `اختر الحساب الذي دخلت عليه الدفعة، بعملة الدين (${D.map((d) => d.currency).join('، ')}).`;
-    else if (!positive(repBefore)) repError = `لا يوجد على الزبون دين بـ ${fromCur}. اختر حساباً بعملة الدين (${D.map((d) => d.currency).join('، ')}).`;
+    if (!cls) repError = 'على الزبون دين قديم ودين مؤقت. اختر أي دين يُسدَّد.';
+    else if (!inAccount) repError = `اختر الحساب الذي دخلت عليه الدفعة، بعملة الدين (${D.map((d) => d.currency).join('، ')}).`;
+    else if (!positive(repBefore)) repError = `لا يوجد على الزبون ${cls === 'legacy' ? 'دين قديم' : 'دين مؤقت'} بـ ${fromCur}. اختر حساباً بعملة الدين (${D.map((d) => d.currency).join('، ')}).`;
     else if (!positive(fa)) repError = 'أدخل المبلغ المسدَّد.';
-    else if (sumAmounts([repBefore, `-${fa}`]).startsWith('-')) repError = `المبلغ أكبر من الدين (${m2(repBefore)} ${fromCur}).`;
+    else if (sumAmounts([repBefore, `-${fa}`]).startsWith('-')) repError = `المبلغ أكبر من ${clsName} (${m2(repBefore)} ${fromCur}).`;
   }
   const repAfterRaw = sumAmounts([repBefore, `-${fa}`]);
 
@@ -271,6 +301,7 @@ export function Transfer() {
   const resetDebt = () => {
     setKind('normal');
     setRecvState('full');
+    setDebtClass('');
   };
   /** «استلمنا جزءاً» بعملة ما سلّمناه: حساب الاستلام من حسابات تلك العملة فقط. */
   const keepInCurrency = (currency: string) => {
@@ -308,7 +339,7 @@ export function Transfer() {
       [`${p}Blur`]: (e: { currentTarget: Node; relatedTarget: Node | null }) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); },
       [`${p}Show`]: open,
       [`${p}Matches`]: matches.map((c) => ({
-        name: c.name, phone: c.phone, debt: c.debts.length ? 'عليه دين' : '',
+        name: c.name, phone: c.phone, debt: c.debts.length || c.legacy.length ? 'عليه دين' : '',
         pick: () => { setCust(c.id); setText(c.name); setOpen(false); changed(); touch(); },
       })),
       [`${p}NoMatch`]: !matches.length,
@@ -361,6 +392,7 @@ export function Transfer() {
       const result = await api<{ number: string }>('POST', '/api/transfers', {
         at,
         kind: repay ? 'repay' : 'normal',
+        debtClass: repay && cls ? cls : undefined,
         received: recv,
         total: hasDebt ? total : undefined,
         debtRate: debtIsEgp ? debtRate : undefined,
@@ -381,7 +413,7 @@ export function Transfer() {
       const toLabel = toOffice ? TO?.name ?? '' : toName.trim();
       const got = offBal ? `خصم من رصيد «${fromLabel}»` : isNone ? 'لم نستلم شيئاً' : `استلمنا ${m2(fa)} ${fromCur} من «${fromLabel}»`;
       const summary = repay
-        ? `سداد دين: استلمنا ${m2(fa)} ${fromCur} من «${fromLabel}».`
+        ? `سداد ${clsName}: استلمنا ${m2(fa)} ${fromCur} من «${fromLabel}».`
         : !showDeliver ? `${got}، والصافي كله أُضيف لرصيده.`
           : `${got}، وسلّمنا ${m2(ta)} ${toCur} إلى «${toLabel}».${hasDebt ? ` سُجّل على «${fromLabel}» دين ${m2(finalAmt)} ${finalCur}.` : ''}`;
       // نموذج نظيف للحوالة التالية
@@ -438,7 +470,16 @@ export function Transfer() {
     fromCustomer: fromOffice ? '' : 'on', fromIsCustomer: !fromOffice, fromWalk: !fromOffice && !fromCust, cust: custName, custHref: `/clients/${fromCust ?? ''}`,
     ...combo('f', fromName, setFromName, fromCust, setFromCust, fOpen, setFOpen, fromPhone, setFromPhone, resetDebt),
     // الدين وسداده
-    showKind: isCust && D.length > 0, custDebtCells: D.map((d) => ({ cur: d.currency, amt: m2(d.amount) })),
+    showKind: isCust && hasAnyDebt,
+    custDebtCells: [
+      ...DT.map((d) => ({ label: 'دين مؤقت', cur: d.currency, amt: m2(d.amount) })),
+      ...DL.map((d) => ({ label: 'دين قديم', cur: d.currency, amt: m2(d.amount) })),
+    ],
+    // اختيار الدين عند وجود النوعين، ومختار مسبقاً إذا جاء من «سداد دين» في صفحة الديون
+    showClass: repay && bothClasses,
+    cTemp: cls === 'temp' ? 'on' : '', cLegacy: cls === 'legacy' ? 'on' : '',
+    setCTemp: () => { setDebtClass('temp'); touch(); }, setCLegacy: () => { setDebtClass('legacy'); touch(); },
+    clsName,
     kNormal: repay ? '' : 'on', kRepay: repay ? 'on' : '',
     setKNormal: () => { setKind('normal'); touch(); }, setKRepay: () => { setKind('repay'); setRecvState('full'); touch(); },
     showRecvQ: isCust && !repay,

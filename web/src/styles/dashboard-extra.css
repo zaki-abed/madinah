@@ -9,5 +9,12 @@ aside.card{min-width:0}
 /* تلميح شريط التوزيع لا يأخذ مكاناً وهو مخفي، حتى لا يمدّ عرض الصفحة عند حافة الشاشة. */
 .seg .tip{display:none}
 .seg:hover .tip,.seg:focus-visible .tip{display:flex}
+/* «ديون مؤقتة للمطالبة» (القاعدة 48): الأقدم أولاً بشارة عمره، وبتمرير إذا طالت */
+.dl{display:flex;flex-direction:column;overflow:auto;max-height:420px}
+.dl-r{display:grid;grid-template-columns:minmax(180px,1.6fr) minmax(120px,1fr) minmax(130px,1fr) 150px;gap:16px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--c-head-bg);min-width:620px}
+.dl-r:last-child{border-bottom:0}
+.dl-h{padding-top:0;font-size:var(--fs-help);font-weight:500;color:var(--c-text-2-gray);position:sticky;top:0;background:#fff}
+.dl-n{font-weight:500;color:var(--c-text);text-decoration:none}
+.dl-n:hover{color:var(--c-brand);text-decoration:underline}
 }
 }

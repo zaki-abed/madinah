@@ -102,5 +102,8 @@ textarea{font:inherit;font-size:var(--fs-body);border:1px solid var(--c-field);b
 .bst tr.cx .l3{color:var(--c-out)}
 .bst tr.cx .l1,.bst tr.cx .l2{color:#6A7A90}
 .bst .ib{width:28px;height:28px}
+/* عنوان قسمي «الدين المؤقت» و«الدين القديم» في ملف الزبون (القاعدة 48) */
+.dsec{margin:0 0 -8px;font-size:var(--fs-section);line-height:normal;font-weight:600;display:flex;align-items:baseline;gap:8px}
+.dsec .cap{font-weight:400}
 }
 }
