@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment } from 'react';
+import { Avatar } from '../../components/Avatar';
 import { Link } from 'react-router-dom';
 import { Cur } from '../../components/Cur';
 
@@ -31,11 +32,9 @@ export function DebtsView({ vm }: { vm: any }) {
   <button className="tb-b" type="button" disabled title="قريباً"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>تصدير Excel</button>
  </div>
  <div style={{ overflowX: 'auto' }}><table className="tbl bd">
-  <thead><tr><th>الزبون</th><th>الجوال / واتساب</th><th>مجال العمل</th><th>الرصيد بكل عملة</th><th>أقدم دين</th><th>آخر حركة</th><th><span className="vh">إجراءات</span></th></tr></thead>
+  <thead><tr><th>الزبون</th><th>الرصيد بكل عملة</th><th>أقدم دين</th><th>آخر حركة</th><th><span className="vh">إجراءات</span></th></tr></thead>
   <tbody>{rows.map((r: any) => (<Fragment key={r.id}><tr>
-   <td><Link to={r.to} className="nm">{r.name}</Link>{r.stopped && (<> <span className="pill neutral">موقوف</span></>)}<div className="cap">{r.addr}</div></td>
-   <td><span className="en">{r.phone}</span></td>
-   <td>{r.work}</td>
+   <td><div className="who"><Avatar name={r.name} /><div><Link to={r.to} className="nm">{r.name}</Link>{r.stopped && (<> <span className="pill neutral">موقوف</span></>)}<div className="cap">{r.addr}</div></div></div></td>
    <td><div className="bals">{r.bals.map((b: any, b_i: number) => (<Fragment key={b_i}><span className="bal"><b className="amt"><Cur>{b.amt}</Cur></b><span className="en">{b.cur}</span></span></Fragment>))}{r.paid && (<><span className="tp ok">مسدَّد بالكامل</span></>)}</div></td>
    <td><span className={r.ageCls}><i className="dot"></i>{r.age}</span></td>
    <td><span className="amt">{r.last}</span><div className="cap">{r.lastWhat}</div></td>

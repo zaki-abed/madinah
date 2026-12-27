@@ -74,7 +74,7 @@ export function Debts() {
       const lastWhat = lastWhatOf(c);
       const lastDate = last?.date ?? c.openings.reduce<string | null>((max, o) => (max === null || o.date > max ? o.date : max), null) ?? c.lastDate ?? c.createdAt;
       return {
-        id: c.id, to: `/clients/${c.id}`, name: c.name, addr: c.address ?? '—', phone: c.phone, work: c.work ?? '—', stopped: !c.active,
+        id: c.id, to: `/clients/${c.id}`, name: c.name, addr: c.address ?? '—', stopped: !c.active,
         bals: open.map((d) => ({ amt: m2(d.amount), cur: d.currency })), paid: !open.length,
         age: oldest && today ? ageStr(oldest, today) : '—',
         ageCls: `age${!open.length ? ' a-x' : a > 60 ? ' a-b' : a > 30 ? ' a-w' : ' a-n'}`,
