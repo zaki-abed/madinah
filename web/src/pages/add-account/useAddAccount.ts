@@ -57,7 +57,7 @@ const SHORT: Partial<Record<SectionId, string>> = { curs: 'عملات', ident: '
 const LEVEL: Record<string, [string, string]> = {
   core: ['أساسي', 'pill info'], opt: ['اختياري', 'pill neutral'], na: ['لا ينطبق', 'pill neutral'], soon: ['قريباً', 'pill neutral'],
 };
-const CUSTOM_AVATAR = { background: '#fff', color: '#142B4A', border: '1px dashed #9FB0C6' };
+const CUSTOM_AVATAR = { background: '#fff', color: 'var(--c-text)', border: '1px dashed var(--c-text-2)' };
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
 const showDate = (iso: string) => (iso ? iso.split('-').reverse().join('/') : '');
@@ -290,7 +290,7 @@ export function useAddAccount(initialProviderId: string | null) {
     R.P = {
       title: `${prov.name} – ${text(v.name) || 'الحساب الجديد'}`,
       sub: `${CATEGORY_SINGULAR[category.id]} · المسؤول: ${ownerName}${st.curs.length ? ` · ${st.curs.join(' · ')}` : ''}`,
-      status, stPill: status === 'نشط' ? 'pill ok' : status === 'مجمّد' ? 'pill bad' : status === 'مغلق' ? 'pill neutral' : 'pill warn',
+      status, stPill: status === 'نشط' ? 'pill ok' : status === 'مجمّد' ? 'pill warn' : status === 'مغلق' ? 'pill neutral' : 'pill warn',
       hasDocBadge: false, docBadge: '', docPill: '',
       fields: pFields.map((f, index) => {
         const done = copied === `c:${index}`;

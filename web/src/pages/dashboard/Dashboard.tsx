@@ -29,7 +29,7 @@ interface DashData {
   profits: { USDT: string; USD: string };
 }
 
-const COLORS = ['#142B4A', '#16B8A6', '#7FA3C9', '#F2B84B', '#0E7C70', '#B9E9E3', '#9FB0C6'];
+const COLORS = ['var(--c-brand)', '#16B8A6', '#7FA3C9', '#F2B84B', 'var(--c-brand)', '#B9E9E3', 'var(--c-text-2)'];
 /** رمز العملة ولونه في أيقونة كارد الخزنة (قرار 05/12/2026 رقم 12). PayPal: «P» أزرق. */
 const CUR: Record<string, [sym: string, tone: string]> = {
   ILS: ['₪', '#16B8A6'], USD: ['$', '#1F9D6A'], USDT: ['₮', '#E0A12B'], EGP: ['ج.م', '#C0563F'], JOD: ['د.أ', '#B7791F'], EUR: ['€', '#3D6FB6'],
@@ -77,8 +77,8 @@ export function Dashboard() {
     // شارة دخل أو خرج الشهر: القيمة المطلقة، ورمادية إذا كانت صفراً أو بلا أسعار تحويل
     const flow = (value: string | null, cls: string) => {
       if (value === null) return { abs: '—', cls: 'zr' };
-      if (isZero(value)) return { abs: '0.00', cls: 'zr' };
-      return { abs: `${v.month.approx ? '≈ ' : ''}${fmt(value.replace(/^-/, ''))}`, cls };
+      if (isZero(value)) return { abs: '—', cls: 'zr' };
+      return { abs: `${v.month.approx ? '≈ ' : ''}${cls === 'up' ? '+' : '−'}${fmt(value.replace(/^-/, ''))}`, cls };
     };
     const inF = flow(v.month.in, 'up');
     const outF = flow(v.month.out, 'dn');
@@ -90,7 +90,7 @@ export function Dashboard() {
     const rest = bars.parts.length - 3;
     return {
       key: v.key, name: v.name, code: v.code, href: `/vaults/${v.key}`, total,
-      sym, kStyle: { ['--k' as any]: tone }, icStyle: sym.length > 1 ? { fontSize: '13px' } : {},
+      sym, kStyle: { ['--k' as any]: tone }, icStyle: sym.length > 1 ? { fontSize: 'var(--fs-body)' } : {},
       ...bars,
       inAbs: inF.abs, inCls: inF.cls, outAbs: outF.abs, outCls: outF.cls,
       top: bars.parts.slice(0, 3).map((p) => ({ name: p.name, amt: p.amt, dot: { background: p.color } })),
@@ -108,8 +108,8 @@ export function Dashboard() {
   const PLATS = [...new Set(LACC.map((x) => x.plat))];
   const LF = LACC.filter((x) => plat === 'all' || x.plat === plat);
   const chip = (on: boolean) => ({
-    height: '32px', padding: '0 12px', borderRadius: '999px', font: 'inherit', fontSize: '12px', fontWeight: 600, cursor: 'pointer',
-    border: `1px solid ${on ? '#142B4A' : '#D3DAE5'}`, background: on ? '#142B4A' : '#fff', color: on ? '#fff' : '#3A4A60',
+    height: '32px', padding: '0 12px', borderRadius: '999px', font: 'inherit', fontSize: 'var(--fs-help)', fontWeight: 500, cursor: 'pointer',
+    border: `1px solid ${on ? 'var(--c-brand)' : 'var(--c-field)'}`, background: on ? 'var(--c-brand)' : '#fff', color: on ? '#fff' : 'var(--c-text-label)',
   });
   const platChips = [{ k: 'all', label: 'كل المنصات' }, ...PLATS.map((p) => ({ k: p, label: p }))].map((p) => {
     const n = p.k === 'all' ? LACC.length : LACC.filter((x) => x.plat === p.k).length;
@@ -131,8 +131,8 @@ export function Dashboard() {
         return {
           label: PN[k], has: true, none: false, noneTxt: '',
           left: `${x.approximate ? '≈ ' : ''}${m0(Math.max(0, Number(x.max) - Number(x.used)))}`,
-          leftStyle: { color: ['#142B4A', '#7A5200', '#A3291D'][cl] }, max: m0(x.max),
-          bar: { height: '100%', borderRadius: '999px', width: `${Math.min(100, p).toFixed(1)}%`, background: ['#16B8A6', '#F2B84B', '#D9534A'][cl] },
+          leftStyle: { color: ['var(--c-brand)', 'var(--c-warn)', 'var(--c-out)'][cl] }, max: m0(x.max),
+          bar: { height: '100%', borderRadius: '999px', width: `${Math.min(100, p).toFixed(1)}%`, background: ['var(--c-in)', 'var(--dot-warn)', 'var(--c-out)'][cl] },
         };
       }),
     };
@@ -141,9 +141,9 @@ export function Dashboard() {
   // ───────────── صافي رأس المال وأرباح الشهر ─────────────
   const capital = (data?.capital ?? []).map((c) => ({
     name: c.name, cur: c.currency, net: fmt(c.net), acc: fmt(c.acc),
-    hasCa: !isZero(c.cards), ca: `+${fmt(c.cards)}`, caC: { color: '#136A43' },
-    plus: isZero(c.plus) ? '0.00' : `+${fmt(c.plus)}`, minus: isZero(c.minus) ? '0.00' : `−${fmt(c.minus)}`,
-    plusC: { color: isZero(c.plus) ? '#8795A8' : '#136A43' }, minusC: { color: isZero(c.minus) ? '#8795A8' : '#A3291D' },
+    hasCa: !isZero(c.cards), ca: `+${fmt(c.cards)}`, caC: { color: 'var(--c-in)' },
+    plus: isZero(c.plus) ? '—' : `+${fmt(c.plus)}`, minus: isZero(c.minus) ? '—' : `−${fmt(c.minus)}`,
+    plusC: { color: isZero(c.plus) ? 'var(--c-text-2)' : 'var(--c-in)' }, minusC: { color: isZero(c.minus) ? 'var(--c-text-2)' : 'var(--c-out)' },
   }));
   const P = data?.paypalCapital;
   const pp = {
@@ -155,7 +155,8 @@ export function Dashboard() {
       ? `مجموع تقريبي بالدولار لكل عملات PayPal${P.ratesAt ? ` · آخر تحديث للسعر ${P.ratesAt}` : ''} · لا يدخل في رأس مال العملات الأخرى`
       : 'كل عملات PayPal في رقم واحد بالدولار · لا يدخل في رأس مال العملات الأخرى',
   };
-  const profit = (value: string, code: string) => `${isZero(value) ? '' : '+'}${fmt(value)} ${code}`;
+  // قاعدة الألوان: الصفر شَرطة رمادية، وغيره بإشارته
+  const profit = (value: string, code: string) => (isZero(value) ? '—' : `+${fmt(value)} ${code}`);
 
   const hour = new Date().getHours();
   const dateText = data

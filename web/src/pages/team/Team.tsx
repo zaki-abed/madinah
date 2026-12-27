@@ -26,10 +26,8 @@ interface Member {
 interface Editing { mode: 'add' | 'edit' | 'pass'; id?: string; name: string; user: string; pass: string; pass2: string }
 interface Confirming { kind: 'stop' | 'on' | 'del'; id: string }
 
-const AVATARS = [
-  { background: '#16B8A6', color: '#0B1626' }, { background: '#E6EEF7', color: '#1F3F66' },
-  { background: '#FDF0D5', color: '#7A5200' }, { background: '#EAEAF6', color: '#3B3D7A' },
-];
+// ألوان الصور الرمزية الأربعة من قاعدة الألوان (نفس ألوان المكوّن Avatar)
+const AVATARS = [0, 1, 2, 3].map((i) => ({ background: `var(--av-${i}-bg)`, color: `var(--av-${i})` }));
 const membersText = (n: number) => (n === 1 ? 'عضو واحد' : n === 2 ? 'عضوان' : `${n} أعضاء`);
 const lastLogin = (member: Member) =>
   !member.lastLoginDate ? 'لم يدخل بعد'

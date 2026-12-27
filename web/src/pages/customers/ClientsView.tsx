@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
+import { Cur } from '../../components/Cur';
+import { Avatar } from '../../components/Avatar';
 
 /** العرض منقول من لوحة Clients.dc.html (الهيكل والأصناف والنصوص)، وقيمه وأفعاله من منطق الصفحة. */
 export function ClientsView({ vm }: { vm: any }) {
@@ -9,14 +11,14 @@ export function ClientsView({ vm }: { vm: any }) {
     <div className="pg-clients" style={{ display: 'contents' }}>
 <main className="main">
 <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px', justifyContent: 'space-between' }}>
- <div><h1 style={{ margin: '0', fontSize: '32px', lineHeight: '44px', fontWeight: '700' }}>الزبائن</h1><p className="sub" style={{ margin: '4px 0 0' }}>كل زبائن المكتب وبياناتهم، ومنها يُفتح ملف كل زبون</p></div>
+ <div><h1 style={{ margin: '0', fontSize: 'var(--fs-page)', lineHeight: 'normal', fontWeight: '600' }}>الزبائن</h1><p className="sub" style={{ margin: '4px 0 0' }}>كل زبائن المكتب وبياناتهم، ومنها يُفتح ملف كل زبون</p></div>
  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}><button className="btn acc" type="button" onClick={openAdd}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>إضافة زبون</button></div>
 </header>
 {flash && (<div className="flash" role="status">{flash}</div>)}
 {pageErr && (<div className="err" role="alert">{pageErr}</div>)}
 
 <section className="card sts" aria-label="ملخص الزبائن">
- {stats.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" className="st" style={t.css} onClick={t.go}><span className="cap"><i className="dot"></i>{t.label}</span><b className="amt">{t.n}</b><span className="cap">{t.sub}</span></button></Fragment>))}
+ {stats.map((t: any, t_i: number) => (<Fragment key={t_i}><button type="button" className="st" style={t.css} onClick={t.go}><span className="cap"><i className="dot"></i>{t.label}</span><b className="amt"><Cur>{t.n}</Cur></b><span className="cap">{t.sub}</span></button></Fragment>))}
 </section>
 
 <section className="card" style={{ overflow: 'hidden' }} aria-label="قائمة الزبائن">
@@ -28,7 +30,7 @@ export function ClientsView({ vm }: { vm: any }) {
  <div style={{ overflowX: 'auto' }}><table className="tbl bd">
   <thead><tr><th>الزبون</th><th>الجوال / واتساب</th><th>السكن</th><th>مجال العمل</th><th>الدين</th><th>آخر حركة</th><th><span className="vh">إجراءات</span></th></tr></thead>
   <tbody>{rows.map((r: any, r_i: number) => (<Fragment key={r.id}><tr>
-   <td><Link to={r.to} className="nm">{r.name}</Link>{r.stopped && (<> <span className="pill neutral">موقوف</span></>)}</td>
+   <td><span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}><Avatar name={r.name} /><Link to={r.to} className="nm">{r.name}</Link></span>{r.stopped && (<> <span className="pill neutral">موقوف</span></>)}</td>
    <td><span className="en">{r.phone}</span></td>
    <td>{r.addr}</td>
    <td>{r.work}</td>
@@ -37,7 +39,7 @@ export function ClientsView({ vm }: { vm: any }) {
    <td><Link to={r.to} className="open">فتح الملف ←</Link></td>
   </tr></Fragment>))}</tbody></table></div>
  {noRows && (<><div className="sub" style={{ padding: '20px', textAlign: 'center' }}>لا يوجد زبائن مطابقون</div></>)}
- <div className="cap" style={{ padding: '12px 20px', fontSize: '13px' }}>{countText} · الأرصدة والتفاصيل في صفحة <Link to="/debts" style={{ fontWeight: '600', textDecoration: 'none' }}>الديون</Link></div>
+ <div className="cap" style={{ padding: '12px 20px', fontSize: 'var(--fs-body)' }}>{countText} · الأرصدة والتفاصيل في صفحة <Link to="/debts" style={{ fontWeight: '500', textDecoration: 'none' }}>الديون</Link></div>
 </section>
 
 {dialog}

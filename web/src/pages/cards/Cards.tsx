@@ -49,7 +49,7 @@ interface CardAccount {
 interface CardsData { today: string; accounts: CardAccount[]; paypal: Link[] }
 type Form = Record<string, string>;
 
-const XST: Record<string, [string, string]> = { ACTIVE: ['نشط', 'pill ok'], RESTRICTED: ['مقيّد', 'pill warn'], FROZEN: ['مجمّد', 'pill info'], CLOSED: ['مغلق', 'pill neutral'] };
+const XST: Record<string, [string, string]> = { ACTIVE: ['نشط', 'pill ok'], RESTRICTED: ['مقيّد', 'pill warn'], FROZEN: ['مجمّد', 'pill warn'], CLOSED: ['مغلق', 'pill neutral'] };
 const CST: Record<string, [string, string]> = { ACTIVE: ['فعّالة', 'pill ok'], FROZEN: ['مجمّدة', 'pill warn'], CANCELLED: ['ملغاة', 'pill neutral'] };
 const KIND: Record<string, string> = { VIRTUAL: 'افتراضية', PHYSICAL: 'فعلية' };
 // القراران 28 و31: ثلاثة تبويبات، «الكشف» (الافتتاحي، باختيار العملة) و«البطاقات» و«الحساب».
@@ -187,7 +187,7 @@ export function Cards() {
       const kast = a.provider.toLowerCase() === 'kast';
       return {
         name: `${a.provider} · ${a.name}`, ini: a.provider.slice(0, 1),
-        iniStyle: { width: '34px', height: '34px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, flex: 'none', fontFamily: 'IBM Plex Sans,sans-serif', ...(kast ? { background: '#DDF5F2', color: '#0A5F56' } : { background: '#E6EEF7', color: '#1F3F66' }) },
+        iniStyle: { width: '34px', height: '34px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, flex: 'none', fontFamily: 'var(--ds-f-en)', ...(kast ? { background: 'var(--c-teal-bg)', color: 'var(--c-teal)' } : { background: 'var(--c-info-bg)', color: 'var(--c-info)' }) },
         meta: [n ? (n === 1 ? 'بطاقة واحدة' : n === 2 ? 'بطاقتان' : n <= 10 ? `${n} بطاقات` : `${n} بطاقة`) : 'بدون بطاقات', receiveOf(a) ? 'استلام دولار' : ''].filter(Boolean).join(' · ') + (a.status !== 'ACTIVE' ? ` · ${(XST[a.status] ?? XST.ACTIVE)![0]}` : ''),
         cls: `acct${on ? ' on' : ''}`, sel: on ? 'true' : 'false', go: () => { setSel(a.id); setFlash(''); },
       };
